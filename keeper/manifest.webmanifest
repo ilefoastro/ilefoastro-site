@@ -1,0 +1,9 @@
+{
+  "name": "Yoruba Family Keeper",
+  "short_name": "Family Keeper",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14213d",
+  "theme_color": "#14213d"
+}
