@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Keeper">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Yoruba Family Keeper</title>
+<style>
+:root{
+  --bg:#f2f5f7; --surface:#ffffff; --ink:#14213d; --muted:#586577; --line:#d8dfe7;
+  --btn:#14213d; --btn-ink:#ffffff; --amber:#f6b92e; --amber-ink:#3d2b00;
+  --gA:#1d7a53; --gB:#0b78a0; --gC:#9a6a0c; --gD:#b3392b; --gN:#6b7686;
+  --gAbg:#e1f3ea; --gBbg:#e0f1f8; --gCbg:#fbf0d6; --gDbg:#f8e2df; --gNbg:#e9edf1;
+  --font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1426; --surface:#14213d; --ink:#eaf0f7; --muted:#a3b2c7; --line:#27395f;
+  --btn:#27c8f0; --btn-ink:#0c1426; --amber-ink:#2a1d00;
+  --gA:#6fd6a4; --gB:#6cc9ea; --gC:#f2c35c; --gD:#f08b7e; --gN:#a3b2c7;
+  --gAbg:#12392c; --gBbg:#0f3447; --gCbg:#3a2f10; --gDbg:#40201d; --gNbg:#1c2b4a; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;
+  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) 110px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:560px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:1.6rem}h2{font-size:1.25rem}h3{font-size:1.05rem}
+p{margin:0}
+.top{padding-block:20px 6px}
+.sub{color:var(--muted);margin-top:6px}
+.sec{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+.claim{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:inherit}
+button.claim{cursor:pointer}
+.claim .txt{min-width:0;flex:1;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:.85rem;margin-top:4px}
+.pill{flex:none;min-width:34px;text-align:center;font-weight:700;font-size:1rem;padding:4px 8px;border-radius:6px}
+.gA{background:var(--gAbg);color:var(--gA)}.gB{background:var(--gBbg);color:var(--gB)}.gC{background:var(--gCbg);color:var(--gC)}.gD{background:var(--gDbg);color:var(--gD)}.gN{background:var(--gNbg);color:var(--gN)}
+.legend{display:grid;gap:6px;font-size:.88rem;color:var(--muted)}
+.legend div{display:flex;gap:10px;align-items:center}
+label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+input[type=text],input[type=date],textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{min-width:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.b{font:inherit;font-weight:600;border:0;border-radius:8px;padding:11px 16px;background:var(--btn);color:var(--btn-ink);cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.b.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.b.go{background:var(--amber);color:var(--amber-ink);white-space:nowrap}
+.b.danger{background:transparent;color:var(--gD);border:1px solid var(--gD)}
+.b:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font:inherit;font-size:1rem;min-width:38px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.check input{margin-top:3px;width:20px;height:20px;flex:none}
+.rec{display:flex;align-items:center;gap:14px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--gD);flex:none}
+.dot.live{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.dot.live{animation:none}}
+.time{font-size:1.4rem;font-variant-numeric:tabular-nums;font-weight:700}
+audio{width:100%;margin-top:10px}
+.src{padding:10px 0;border-top:1px solid var(--line);font-size:.93rem}
+.src:first-of-type{border-top:0}
+.src .who{display:flex;justify-content:space-between;gap:10px}
+.src q{display:block;margin-top:4px;color:var(--muted);quotes:none;overflow-wrap:anywhere}
+.note{font-size:.85rem;color:var(--muted)}
+.warn{border-color:var(--amber);background:var(--surface)}
+.banner{display:flex;gap:10px;justify-content:space-between;align-items:center}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);
+  padding:8px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+nav a{display:block;text-align:center;text-decoration:none;color:var(--muted);font-size:.8rem;font-weight:600;padding:8px 2px;border-radius:8px}
+nav a[aria-current=page]{color:var(--ink);background:var(--bg);box-shadow:inset 0 -3px 0 var(--amber)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:.9rem;max-width:90vw;z-index:5}
+.back{color:var(--muted);font-size:.9rem;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-align:left}
+.page{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:22px 18px}
+.page h2{font-size:1.4rem;margin-bottom:4px}
+.page .item{margin-top:16px;padding-top:12px;border-top:1px solid #ddd;overflow-wrap:anywhere}
+.page .yo{font-size:1.05rem}
+.page .g{font-size:.8rem;color:#444}
+pre.t{margin:0;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem}
+@media print{
+  body{background:#fff;padding:0}
+  nav,.top,.noprint,.toast{display:none!important}
+  .page{border:0;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top noprint">
+    <h1>Yoruba Family Keeper</h1>
+    <p class="sub" id="lead"></p>
+  </div>
+  <main id="view" class="sec"></main>
+</div>
+<nav class="noprint" aria-label="Main"><div class="in" id="nav"></div></nav>
+<div class="toast" id="toast" hidden></div>
+<script>
+"use strict";
+/* ---------- storage (IndexedDB, stays on this phone) ---------- */
+var DB=null;
+function openDB(){return new Promise(function(res,rej){
+  var r=indexedDB.open('family-keeper',1);
+  r.onupgradeneeded=function(){var d=r.result;d.createObjectStore('meta');d.createObjectStore('claims',{keyPath:'id'});d.createObjectStore('media',{keyPath:'id'})};
+  r.onsuccess=function(){DB=r.result;res()};r.onerror=function(){rej(r.error)};
+})}
+function tx(store,mode,fn){return new Promise(function(res,rej){
+  var t=DB.transaction(store,mode),s=t.objectStore(store),out=fn(s);
+  t.oncomplete=function(){res(out&&out.result!==undefined?out.result:undefined)};t.onerror=function(){rej(t.error)};t.onabort=function(){rej(t.error)};
+})}
+function getAll(store){return new Promise(function(res,rej){var r=DB.transaction(store).objectStore(store).getAll();r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function getOne(store,key){return new Promise(function(res,rej){var r=DB.transaction(store).objectStore(store).get(key);r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function putClaim(c){return tx('claims','readwrite',function(s){return s.put(c)})}
+function delClaim(id){return tx('claims','readwrite',function(s){return s.delete(id)})}
+function putMedia(m){return tx('media','readwrite',function(s){return s.put(m)})}
+function delMedia(id){return tx('media','readwrite',function(s){return s.delete(id)})}
+function putMeta(k,v){return tx('meta','readwrite',function(s){return s.put(v,k)})}
+function clearAll(){return Promise.all(['claims','media','meta'].map(function(n){return tx(n,'readwrite',function(s){return s.clear()})}))}
+
+/* ---------- state ---------- */
+var TABS=[['records','Records'],['record','Record'],['check','Check'],['book','Book']];
+var S={claims:[],family:'',lastBackup:0,sel:null,
+  draft:{elder:'',place:'',date:today(),consent:false,text:'',yo:'',en:'',restricted:false},
+  wd:{name:'',consent:false,stance:'agrees',words:''},
+  dd:{desc:''},
+  rec:null, /* {ctx,state:'idle|rec|done',blob,url,secs} */
+  confirmRestore:false};
+function today(){return new Date().toISOString().slice(0,10)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},2600)}
+function find(id){return S.claims.filter(function(c){return c.id===id})[0]}
+
+/* ---------- grading ---------- */
+var LABEL={A:'Oral account confirmed by a document',B:'Two or more independent oral accounts agree',C:'Single source, not yet checked',D:'Accounts differ or marked disputed. Take it to the family elders',N:'No source'};
+function grade(c){
+  if(c.disputed||c.sources.some(function(s){return s.stance==='differs'}))return 'D';
+  var names={};c.sources.forEach(function(s){if(s.kind==='oral'&&s.stance!=='differs')names[s.name.trim().toLowerCase()]=1});
+  var n=Object.keys(names).length,doc=c.sources.some(function(s){return s.kind==='doc'});
+  if(doc&&n>=1)return 'A';if(n>=2)return 'B';if(n===1)return 'C';return 'N';
+}
+function pill(g){return '<span class="pill g'+g+'" title="'+esc(LABEL[g])+'">'+(g==='N'?'–':g)+'</span>'}
+
+/* ---------- recorder ---------- */
+var R={stream:null,mr:null,chunks:[],timer:null};
+function recSupported(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)}
+function newRec(ctx){return {ctx:ctx,state:'idle',blob:null,url:null,secs:0}}
+function startRec(ctx){
+  if(!recSupported()){toast('This browser cannot record audio');return}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    var types=['audio/mp4','audio/webm;codecs=opus','audio/webm'],mime='';
+    for(var i=0;i<types.length;i++){if(MediaRecorder.isTypeSupported(types[i])){mime=types[i];break}}
+    R.stream=stream;R.chunks=[];
+    R.mr=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
+    R.mr.ondataavailable=function(e){if(e.data&&e.data.size)R.chunks.push(e.data)};
+    R.mr.onstop=function(){
+      stream.getTracks().forEach(function(t){t.stop()});clearInterval(R.timer);
+      var type=(R.mr.mimeType||mime||'audio/webm').split(';')[0];
+      var blob=new Blob(R.chunks,{type:type});
+      if(S.rec.url)URL.revokeObjectURL(S.rec.url);
+      S.rec.blob=blob;S.rec.url=URL.createObjectURL(blob);S.rec.state='done';render();
+    };
+    S.rec=S.rec||newRec(ctx);S.rec.ctx=ctx;S.rec.state='rec';S.rec.secs=0;
+    R.mr.start(1000);
+    R.timer=setInterval(function(){S.rec.secs++;var el=document.getElementById('rectime');if(el)el.textContent=fmt(S.rec.secs)},1000);
+    render();
+  }).catch(function(){toast('Microphone not allowed. Allow it in the browser settings and try again.')});
+}
+function stopRec(){if(R.mr&&R.mr.state!=='inactive')R.mr.stop()}
+function dropRec(){if(S.rec&&S.rec.url)URL.revokeObjectURL(S.rec.url);S.rec=null}
+function fmt(s){return String(Math.floor(s/60))+':'+String(s%60).padStart(2,'0')}
+function recUI(ctx){
+  var r=(S.rec&&S.rec.ctx===ctx)?S.rec:newRec(ctx);
+  var h='<div class="rec"><span class="dot'+(r.state==='rec'?' live':'')+'"></span><span class="time" id="rectime">'+fmt(r.secs)+'</span>';
+  if(r.state==='rec')h+='<button class="b" data-act="recstop" type="button">Stop</button>';
+  else h+='<button class="b" data-act="recstart" data-ctx="'+ctx+'" type="button">'+(r.state==='done'?'Record again':'Start recording')+'</button>';
+  h+='</div>';
+  if(r.state==='done'&&r.url)h+='<audio controls src="'+r.url+'"></audio><p class="note" style="margin-top:6px">Listen to it before saving. It is stored only on this phone.</p>';
+  if(!recSupported())h+='<p class="note" style="margin-top:8px">This browser cannot record. You can still write the account down.</p>';
+  return h;
+}
+
+/* ---------- views ---------- */
+function route(){var h=(location.hash||'#records').slice(1);return TABS.some(function(t){return t[0]===h})?h:'records'}
+function navRender(){document.getElementById('nav').innerHTML=TABS.map(function(t){return '<a href="#'+t[0]+'"'+(t[0]===route()?' aria-current="page"':'')+'>'+t[1]+'</a>'}).join('')}
+function claimCard(c){
+  var g=grade(c);
+  return '<button class="card claim" data-open="'+c.id+'" type="button">'+pill(g)+'<span class="txt">'+esc(c.text)+(c.restricted?' <span class="note">· Restricted</span>':'')+'<div class="meta">'+c.sources.length+' source'+(c.sources.length===1?'':'s')+' · '+esc(LABEL[g])+'</div></span></button>';
+}
+function backupBanner(){
+  if(!S.claims.length)return '';
+  var days=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;
+  if(days!==null&&days<7)return '';
+  return '<div class="card warn banner"><span>'+(S.lastBackup?'Last backup was '+days+' days ago.':'No backup yet.')+' A backup keeps the records safe if this phone is lost or its browser data is cleared.</span><a class="b go" href="#book">Back up</a></div>';
+}
+function vRecords(){
+  document.getElementById('lead').textContent=(S.family?S.family+'. ':'')+'Every statement shows who said it and how well it is checked.';
+  if(S.sel)return vDetail(S.sel);
+  var h=backupBanner();
+  h+='<div class="card legend"><div>'+pill('A')+'<span>Oral account confirmed by a document</span></div><div>'+pill('B')+'<span>Two or more independent oral accounts agree</span></div><div>'+pill('C')+'<span>Single source, not yet checked</span></div><div>'+pill('D')+'<span>Accounts differ, goes to the family elders</span></div></div>';
+  if(!S.claims.length)h+='<div class="card"><h3>No records yet</h3><p class="meta">Start with one elder and one statement. Ask for their agreement first.</p></div>';
+  h+=S.claims.slice().sort(function(a,b){return b.createdAt-a.createdAt}).map(claimCard).join('');
+  h+='<a class="b go" href="#record">Record a new account</a>';
+  return h;
+}
+function srcLine(s){
+  var kind=s.kind==='doc'?'Document':(s.stance==='told'?'Told by':(s.stance==='differs'?'Remembers differently':'Agrees'));
+  var h='<div class="src"><div class="who"><strong>'+esc(s.name)+'</strong><span class="note">'+kind+'</span></div>';
+  if(s.words)h+='<q>'+esc(s.words)+'</q>';
+  if(s.mediaId)h+='<div data-media="'+s.mediaId+'" data-type="audio"></div><button class="back" data-act="delmedia" data-src="'+s.id+'" type="button" style="margin-top:6px">Delete this recording</button>';
+  if(s.photoId)h+='<div data-media="'+s.photoId+'" data-type="photo"></div>';
+  return h+'</div>';
+}
+function vDetail(id){
+  var c=find(id);if(!c){S.sel=null;return vRecords()}
+  var g=grade(c);
+  var h='<button class="back" data-act="back" type="button">← All statements</button>';
+  h+='<div class="card"><div class="claim">'+pill(g)+'<div class="txt"><h3>'+esc(c.text)+'</h3><div class="meta">'+esc(LABEL[g])+'</div></div></div>';
+  if(c.yo)h+='<p lang="yo" style="margin-top:12px">'+esc(c.yo)+'</p>';
+  if(c.en)h+='<p class="meta" style="margin-top:6px">'+esc(c.en)+'</p>';
+  if(c.place)h+='<p class="meta">'+esc(c.place)+(c.date?' · '+esc(c.date):'')+'</p>';
+  h+='</div>';
+  h+='<div class="card"><h3 style="margin-bottom:6px">Sources</h3>'+c.sources.map(srcLine).join('')+'</div>';
+  h+='<div class="card"><h3 style="margin-bottom:10px">Add a witness</h3>'
+   +'<label for="wname">Name</label><input type="text" id="wname" data-wd="name" value="'+esc(S.wd.name)+'" autocomplete="off">'
+   +'<div style="margin-top:12px"><label for="wstance">Their answer</label><select id="wstance" data-wd="stance"><option value="agrees"'+(S.wd.stance==='agrees'?' selected':'')+'>Agrees with the statement</option><option value="differs"'+(S.wd.stance==='differs'?' selected':'')+'>Remembers it differently</option></select></div>'
+   +'<div style="margin-top:12px"><label for="wwords">Their words (optional)</label><textarea id="wwords" data-wd="words" lang="yo">'+esc(S.wd.words)+'</textarea></div>'
+   +'<div style="margin-top:12px">'+recUI('witness')+'</div>'
+   +'<label class="check" style="margin-top:12px" for="wconsent"><input type="checkbox" id="wconsent" data-wd="consent"'+(S.wd.consent?' checked':'')+'><span>This person agrees to be named and recorded here.</span></label>'
+   +'<button class="b" style="margin-top:12px" data-act="addwit" type="button" id="addwit"'+((S.wd.consent&&S.wd.name.trim())?'':' disabled')+'>Save witness</button></div>';
+  h+='<div class="card"><h3 style="margin-bottom:10px">Add a document</h3>'
+   +'<label for="ddesc">What it is</label><input type="text" id="ddesc" data-dd="desc" value="'+esc(S.dd.desc)+'" placeholder="For example: family notebook, page 4">'
+   +'<div style="margin-top:12px"><label for="dphoto">Photo (optional)</label><input type="file" id="dphoto" accept="image/*"></div>'
+   +'<button class="b" style="margin-top:12px" data-act="adddoc" type="button" id="adddoc"'+(S.dd.desc.trim()?'':' disabled')+'>Save document</button></div>';
+  h+='<div class="row"><button class="b alt" data-act="dispute" type="button">'+(c.disputed?'Remove dispute mark':'Mark as disputed')+'</button><button class="b alt" data-act="restrict" type="button">'+(c.restricted?'Remove restricted mark':'Mark as restricted')+'</button></div>';
+  h+='<p class="note">Restricted statements stay on this phone and in backups, but are left out of the printed book and text export.</p>';
+  h+='<button class="b danger" data-act="delclaim" type="button" id="delclaim">'+(S.confirmDel===id?'Tap again to delete for good':'Delete this statement and its recordings')+'</button>';
+  return h;
+}
+var YO=['ẹ','ọ','ṣ','à','á','è','é','ì','í','ò','ó','ù','ú','ń'];
+function vRecord(){
+  document.getElementById('lead').textContent='Record an elder, with agreement, then write down what was said.';
+  var d=S.draft,ok=d.consent&&d.elder.trim();
+  var h='<div class="card"><label for="elder">Elder\'s name</label><input type="text" id="elder" data-d="elder" value="'+esc(d.elder)+'" placeholder="Name of the person speaking" autocomplete="off">'
+   +'<div class="row" style="margin-top:12px"><div style="flex:1 1 150px"><label for="place">Place</label><input type="text" id="place" data-d="place" value="'+esc(d.place)+'" placeholder="Town or compound"></div>'
+   +'<div style="flex:1 1 150px"><label for="date">Date</label><input type="date" id="date" data-d="date" value="'+esc(d.date)+'"></div></div></div>';
+  h+='<div class="card"><label class="check" for="consent"><input type="checkbox" id="consent" data-d="consent"'+(d.consent?' checked':'')+'><span>The elder agrees to be recorded, and knows the family can ask for the recording to be deleted.</span></label></div>';
+  h+='<div class="card" id="recbox">'+(ok?recUI('new'):'<p class="note">Enter the elder\'s name and tick the agreement box to start.</p>')+'</div>';
+  h+='<div class="card"><label for="text">What the elder said, as one statement</label><input type="text" id="text" data-d="text" value="'+esc(d.text)+'" placeholder="For example: The family came from a village near the river.">'
+   +'<div style="margin-top:12px"><label for="yo">Yoruba text</label><textarea id="yo" data-d="yo" lang="yo" placeholder="Write it in Yoruba, with tone marks">'+esc(d.yo)+'</textarea><div class="chips">'+YO.map(function(c){return '<button class="chip" data-ins="'+c+'" type="button" lang="yo">'+c+'</button>'}).join('')+'</div></div>'
+   +'<div style="margin-top:12px"><label for="en">English meaning</label><textarea id="en" data-d="en">'+esc(d.en)+'</textarea></div>'
+   +'<label class="check" style="margin-top:12px" for="restricted"><input type="checkbox" id="restricted" data-d="restricted"'+(d.restricted?' checked':'')+'><span>Restricted. Keep this out of the printed book and text export.</span></label></div>';
+  h+='<button class="b go" id="savebtn" data-act="save" type="button"'+((ok&&d.text.trim())?'':' disabled')+'>Save as a statement (grade C)</button>';
+  return h;
+}
+function vCheck(){
+  document.getElementById('lead').textContent='Statements with one source need a second person to confirm them.';
+  var need=S.claims.filter(function(c){var g=grade(c);return g==='C'||g==='D'});
+  if(!need.length)return '<div class="card"><h3>Everything is checked</h3><p class="meta">No statement is waiting for a second witness.</p></div>';
+  return need.map(function(c){
+    var who=c.sources[0]?c.sources[0].name:'A relative';
+    var msg='Hello. '+who+' told us this about our family:\n\n"'+c.text+'"\n\nDo you agree, or do you remember it differently? Please answer in your own words. We will keep your answer with your name only if you agree.';
+    return '<div class="card"><div class="claim">'+pill(grade(c))+'<div class="txt">'+esc(c.text)+'<div class="meta">'+esc(LABEL[grade(c)])+'</div></div></div>'
+     +'<label style="margin-top:14px">Message for a second witness</label><pre class="t card" style="background:var(--bg)">'+esc(msg)+'</pre>'
+     +'<div class="row" style="margin-top:10px"><button class="b" data-act="copymsg" type="button">Copy message</button><a class="b alt" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(msg)+'">WhatsApp</a><button class="b alt" data-open="'+c.id+'" type="button">Add their answer</button></div></div>';
+  }).join('');
+}
+function exportable(){return S.claims.filter(function(c){return !c.restricted}).slice().sort(function(a,b){return a.createdAt-b.createdAt})}
+function bookText(){
+  var t='FAMILY RECORD'+(S.family?'\nFamily: '+S.family:'')+'\nDate printed: '+today()+'\nKept by the family. Records are private unless the family chooses to share them.\n\n';
+  exportable().forEach(function(c,i){
+    t+=(i+1)+'. '+c.text+'\n';
+    if(c.yo)t+='   Yoruba: '+c.yo+'\n';
+    if(c.en)t+='   Meaning: '+c.en+'\n';
+    t+='   Grade '+(grade(c)==='N'?'-':grade(c))+': '+LABEL[grade(c)]+'\n';
+    c.sources.forEach(function(s){t+='   - '+(s.kind==='doc'?'Document: ':(s.stance==='differs'?'Remembers differently: ':(s.stance==='told'?'Told by: ':'Agrees: ')))+s.name+(s.words?' ("'+s.words+'")':'')+'\n'});
+    t+='\n';
+  });
+  t+='Grades: A = oral account confirmed by a document; B = two or more independent oral accounts agree; C = single source; D = accounts differ or disputed.\n';
+  return t;
+}
+function consentText(){
+  var t='CONSENT NOTES\nWho agreed to be recorded or named, and when.\n\n';
+  S.claims.forEach(function(c){c.sources.forEach(function(s){if(s.consent)t+=s.name+' | agreed '+s.consent+' | '+c.text+'\n'})});
+  return t;
+}
+function vBook(){
+  document.getElementById('lead').textContent='What the family takes home: a printable book and plain files they own.';
+  var n=exportable().length,r=S.claims.length-n;
+  var h='<div class="card noprint"><label for="fam">Family name</label><input type="text" id="fam" data-fam="1" value="'+esc(S.family)+'" placeholder="For example: the Oyewole family"></div>';
+  h+='<div class="card noprint"><h3 style="margin-bottom:8px">Take it home</h3><div class="row">'
+   +'<button class="b go" data-act="zip" type="button">Save backup files</button>'
+   +'<button class="b alt" data-act="print" type="button">Print or save as PDF</button>'
+   +'<button class="b alt" data-act="copybook" type="button">Copy text</button></div>'
+   +'<p class="note" style="margin-top:10px">The backup is one file with the records, consent notes, recordings and photos. Keep a copy somewhere other than this phone.</p>'
+   +'<div style="margin-top:12px"><label for="restore">Restore from a backup file</label><input type="file" id="restore" accept=".zip,application/zip">'
+   +(S.confirmRestore?'<button class="b danger" style="margin-top:10px" data-act="dorestore" type="button">Tap again to replace everything on this phone</button>':'')+'</div></div>';
+  h+='<div class="page" id="printbook"><h2>'+esc(S.family||'Family record')+'</h2><p class="g">Printed '+today()+(r?' · '+r+' restricted statement'+(r===1?'':'s')+' not included':'')+'</p>';
+  if(!n)h+='<p style="margin-top:16px">No statements yet.</p>';
+  exportable().forEach(function(c,i){
+    h+='<div class="item"><strong>'+(i+1)+'. '+esc(c.text)+'</strong>';
+    if(c.yo)h+='<div class="yo" lang="yo">'+esc(c.yo)+'</div>';
+    if(c.en)h+='<div>'+esc(c.en)+'</div>';
+    h+='<div class="g">Grade '+(grade(c)==='N'?'-':grade(c))+': '+esc(LABEL[grade(c)])+'</div>';
+    h+='<div class="g">Sources: '+c.sources.map(function(s){return esc(s.name)}).join('; ')+'</div></div>';
+  });
+  h+='</div>';
+  return h;
+}
+function render(){
+  navRender();
+  var v=document.getElementById('view'),r=route(),a=document.activeElement,keep=a&&a.id,sy=window.scrollY;
+  var sel=a&&a.selectionStart;
+  v.innerHTML=({records:vRecords,record:vRecord,check:vCheck,book:vBook})[r]();
+  if(keep){var el=document.getElementById(keep);if(el){el.focus();try{if(sel!=null&&el.setSelectionRange)el.setSelectionRange(sel,sel)}catch(e){}}}
+  window.scrollTo(0,sy);
+  hydrateMedia();
+}
+var urls=[];
+function hydrateMedia(){
+  urls.forEach(function(u){URL.revokeObjectURL(u)});urls=[];
+  document.querySelectorAll('[data-media]').forEach(function(el){
+    getOne('media',el.dataset.media).then(function(m){
+      if(!m)return;var u=URL.createObjectURL(m.blob);urls.push(u);
+      el.innerHTML=el.dataset.type==='audio'?'<audio controls src="'+u+'"></audio>':'<img alt="Document photo" src="'+u+'" style="margin-top:8px;border-radius:6px">';
+    });
+  });
+}
+
+/* ---------- zip (store only) ---------- */
+var CRC=(function(){var t=[],n,c,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u8){var c=0xFFFFFFFF;for(var i=0;i<u8.length;i++)c=CRC[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function enc(s){return new TextEncoder().encode(s)}
+function makeZip(files){
+  var parts=[],central=[],off=0;
+  files.forEach(function(f){
+    var name=enc(f.name),crc=crc32(f.data),sz=f.data.length;
+    var lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,0,true);lh.setUint16(12,0x21,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,name.length,true);lh.setUint16(28,0,true);
+    parts.push(lh.buffer,name,f.data);
+    var ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,0,true);ch.setUint16(14,0x21,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,name.length,true);ch.setUint32(42,off,true);
+    central.push(ch.buffer,name);
+    off+=30+name.length+sz;
+  });
+  var cdSize=0;central.forEach(function(p){cdSize+=p.byteLength||p.length});
+  var end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cdSize,true);end.setUint32(16,off,true);
+  return new Blob(parts.concat(central,[end.buffer]),{type:'application/zip'});
+}
+function readZip(buf){
+  var dv=new DataView(buf),u8=new Uint8Array(buf),p=0,out={};
+  while(p+30<=buf.byteLength&&dv.getUint32(p,true)===0x04034b50){
+    var method=dv.getUint16(p+8,true),sz=dv.getUint32(p+18,true),nl=dv.getUint16(p+26,true),el=dv.getUint16(p+28,true);
+    if(method!==0)throw new Error('unsupported');
+    var name=new TextDecoder().decode(u8.subarray(p+30,p+30+nl));
+    out[name]=u8.subarray(p+30+nl+el,p+30+nl+el+sz);
+    p+=30+nl+el+sz;
+  }
+  return out;
+}
+function extOf(type){return type.indexOf('mp4')>-1?'m4a':type.indexOf('webm')>-1?'webm':type.indexOf('jpeg')>-1?'jpg':type.indexOf('png')>-1?'png':type.indexOf('mpeg')>-1?'mp3':'bin'}
+function download(blob,name){var a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},4000)}
+function doZip(){
+  getAll('media').then(function(medias){
+    return Promise.all(medias.map(function(m){return m.blob.arrayBuffer().then(function(b){return {id:m.id,type:m.type,data:new Uint8Array(b)}})}));
+  }).then(function(ms){
+    var files=[];
+    var json={app:'family-keeper',version:1,family:S.family,claims:S.claims,media:ms.map(function(m){return {id:m.id,type:m.type,file:'media/'+m.id+'.'+extOf(m.type)}})};
+    files.push({name:'records.json',data:enc(JSON.stringify(json,null,1))});
+    files.push({name:'family-records.txt',data:enc(bookText())});
+    files.push({name:'consent-notes.txt',data:enc(consentText())});
+    ms.forEach(function(m){files.push({name:'media/'+m.id+'.'+extOf(m.type),data:m.data})});
+    download(makeZip(files),'family-keeper-backup-'+today()+'.zip');
+    S.lastBackup=Date.now();putMeta('lastBackup',S.lastBackup);toast('Backup saved. Check your Files or Downloads.');
+  }).catch(function(){toast('Could not make the backup')});
+}
+function doRestore(file){
+  file.arrayBuffer().then(function(buf){
+    var z=readZip(buf),j=JSON.parse(new TextDecoder().decode(z['records.json']));
+    if(j.app!=='family-keeper')throw new Error('bad');
+    return clearAll().then(function(){
+      var ps=[];
+      j.claims.forEach(function(c){ps.push(putClaim(c))});
+      j.media.forEach(function(m){var d=z[m.file];if(d)ps.push(putMedia({id:m.id,type:m.type,blob:new Blob([d],{type:m.type})}))});
+      ps.push(putMeta('family',j.family||''));ps.push(putMeta('lastBackup',Date.now()));
+      return Promise.all(ps);
+    });
+  }).then(load).then(function(){S.confirmRestore=false;S.pendingFile=null;toast('Restored');render()})
+   .catch(function(){S.confirmRestore=false;S.pendingFile=null;toast('That file could not be read as a backup');render()});
+}
+
+/* ---------- actions ---------- */
+function saveMedia(blob,type){var id=uid();return putMedia({id:id,type:type||blob.type,blob:blob}).then(function(){return id})}
+function persistAsk(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
+function actSave(){
+  var d=S.draft,blob=(S.rec&&S.rec.ctx==='new'&&S.rec.blob)||null;
+  var c={id:uid(),text:d.text.trim(),yo:d.yo.trim(),en:d.en.trim(),place:d.place.trim(),date:d.date,restricted:d.restricted,disputed:false,createdAt:Date.now(),sources:[]};
+  var src={id:uid(),kind:'oral',stance:'told',name:d.elder.trim(),words:'',consent:today()};
+  var p=blob?saveMedia(blob).then(function(id){src.mediaId=id}):Promise.resolve();
+  p.then(function(){c.sources.push(src);return putClaim(c)}).then(function(){
+    S.claims.push(c);S.draft={elder:'',place:'',date:today(),consent:false,text:'',yo:'',en:'',restricted:false};dropRec();persistAsk();
+    toast('Saved as grade C. Ask a second witness to check it.');location.hash='#check';render();
+  }).catch(function(){toast('Could not save. The phone may be out of space.')});
+}
+function actAddWit(){
+  var c=find(S.sel),w=S.wd,blob=(S.rec&&S.rec.ctx==='witness'&&S.rec.blob)||null;
+  var src={id:uid(),kind:'oral',stance:w.stance,name:w.name.trim(),words:w.words.trim(),consent:today()};
+  var p=blob?saveMedia(blob).then(function(id){src.mediaId=id}):Promise.resolve();
+  p.then(function(){c.sources.push(src);return putClaim(c)}).then(function(){
+    S.wd={name:'',consent:false,stance:'agrees',words:''};dropRec();toast('Witness saved');render();
+  }).catch(function(){toast('Could not save')});
+}
+function actAddDoc(){
+  var c=find(S.sel),f=document.getElementById('dphoto'),file=f&&f.files&&f.files[0];
+  var src={id:uid(),kind:'doc',stance:'told',name:S.dd.desc.trim(),words:''};
+  var p=file?saveMedia(file,file.type).then(function(id){src.photoId=id}):Promise.resolve();
+  p.then(function(){c.sources.push(src);return putClaim(c)}).then(function(){S.dd={desc:''};toast('Document saved');render()}).catch(function(){toast('Could not save')});
+}
+function actDelMedia(srcId){
+  var c=find(S.sel),s=c.sources.filter(function(x){return x.id===srcId})[0];if(!s||!s.mediaId)return;
+  var mid=s.mediaId;delete s.mediaId;
+  Promise.all([putClaim(c),delMedia(mid)]).then(function(){toast('Recording deleted');render()});
+}
+function actDelClaim(){
+  var id=S.sel;
+  if(S.confirmDel!==id){S.confirmDel=id;render();return}
+  var c=find(id),ps=[delClaim(id)];
+  c.sources.forEach(function(s){if(s.mediaId)ps.push(delMedia(s.mediaId));if(s.photoId)ps.push(delMedia(s.photoId))});
+  Promise.all(ps).then(function(){S.claims=S.claims.filter(function(x){return x.id!==id});S.sel=null;S.confirmDel=null;toast('Deleted');render()});
+}
+function copy(text){try{navigator.clipboard.writeText(text).then(function(){toast('Copied')},function(){toast('Select the text and copy it')})}catch(e){toast('Select the text and copy it')}}
+
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-open],[data-act],[data-ins]');if(!t)return;
+  if(t.dataset.open){S.confirmDel=null;if(route()!=='records'){S.pendingSel=t.dataset.open;location.hash='#records'}else{S.sel=t.dataset.open;render();window.scrollTo(0,0)}return}
+  if(t.dataset.ins){var f=document.getElementById('yo'),a=f.selectionStart==null?f.value.length:f.selectionStart,b=f.selectionEnd==null?a:f.selectionEnd;
+    f.value=f.value.slice(0,a)+t.dataset.ins+f.value.slice(b);S.draft.yo=f.value;f.focus();f.setSelectionRange(a+1,a+1);return}
+  var act=t.dataset.act;
+  if(act==='back'){S.sel=null;S.confirmDel=null;dropRec();render()}
+  else if(act==='recstart')startRec(t.dataset.ctx);
+  else if(act==='recstop')stopRec();
+  else if(act==='save')actSave();
+  else if(act==='addwit')actAddWit();
+  else if(act==='adddoc')actAddDoc();
+  else if(act==='delmedia')actDelMedia(t.dataset.src);
+  else if(act==='delclaim')actDelClaim();
+  else if(act==='dispute'){var c=find(S.sel);c.disputed=!c.disputed;putClaim(c).then(render)}
+  else if(act==='restrict'){var c2=find(S.sel);c2.restricted=!c2.restricted;putClaim(c2).then(render)}
+  else if(act==='copymsg'){copy(t.closest('.card').querySelector('pre').textContent)}
+  else if(act==='copybook')copy(bookText());
+  else if(act==='print')window.print();
+  else if(act==='zip')doZip();
+  else if(act==='dorestore'){if(S.pendingFile)doRestore(S.pendingFile)}
+});
+document.addEventListener('input',function(e){
+  var el=e.target,d=el.dataset;
+  if(d.d){S.draft[d.d]=el.value;var ok=S.draft.consent&&S.draft.elder.trim(),sb=document.getElementById('savebtn');if(sb)sb.disabled=!(ok&&S.draft.text.trim())}
+  else if(d.wd){S.wd[d.wd]=el.value;var ab=document.getElementById('addwit');if(ab)ab.disabled=!(S.wd.consent&&S.wd.name.trim())}
+  else if(d.dd){S.dd[d.dd]=el.value;var db=document.getElementById('adddoc');if(db)db.disabled=!S.dd.desc.trim()}
+  else if(d.fam){S.family=el.value;putMeta('family',S.family)}
+});
+document.addEventListener('change',function(e){
+  var el=e.target,d=el.dataset;
+  if(el.type==='checkbox'&&d.d){S.draft[d.d]=el.checked;render()}
+  else if(el.type==='checkbox'&&d.wd){S.wd.consent=el.checked;render()}
+  else if(d.wd==='stance'){S.wd.stance=el.value}
+  else if(el.id==='restore'&&el.files[0]){S.pendingFile=el.files[0];S.confirmRestore=true;render()}
+});
+window.addEventListener('hashchange',function(){S.sel=S.pendingSel||null;S.pendingSel=null;S.confirmDel=null;S.confirmRestore=false;if(S.rec&&S.rec.state==='rec')stopRec();render();window.scrollTo(0,0)});
+
+/* ---------- start ---------- */
+function load(){
+  return Promise.all([getAll('claims'),getOne('meta','family'),getOne('meta','lastBackup')]).then(function(r){
+    S.claims=r[0];S.family=r[1]||'';S.lastBackup=r[2]||0;
+  });
+}
+openDB().then(load).then(render).catch(function(){
+  document.getElementById('view').innerHTML='<div class="card"><h3>Storage is not available</h3><p class="meta">This browser blocked saving on the phone. Open the page in the normal Safari or Chrome window, not a private one.</p></div>';
+});
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
+</body>
+</html>
