@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Family Keeper – Whole Family</title>
+<meta name="theme-color" content="#14213d">
+<link rel="apple-touch-icon" href="IMG_9265.png">
+<link rel="icon" type="image/png" href="IMG_9264.png">
+<style>
+:root{--bg:#0b0f1a;--card:#151b2b;--line:#2a3350;--tx:#f2efe6;--mut:#a9b0c4;--gold:#d4a73a;--ok:#3ecf8e;--bad:#ff6b6b;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 40px}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 2px;color:var(--gold)} h2{font-size:18px;margin:18px 0 8px} h3{font-size:16px;margin:12px 0 6px}
+.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+label{display:block;margin:10px 0 4px;font-size:14px;color:var(--mut)}
+input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0e1424;color:var(--tx);font:inherit}
+textarea{min-height:80px}
+button{font:inherit;padding:12px 16px;border-radius:10px;border:0;background:var(--gold);color:#1a1405;font-weight:600;margin:10px 8px 0 0}
+button.sec{background:transparent;color:var(--tx);border:1px solid var(--line)}
+button.bad{background:var(--bad);color:#2a0606}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;margin-right:6px}
+.gA{background:var(--ok);color:#06241a}.gB{background:#6aa9ff;color:#07203f}.gC{background:#c9a14a;color:#2a1d03}.gN{background:#555;color:#fff}
+.var{background:#7a5cff;color:#fff}
+.item{cursor:pointer}
+.err{color:var(--bad);margin-top:8px;font-size:14px;white-space:pre-wrap}.okm{color:var(--ok);margin-top:8px;font-size:14px}
+.tabs{display:flex;gap:6px;margin:12px 0}.tabs button{margin:0;flex:1;background:transparent;color:var(--tx);border:1px solid var(--line)}.tabs button.on{background:var(--gold);color:#1a1405}
+code{background:#0e1424;padding:2px 6px;border-radius:6px;word-break:break-all}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px}.chk input{width:auto;margin-top:4px}
+</style></head>
+<body><div class="wrap" id="app">Loading…</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+var URL_='https://wckzvdwyqpafwkpjhhmv.supabase.co';
+var KEY='sb_publishable_1Fe_H6HB4BbsdY0xxg8JaQ_z7HA6Hl8';
+var sb=supabase.createClient(URL_,KEY);
+var app=document.getElementById('app');
+var S={user:null,fams:[],fam:null,role:null,tab:'st',claims:[],sel:null,msg:'',err:'',members:[],invite:null};
+var qs=new URLSearchParams(location.search);
+var PENDING=qs.get('invite')||localStorage.getItem('pendingInvite')||'';
+if(qs.get('invite'))try{localStorage.setItem('pendingInvite',qs.get('invite'))}catch(e){}
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function v(id){var e=document.getElementById(id);return e?e.value.trim():''}
+function ck(id){var e=document.getElementById(id);return e&&e.checked}
+function say(m,e){S.msg=m||'';S.err=e||'';}
+function errText(e){return (e&&e.message)?e.message:String(e)}
+var ROLE={speaker:'Speaker',elder:'Elder',witness:'Witness',reader:'Reader'};
+function isSteward(){return S.role==='speaker'||S.role==='elder'}
+
+async function boot(){
+  var r=await sb.auth.getSession();
+  S.user=r.data.session?r.data.session.user:null;
+  sb.auth.onAuthStateChange(function(ev,s){S.user=s?s.user:null});
+  if(!S.user){return viewAuth()}
+  if(PENDING)return viewAccept();
+  await loadFams();viewHome();
+}
+function wrapMsg(){return (S.msg?'<div class="okm">'+esc(S.msg)+'</div>':'')+(S.err?'<div class="err">'+esc(S.err)+'</div>':'')}
+
+/* ---------- sign in ---------- */
+function viewAuth(mode){
+  mode=mode||'in';
+  app.innerHTML='<h1>Yoruba Family Keeper</h1><div class="mut">Whole-family version. Sign in to keep and read your family record.</div>'
+  +(PENDING?'<div class="card">You were invited. Sign in or create an account, then the invitation will be accepted.</div>':'')
+  +'<div class="card">'
+  +(mode==='up'?'<label>Your name</label><input id="nm" autocomplete="name">':'')
+  +'<label>Email</label><input id="em" type="email" autocomplete="email">'
+  +'<label>Password (at least 8 characters)</label><input id="pw" type="password" autocomplete="'+(mode==='up'?'new-password':'current-password')+'">'
+  +'<button id="go">'+(mode==='up'?'Create account':'Sign in')+'</button>'
+  +'<button class="sec" id="sw">'+(mode==='up'?'I have an account':'Create a new account')+'</button>'
+  +wrapMsg()+'</div>';
+  document.getElementById('sw').onclick=function(){say();viewAuth(mode==='up'?'in':'up')};
+  document.getElementById('go').onclick=async function(){
+    say();var em=v('em'),pw=document.getElementById('pw').value;
+    try{
+      if(mode==='up'){
+        var nm=v('nm');if(!nm)throw new Error('Please write your name');
+        var r=await sb.auth.signUp({email:em,password:pw,options:{data:{display_name:nm}}});
+        if(r.error)throw r.error;
+        if(!r.data.session){say('Account created. Check your email to confirm it, then sign in.');return viewAuth('in')}
+        S.user=r.data.session.user;
+      }else{
+        var r2=await sb.auth.signInWithPassword({email:em,password:pw});
+        if(r2.error)throw r2.error;S.user=r2.data.user;
+      }
+      if(PENDING)return viewAccept();
+      await loadFams();viewHome();
+    }catch(e){say('',errText(e));viewAuth(mode)}
+  };
+}
+
+/* ---------- accept invitation ---------- */
+function viewAccept(){
+  app.innerHTML='<h1>Invitation</h1><div class="card"><div class="mut">You have been invited to join a family record.</div>'
+  +'<label>Your name as the family knows you</label><input id="an">'
+  +'<button id="acc">Accept invitation</button><button class="sec" id="skip">Not now</button>'+wrapMsg()+'</div>';
+  document.getElementById('skip').onclick=async function(){PENDING='';try{localStorage.removeItem('pendingInvite')}catch(e){}history.replaceState({},'',location.pathname);await loadFams();viewHome()};
+  document.getElementById('acc').onclick=async function(){
+    try{
+      var nm=v('an');if(!nm)throw new Error('Please write your name');
+      var r=await sb.rpc('accept_invite',{p_token:PENDING,p_name:nm});if(r.error)throw r.error;
+      PENDING='';try{localStorage.removeItem('pendingInvite')}catch(e){}
+      history.replaceState({},'',location.pathname);
+      await loadFams();say('Welcome. You have joined the family.');viewHome();
+    }catch(e){say('',errText(e));viewAccept()}
+  };
+}
+
+/* ---------- home ---------- */
+async function loadFams(){
+  var r=await sb.from('members').select('id,role,status,display_name,family_id,families(id,code,surname,brand,landmark,parent_id)').eq('user_id',S.user.id).eq('status','active');
+  S.fams=r.data||[];
+}
+function viewHome(){
+  var h='<div class="row"><h1 style="flex:1">My families</h1><button class="sec" id="out">Sign out</button></div>';
+  if(!S.fams.length)h+='<div class="card mut">You are not in any family yet. Create one below, or paste an invitation link in the box.</div>';
+  S.fams.forEach(function(m,i){
+    var f=m.families||{};
+    h+='<div class="card item" data-i="'+i+'"><b>'+esc(f.surname)+'</b> <span class="badge gC">'+esc(ROLE[m.role])+'</span><div class="mut">'+esc(f.code)+(f.brand?' · '+esc(f.brand):'')+'</div></div>';
+  });
+  h+='<h2>Create a family</h2><div class="card">'
+  +'<label>Family name (surname)</label><input id="fs">'
+  +'<label>Family brand (optional)</label><input id="fb">'
+  +'<label>Landmark or compound (optional)</label><input id="fl">'
+  +'<label>Your name</label><input id="fd" value="'+esc((S.user.user_metadata||{}).display_name||'')+'">'
+  +'<button id="mk">Create family</button></div>'
+  +'<h2>Join with an invitation</h2><div class="card"><label>Paste the invitation link or code</label><input id="ij"><button id="jn">Continue</button></div>'
+  +wrapMsg();
+  app.innerHTML=h;
+  document.getElementById('out').onclick=async function(){await sb.auth.signOut();S.user=null;viewAuth()};
+  Array.prototype.forEach.call(document.querySelectorAll('.item'),function(el){el.onclick=function(){openFam(S.fams[+el.dataset.i])}});
+  document.getElementById('mk').onclick=async function(){
+    try{
+      if(!v('fs'))throw new Error('Please write the family name');
+      if(!v('fd'))throw new Error('Please write your name');
+      var r=await sb.rpc('create_family',{p_surname:v('fs'),p_brand:v('fb'),p_landmark:v('fl'),p_display_name:v('fd')});
+      if(r.error)throw r.error;
+      await loadFams();say('Family created. Its code is '+r.data.code+'.');viewHome();
+    }catch(e){say('',errText(e));viewHome()}
+  };
+  document.getElementById('jn').onclick=function(){
+    var t=v('ij');var m=t.match(/invite=([a-f0-9]+)/i);PENDING=m?m[1]:t;if(!PENDING)return;viewAccept();
+  };
+}
+
+/* ---------- family ---------- */
+async function openFam(m){S.fam=m;S.role=m.role;S.tab='st';S.sel=null;say();await loadClaims();viewFam()}
+async function loadClaims(){
+  var r=await sb.from('claims_graded').select('*').eq('family_id',S.fam.family_id).order('created_at',{ascending:false});
+  S.claims=r.data||[];if(r.error)say('',errText(r.error));
+}
+function viewFam(){
+  var f=S.fam.families;
+  var h='<button class="sec" id="bk">← My families</button><h1>'+esc(f.surname)+'</h1><div class="mut">'+esc(f.code)+' · you are '+esc(ROLE[S.role])+'</div>'
+  +'<div class="tabs"><button data-t="st" class="'+(S.tab==='st'?'on':'')+'">Statements</button><button data-t="pp" class="'+(S.tab==='pp'?'on':'')+'">People</button></div>';
+  app.innerHTML=h+'<div id="body"></div>';
+  document.getElementById('bk').onclick=function(){say();loadFams().then(viewHome)};
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){b.onclick=async function(){S.tab=b.dataset.t;S.sel=null;say();if(S.tab==='pp')await loadPeople();else await loadClaims();viewFam()}});
+  if(S.tab==='pp')return bodyPeople();
+  if(S.sel)return bodyClaim();
+  bodyList();
+}
+function badge(c){return '<span class="badge g'+c.grade+'">'+(c.grade==='N'?'No source':'Grade '+c.grade)+'</span>'+(c.claim_role==='variant'?'<span class="badge var">Other version</span>':'')+(c.restricted?'<span class="badge gN">Restricted</span>':'')}
+function bodyList(){
+  var b=document.getElementById('body'),h='';
+  if(isSteward())h+='<button id="add">+ Add a statement</button>';
+  if(!S.claims.length)h+='<div class="card mut">No statements yet.</div>';
+  S.claims.forEach(function(c,i){h+='<div class="card item" data-i="'+i+'">'+badge(c)+'<div style="margin-top:6px">'+esc(c.statement)+'</div></div>'});
+  b.innerHTML=h+wrapMsg();
+  Array.prototype.forEach.call(b.querySelectorAll('.item'),function(el){el.onclick=async function(){S.sel=S.claims[+el.dataset.i];say();await loadDetail();viewFam()}});
+  var a=document.getElementById('add');if(a)a.onclick=function(){formClaim(null)};
+}
+function formClaim(parent){
+  var b=document.getElementById('body');
+  b.innerHTML='<div class="card"><h3>'+(parent?'Add a different version':'New statement')+'</h3>'
+  +(parent?'<div class="mut">Original: '+esc(parent.statement)+'</div>':'')
+  +'<label>Statement (in plain English)</label><textarea id="cs"></textarea>'
+  +'<label>In Yoruba (optional)</label><textarea id="cy"></textarea>'
+  +'<label>Place (optional)</label><input id="cp">'
+  +'<label>Date told (optional)</label><input id="cd" type="date">'
+  +'<label>How is it known? (optional)</label><input id="ch">'
+  +'<div class="chk"><input type="checkbox" id="cr"><label for="cr" style="margin:0">Restricted: only the Speaker and Elders may see it</label></div>'
+  +'<h3>Who told it?</h3><label>Name of the person</label><input id="sn">'
+  +'<label>Their words (optional)</label><textarea id="sw"></textarea>'
+  +'<div class="chk"><input type="checkbox" id="sc"><label for="sc" style="margin:0">This person agreed that the family may keep and share these words.</label></div>'
+  +'<button id="sv">Save</button><button class="sec" id="cx">Cancel</button><div class="err" id="fe"></div></div>';
+  document.getElementById('cx').onclick=function(){say();viewFam()};
+  document.getElementById('sv').onclick=async function(){
+    try{
+      if(!v('cs'))throw new Error('Please write the statement');
+      if(!v('sn'))throw new Error('Please write who told it');
+      if(!ck('sc'))throw new Error('The person must agree before it can be saved');
+      var row={family_id:S.fam.family_id,statement:v('cs'),yoruba_text:v('cy')||null,place:v('cp')||null,told_on:v('cd')||null,how_known:v('ch')||null,restricted:ck('cr'),created_by:S.user.id};
+      if(parent)row.variant_of=parent.variant_of||parent.id;
+      var r=await sb.from('claims').insert(row).select('id').single();if(r.error)throw r.error;
+      var s=await sb.from('sources').insert({claim_id:r.data.id,family_id:S.fam.family_id,kind:'oral',stance:'told',person_name:v('sn'),words:v('sw')||null,consent_given:true,created_by:S.user.id});
+      if(s.error)throw s.error;
+      await loadClaims();S.sel=null;say('Saved.');viewFam();
+    }catch(e){document.getElementById('fe').textContent=errText(e)}
+  };
+}
+async function loadDetail(){
+  var a=await sb.from('sources').select('*').eq('claim_id',S.sel.id).order('created_at');
+  var r=await sb.from('reviews').select('*').eq('claim_id',S.sel.id).order('reviewed_at');
+  S.sources=a.data||[];S.reviews=r.data||[];
+  var same=S.claims.filter(function(c){return c.id!==S.sel.id&&(c.variant_of===(S.sel.variant_of||S.sel.id)||c.id===S.sel.variant_of||c.variant_of===S.sel.id)});
+  S.others=same;
+}
+function bodyClaim(){
+  var c=S.sel,b=document.getElementById('body');
+  var h='<button class="sec" id="back">← Statements</button><div class="card">'+badge(c)+'<div style="margin:8px 0;font-size:18px">'+esc(c.statement)+'</div>'
+  +(c.yoruba_text?'<div class="mut">'+esc(c.yoruba_text)+'</div>':'')
+  +'<div class="mut">'+[c.place,c.told_on,c.how_known].filter(Boolean).map(esc).join(' · ')+'</div></div>';
+  h+='<h3>Who has spoken</h3>';
+  if(!S.sources.length)h+='<div class="card mut">No sources yet.</div>';
+  S.sources.forEach(function(s){h+='<div class="card"><b>'+esc(s.person_name)+'</b> <span class="badge gC">'+(s.kind==='doc'?'Document':(s.stance==='agrees'?'Agrees':'Told it'))+'</span>'+(s.words?'<div class="mut">'+esc(s.words)+'</div>':'')+'</div>'});
+  if(S.others.length){h+='<h3>Other versions</h3>';S.others.forEach(function(o,i){h+='<div class="card item" data-o="'+i+'">'+badge(o)+'<div>'+esc(o.statement)+'</div></div>'})}
+  if(S.reviews.length){h+='<h3>Reviews</h3>';S.reviews.forEach(function(r){h+='<div class="card"><b>'+esc(r.outcome.replace('_',' '))+'</b>'+(r.note?'<div class="mut">'+esc(r.note)+'</div>':'')+'</div>'})}
+  if(S.role==='witness'||isSteward()){
+    h+='<h3>I agree with this</h3><div class="card"><label>Your name</label><input id="wn" value="'+esc(S.fam.display_name)+'"><label>In your own words (optional)</label><textarea id="ww"></textarea>'
+    +'<div class="chk"><input type="checkbox" id="wc"><label for="wc" style="margin:0">I agree the family may keep these words.</label></div><button id="wa">Confirm</button></div>';
+    h+='<button class="sec" id="dv">Add a different version</button>';
+  }
+  if(isSteward()){
+    h+='<h3>Document or record</h3><div class="card"><label>Name of the document</label><input id="dn"><label>What it says (optional)</label><textarea id="dw"></textarea><button id="da">Add document</button></div>';
+    if(c.claim_role==='variant')h+='<button id="pm">Make this the main version</button>';
+    h+='<h3>Review</h3><div class="card"><select id="ro"><option value="accepted">Accepted</option><option value="needs_more">Needs more</option><option value="rejected">Rejected</option></select><label>Note (optional)</label><input id="rn"><button id="rv">Save review</button></div>';
+  }
+  b.innerHTML=h+wrapMsg();
+  var $=function(id){return document.getElementById(id)};
+  $('back').onclick=function(){S.sel=null;say();viewFam()};
+  Array.prototype.forEach.call(b.querySelectorAll('[data-o]'),function(el){el.onclick=async function(){S.sel=S.others[+el.dataset.o];await loadDetail();viewFam()}});
+  function act(id,fn,ok){var e=$(id);if(!e)return;e.onclick=async function(){try{await fn();await loadClaims();S.sel=S.claims.filter(function(x){return x.id===S.sel.id})[0]||S.sel;await loadDetail();say(ok);viewFam()}catch(er){say('',errText(er));viewFam()}}}
+  act('wa',async function(){
+    if(!v('wn'))throw new Error('Please write your name');if(!ck('wc'))throw new Error('Please tick the agreement box');
+    var r=await sb.from('sources').insert({claim_id:S.sel.id,family_id:S.fam.family_id,kind:'oral',stance:'agrees',person_name:v('wn'),words:v('ww')||null,consent_given:true,created_by:S.user.id});if(r.error)throw r.error;
+  },'Your confirmation is recorded.');
+  act('da',async function(){
+    if(!v('dn'))throw new Error('Please write the name of the document');
+    var r=await sb.from('sources').insert({claim_id:S.sel.id,family_id:S.fam.family_id,kind:'doc',stance:'told',person_name:v('dn'),words:v('dw')||null,consent_given:false,created_by:S.user.id});if(r.error)throw r.error;
+  },'Document added.');
+  act('pm',async function(){var r=await sb.rpc('promote_claim',{p_claim:S.sel.id});if(r.error)throw r.error},'This is now the main version.');
+  act('rv',async function(){var r=await sb.from('reviews').insert({claim_id:S.sel.id,family_id:S.fam.family_id,reviewed_by:S.user.id,outcome:v('ro'),note:v('rn')||null});if(r.error)throw r.error},'Review saved.');
+  var dv=$('dv');if(dv)dv.onclick=function(){formClaim(S.sel)};
+}
+
+/* ---------- people ---------- */
+async function loadPeople(){
+  var r=await sb.from('members').select('id,display_name,role,status,joined_at').eq('family_id',S.fam.family_id).order('joined_at');
+  S.members=r.data||[];
+}
+function bodyPeople(){
+  var b=document.getElementById('body'),h='<h3>Family members</h3>';
+  S.members.forEach(function(m){
+    h+='<div class="card"><b>'+esc(m.display_name)+'</b> <span class="badge gC">'+esc(ROLE[m.role])+'</span>'+(m.status==='removed'?'<span class="badge gN">Removed</span>':'')
+    +(S.role==='speaker'&&m.status==='active'?'<div class="row"><select data-m="'+m.id+'" style="flex:1">'+['speaker','elder','witness','reader'].map(function(r){return '<option value="'+r+'"'+(r===m.role?' selected':'')+'>'+ROLE[r]+'</option>'}).join('')+'</select><button data-s="'+m.id+'" style="margin:0">Change</button></div>':'')+'</div>';
+  });
+  if(S.role==='speaker'){
+    h+='<h3>Invite someone</h3><div class="card"><div class="mut">Elder: adds and reviews statements. Witness: confirms and adds other versions. Reader: reads only confirmed statements.</div>'
+    +'<label>Their role</label><select id="ir"><option value="witness">Witness</option><option value="elder">Elder</option><option value="reader">Reader</option></select>'
+    +'<button id="mi">Make invitation link</button>'
+    +(S.invite?'<div style="margin-top:12px"><div class="mut">Send this link by WhatsApp. It works once and expires in 7 days.</div><code id="lk">'+esc(S.invite)+'</code><div class="row"><button id="cp">Copy link</button><button class="sec" id="sh">Share</button></div></div>':'')+'</div>';
+  }
+  b.innerHTML=h+wrapMsg();
+  Array.prototype.forEach.call(b.querySelectorAll('[data-s]'),function(el){el.onclick=async function(){
+    try{var sel=b.querySelector('[data-m="'+el.dataset.s+'"]');var r=await sb.rpc('set_member',{p_member:el.dataset.s,p_role:sel.value,p_status:'active'});if(r.error)throw r.error;await loadPeople();say('Role changed.');viewFam()}catch(e){say('',errText(e));viewFam()}}});
+  var mi=document.getElementById('mi');
+  if(mi)mi.onclick=async function(){
+    try{var r=await sb.rpc('create_invite',{p_family:S.fam.family_id,p_role:v('ir'),p_days:7});if(r.error)throw r.error;
+      S.invite=location.origin+location.pathname+'?invite='+r.data;say();viewFam()}catch(e){say('',errText(e));viewFam()}};
+  var cp=document.getElementById('cp');if(cp)cp.onclick=function(){navigator.clipboard.writeText(S.invite).then(function(){cp.textContent='Copied'})};
+  var sh=document.getElementById('sh');if(sh)sh.onclick=function(){if(navigator.share)navigator.share({title:'Family invitation',url:S.invite});else cp.click()};
+}
+boot().catch(function(e){app.innerHTML='<div class="err">Could not start: '+esc(errText(e))+'</div>'});
+</script></body></html>
