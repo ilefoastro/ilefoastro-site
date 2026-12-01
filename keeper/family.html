@@ -42,6 +42,7 @@ var KEY='sb_publishable_1Fe_H6HB4BbsdY0xxg8JaQ_z7HA6Hl8';
 var sb=supabase.createClient(URL_,KEY);
 var app=document.getElementById('app');
 var S={user:null,fams:[],fam:null,role:null,tab:'st',claims:[],sel:null,msg:'',err:'',members:[],invite:null};
+var RECOV=/type=recovery/.test(location.hash);
 var qs=new URLSearchParams(location.search);
 var PENDING=qs.get('invite')||localStorage.getItem('pendingInvite')||'';
 if(qs.get('invite'))try{localStorage.setItem('pendingInvite',qs.get('invite'))}catch(e){}
@@ -57,7 +58,8 @@ function isSteward(){return S.role==='speaker'||S.role==='elder'}
 async function boot(){
   var r=await sb.auth.getSession();
   S.user=r.data.session?r.data.session.user:null;
-  sb.auth.onAuthStateChange(function(ev,s){S.user=s?s.user:null});
+  sb.auth.onAuthStateChange(function(ev,s){S.user=s?s.user:null;if(ev==='PASSWORD_RECOVERY'){RECOV=true;setTimeout(viewNewPw,400)}});
+  if(RECOV&&S.user)return viewNewPw();
   if(!S.user){return viewAuth()}
   if(PENDING)return viewAccept();
   await loadFams();viewHome();
@@ -95,8 +97,16 @@ function viewAuth(mode){
   +'<label>Password (at least 8 characters)</label><input id="pw" type="password" autocomplete="'+(mode==='up'?'new-password':'current-password')+'">'
   +'<button id="go">'+(mode==='up'?'Create account':'Sign in')+'</button>'
   +'<button class="sec" id="sw">'+(mode==='up'?'I have an account':'Create a new account')+'</button>'
+  +(mode==='in'?'<button class="sec" id="fp">Forgot password?</button>':'')
   +wrapMsg()+'</div>';
   document.getElementById('sw').onclick=function(){say();viewAuth(mode==='up'?'in':'up')};
+  var fp=document.getElementById('fp');
+  if(fp)fp.onclick=async function(){
+    var em=v('em');if(!em){say('','Type your email in the Email box first, then tap Forgot password.');return viewAuth('in')}
+    var r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+    if(r.error){say('',errText(r.error))}else{say('If that email has an account, a reset link is on its way. Open it on this phone.')}
+    viewAuth('in');
+  };
   document.getElementById('go').onclick=async function(){
     say();var em=v('em'),pw=document.getElementById('pw').value;
     try{
@@ -139,7 +149,7 @@ async function loadFams(){
   S.fams=r.data||[];
 }
 function viewHome(){
-  var h='<div class="row"><h1 style="flex:1">My families</h1><button class="sec" id="out">Sign out</button></div>';
+  var h='<div class="row"><h1 style="flex:1">My families</h1><button class="sec" id="st">Settings</button></div>';
   if(!S.fams.length)h+='<div class="card mut">You are not in any family yet. Create one below, or paste an invitation link in the box.</div>';
   S.fams.forEach(function(m,i){
     var f=m.families||{};
@@ -154,7 +164,7 @@ function viewHome(){
   +'<h2>Join with an invitation</h2><div class="card"><label>Paste the invitation link or code</label><input id="ij"><button id="jn">Continue</button></div>'
   +wrapMsg();
   app.innerHTML=h;
-  document.getElementById('out').onclick=async function(){await sb.auth.signOut();S.user=null;viewAuth()};
+  document.getElementById('st').onclick=viewSettings;
   Array.prototype.forEach.call(document.querySelectorAll('.item'),function(el){el.onclick=function(){openFam(S.fams[+el.dataset.i])}});
   document.getElementById('mk').onclick=async function(){
     try{
@@ -168,6 +178,44 @@ function viewHome(){
   document.getElementById('jn').onclick=function(){
     var t=v('ij');var m=t.match(/invite=([a-f0-9]+)/i);PENDING=m?m[1]:t;if(!PENDING)return;viewAccept();
   };
+}
+
+/* ---------- settings ---------- */
+function viewNewPw(){
+  app.innerHTML='<h1>Choose a new password</h1><div class="card"><label>New password (at least 8 characters)</label><input id="np" type="password" autocomplete="new-password"><button id="sp">Save password</button><div class="err" id="ne"></div></div>';
+  document.getElementById('sp').onclick=async function(){
+    try{var pw=document.getElementById('np').value;if(pw.length<8)throw new Error('Use at least 8 characters');
+      var r=await sb.auth.updateUser({password:pw});if(r.error)throw r.error;
+      RECOV=false;history.replaceState({},'',location.pathname);await loadFams();say('Password changed.');viewHome();
+    }catch(e){document.getElementById('ne').textContent=errText(e)}};
+}
+async function viewSettings(){
+  var pr=await sb.from('profiles').select('display_name').eq('id',S.user.id).maybeSingle();
+  var nm=(pr.data&&pr.data.display_name)||(S.user.user_metadata||{}).display_name||'';
+  app.innerHTML='<button class="sec" id="bk">\u2190 My families</button><h1>Settings</h1>'
+  +'<div class="card"><h3>Your name</h3><input id="sn2" value="'+esc(nm)+'"><button id="s1">Save name</button><div class="mut" id="m1"></div></div>'
+  +'<div class="card"><h3>Your email</h3><div class="mut">Now: '+esc(S.user.email)+'</div><label>New email</label><input id="se" type="email"><button id="s2">Change email</button><div class="mut" id="m2">A confirmation link is sent to the new address.</div></div>'
+  +'<div class="card"><h3>Your password</h3><label>New password (at least 8 characters)</label><input id="sp2" type="password" autocomplete="new-password"><button id="s3">Change password</button><div class="mut" id="m3"></div></div>'
+  +'<div class="card"><button class="bad" id="so">Sign out</button></div>';
+  var $=function(i){return document.getElementById(i)};
+  $('bk').onclick=function(){say();viewHome()};
+  $('s1').onclick=async function(){
+    var n=v('sn2');if(!n){$('m1').textContent='Please write your name';return}
+    var r=await sb.from('profiles').update({display_name:n}).eq('id',S.user.id);
+    if(r.error){$('m1').textContent=errText(r.error);return}
+    await sb.auth.updateUser({data:{display_name:n}});$('m1').textContent='Saved.';
+  };
+  $('s2').onclick=async function(){
+    var e=v('se');if(!e){$('m2').textContent='Type the new email first';return}
+    var r=await sb.auth.updateUser({email:e},{emailRedirectTo:location.origin+location.pathname});
+    $('m2').textContent=r.error?errText(r.error):'Check your inbox. Open the link to finish the change.';
+  };
+  $('s3').onclick=async function(){
+    var pw=$('sp2').value;if(pw.length<8){$('m3').textContent='Use at least 8 characters';return}
+    var r=await sb.auth.updateUser({password:pw});
+    $('m3').textContent=r.error?errText(r.error):'Password changed.';if(!r.error)$('sp2').value='';
+  };
+  $('so').onclick=async function(){await sb.auth.signOut();S.user=null;S.fams=[];viewAuth()};
 }
 
 /* ---------- family ---------- */
