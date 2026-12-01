@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Family Keeper">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="IMG_9265.png">
-<link rel="icon" type="image/png" href="IMG_9264.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>Yoruba Family Keeper</title>
 <style>
 :root{
@@ -141,8 +141,8 @@ function find(id){return S.claims.filter(function(c){return c.id===id})[0]}
 
 /* ---------- grading ---------- */
 var LABEL={A:'Oral account confirmed by a document',B:'Two or more independent oral accounts agree',C:'Single source, not yet checked',D:'Accounts differ or marked disputed. Take it to the family elders',N:'No source'};
+function conflict(c){return !!(c.disputed||c.sources.some(function(s){return s.stance==='differs'}))}
 function grade(c){
-  if(c.disputed||c.sources.some(function(s){return s.stance==='differs'}))return 'D';
   var names={};c.sources.forEach(function(s){if(s.kind==='oral'&&s.stance!=='differs')names[s.name.trim().toLowerCase()]=1});
   var n=Object.keys(names).length,doc=c.sources.some(function(s){return s.kind==='doc'});
   if(doc&&n>=1)return 'A';if(n>=2)return 'B';if(n===1)return 'C';return 'N';
@@ -193,7 +193,7 @@ function route(){var h=(location.hash||'#records').slice(1);return TABS.some(fun
 function navRender(){document.getElementById('nav').innerHTML=TABS.map(function(t){return '<a href="#'+t[0]+'"'+(t[0]===route()?' aria-current="page"':'')+'>'+t[1]+'</a>'}).join('')}
 function claimCard(c){
   var g=grade(c);
-  return '<button class="card claim" data-open="'+c.id+'" type="button">'+pill(g)+'<span class="txt">'+esc(c.text)+(c.restricted?' <span class="note">· Restricted</span>':'')+'<div class="meta">'+c.sources.length+' source'+(c.sources.length===1?'':'s')+' · '+esc(LABEL[g])+'</div></span></button>';
+  return '<button class="card claim" data-open="'+c.id+'" type="button">'+pill(g)+'<span class="txt">'+esc(c.text)+(c.restricted?' <span class="note">· Restricted</span>':'')+'<div class="meta">'+c.sources.length+' source'+(c.sources.length===1?'':'s')+' · '+esc(LABEL[g])+(conflict(c)?' <span class="pill gD" style="margin-left:6px">Other version</span>':'')+'</div></span></button>';
 }
 function backupBanner(){
   if(!S.claims.length)return '';
@@ -205,7 +205,7 @@ function vRecords(){
   document.getElementById('lead').textContent=(S.family?S.family+'. ':'')+'Every statement shows who said it and how well it is checked.';
   if(S.sel)return vDetail(S.sel);
   var h=backupBanner();
-  h+='<div class="card legend"><div>'+pill('A')+'<span>Oral account confirmed by a document</span></div><div>'+pill('B')+'<span>Two or more independent oral accounts agree</span></div><div>'+pill('C')+'<span>Single source, not yet checked</span></div><div>'+pill('D')+'<span>Accounts differ, goes to the family elders</span></div></div>';
+  h+='<div class="card legend"><div>'+pill('A')+'<span>Oral account confirmed by a document</span></div><div>'+pill('B')+'<span>Two or more independent oral accounts agree</span></div><div>'+pill('C')+'<span>Single source, not yet checked</span></div></div><p class="note" style="margin:8px 0 0">If someone remembers it differently, the statement keeps its grade and is marked <b>Other version</b>. The family elders choose which version is the main one.</p></div>';
   if(!S.claims.length)h+='<div class="card"><h3>No records yet</h3><p class="meta">Start with one elder and one statement. Ask for their agreement first.</p></div>';
   h+=S.claims.slice().sort(function(a,b){return b.createdAt-a.createdAt}).map(claimCard).join('');
   h+='<a class="b go" href="#record">Record a new account</a>';
@@ -263,7 +263,7 @@ function vRecord(){
 }
 function vCheck(){
   document.getElementById('lead').textContent='Statements with one source need a second person to confirm them.';
-  var need=S.claims.filter(function(c){var g=grade(c);return g==='C'||g==='D'});
+  var need=S.claims.filter(function(c){var g=grade(c);return g==='C'||conflict(c)});
   if(!need.length)return '<div class="card"><h3>Everything is checked</h3><p class="meta">No statement is waiting for a second witness.</p></div>';
   return need.map(function(c){
     var who=c.sources[0]?c.sources[0].name:'A relative';
