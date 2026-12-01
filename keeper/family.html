@@ -175,11 +175,12 @@ async function loadClaims(){
 function viewFam(){
   var f=S.fam.families;
   var h='<button class="sec" id="bk">← My families</button><h1>'+esc(f.surname)+'</h1><div class="mut">'+esc(f.code)+' · you are '+esc(ROLE[S.role])+'</div>'
-  +'<div class="tabs"><button data-t="st" class="'+(S.tab==='st'?'on':'')+'">Statements</button><button data-t="pp" class="'+(S.tab==='pp'?'on':'')+'">People</button></div>';
+  +'<div class="tabs"><button data-t="st" class="'+(S.tab==='st'?'on':'')+'">Statements</button><button data-t="pp" class="'+(S.tab==='pp'?'on':'')+'">People</button>'+(isSteward()?'<button data-t="ac" class="'+(S.tab==='ac'?'on':'')+'">Activity</button>':'')+'</div>';
   app.innerHTML=h+'<div id="body"></div>';
   document.getElementById('bk').onclick=function(){say();loadFams().then(viewHome)};
-  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){b.onclick=async function(){S.tab=b.dataset.t;S.sel=null;say();if(S.tab==='pp')await loadPeople();else await loadClaims();viewFam()}});
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){b.onclick=async function(){S.tab=b.dataset.t;S.sel=null;say();if(S.tab==='pp')await loadPeople();else if(S.tab==='ac')await loadActivity();else await loadClaims();viewFam()}});
   if(S.tab==='pp')return bodyPeople();
+  if(S.tab==='ac')return bodyActivity();
   if(S.sel)return bodyClaim();
   bodyList();
 }
@@ -326,9 +327,30 @@ function bodyClaim(){
   }
 }
 
+/* ---------- activity ---------- */
+async function loadActivity(){
+  await loadPeople();
+  var r=await sb.from('audit_log').select('id,user_id,action,table_name,at').eq('family_id',S.fam.family_id).order('at',{ascending:false}).limit(100);
+  S.audit=r.data||[];if(r.error)say('',errText(r.error));
+}
+var WHAT={claims:'a statement',sources:'a voice, document or confirmation',reviews:'a review',members:'a family member',families:'the family details',deletion_requests:'a deletion request'};
+var DID={insert:'added',update:'changed',delete:'removed'};
+function bodyActivity(){
+  var b=document.getElementById('body');
+  var names={};S.members.forEach(function(m){names[m.user_id]=m.display_name});
+  var h='<h3>Recent activity</h3><div class="mut">The last 100 actions. Only the Speaker and Elders can see this.</div>';
+  if(!(S.audit||[]).length)h+='<div class="card mut">Nothing yet.</div>';
+  (S.audit||[]).forEach(function(a){
+    var when=new Date(a.at);
+    h+='<div class="card"><b>'+esc(names[a.user_id]||'Someone')+'</b> '+esc(DID[a.action]||a.action)+' '+esc(WHAT[a.table_name]||a.table_name)
+      +'<div class="mut">'+esc(when.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+' at '+when.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}))+'</div></div>';
+  });
+  b.innerHTML=h+wrapMsg();
+}
+
 /* ---------- people ---------- */
 async function loadPeople(){
-  var r=await sb.from('members').select('id,display_name,role,status,joined_at').eq('family_id',S.fam.family_id).order('joined_at');
+  var r=await sb.from('members').select('id,user_id,display_name,role,status,joined_at').eq('family_id',S.fam.family_id).order('joined_at');
   S.members=r.data||[];
 }
 function bodyPeople(){
