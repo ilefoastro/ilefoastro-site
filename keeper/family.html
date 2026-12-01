@@ -60,6 +60,26 @@ async function boot(){
 }
 function wrapMsg(){return (S.msg?'<div class="okm">'+esc(S.msg)+'</div>':'')+(S.err?'<div class="err">'+esc(S.err)+'</div>':'')}
 
+/* ---------- local queue for recordings ---------- */
+function qdb(){return new Promise(function(res,rej){var r=indexedDB.open('keeper-queue',1);r.onupgradeneeded=function(){r.result.createObjectStore('q',{keyPath:'id'})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function qtx(mode,fn){return qdb().then(function(db){return new Promise(function(res,rej){var t=db.transaction('q',mode),st=t.objectStore('q'),rq=fn(st);t.oncomplete=function(){res(rq&&rq.result)};t.onerror=function(){rej(t.error)}})})}
+function qPut(o){return qtx('readwrite',function(st){return st.put(o)})}
+function qAll(){return qtx('readonly',function(st){return st.getAll()}).then(function(r){return r||[]})}
+function qDel(id){return qtx('readwrite',function(st){return st['delete'](id)})}
+function newId(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(16)+Math.random().toString(16).slice(2))}
+async function sendItem(it){
+  var ext=it.mime.indexOf('webm')>-1?'webm':(it.mime.indexOf('mpeg')>-1?'mp3':'m4a');
+  var path=it.family_id+'/'+it.claim_id+'/'+it.id+'.'+ext;
+  var blob=new Blob([it.buf],{type:it.mime});
+  var up=await sb.storage.from('recordings').upload(path,blob,{contentType:it.mime,upsert:false});
+  if(up.error&&!/exist|duplicate|409/i.test((up.error.message||'')+(up.error.statusCode||'')))throw up.error;
+  var r=await sb.from('sources').insert({claim_id:it.claim_id,family_id:it.family_id,kind:'oral',stance:it.stance,person_name:it.person,words:it.words||null,consent_given:true,media_path:path,created_by:S.user.id});
+  if(r.error)throw r.error;
+  await qDel(it.id);
+}
+var REC={mr:null,chunks:[],stream:null,blob:null,mime:'',timer:null,t0:0};
+function recReset(){if(REC.timer)clearInterval(REC.timer);if(REC.stream)REC.stream.getTracks().forEach(function(t){t.stop()});REC={mr:null,chunks:[],stream:null,blob:null,mime:'',timer:null,t0:0}}
+
 /* ---------- sign in ---------- */
 function viewAuth(mode){
   mode=mode||'in';
@@ -206,6 +226,7 @@ async function loadDetail(){
   var a=await sb.from('sources').select('*').eq('claim_id',S.sel.id).order('created_at');
   var r=await sb.from('reviews').select('*').eq('claim_id',S.sel.id).order('reviewed_at');
   S.sources=a.data||[];S.reviews=r.data||[];
+  try{S.pend=(await qAll()).filter(function(x){return x.claim_id===S.sel.id})}catch(e){S.pend=[]}
   var same=S.claims.filter(function(c){return c.id!==S.sel.id&&(c.variant_of===(S.sel.variant_of||S.sel.id)||c.id===S.sel.variant_of||c.variant_of===S.sel.id)});
   S.others=same;
 }
@@ -216,9 +237,19 @@ function bodyClaim(){
   +'<div class="mut">'+[c.place,c.told_on,c.how_known].filter(Boolean).map(esc).join(' · ')+'</div></div>';
   h+='<h3>Who has spoken</h3>';
   if(!S.sources.length)h+='<div class="card mut">No sources yet.</div>';
-  S.sources.forEach(function(s){h+='<div class="card"><b>'+esc(s.person_name)+'</b> <span class="badge gC">'+(s.kind==='doc'?'Document':(s.stance==='agrees'?'Agrees':'Told it'))+'</span>'+(s.words?'<div class="mut">'+esc(s.words)+'</div>':'')+'</div>'});
+  S.sources.forEach(function(s,si){h+='<div class="card"><b>'+esc(s.person_name)+'</b> <span class="badge gC">'+(s.kind==='doc'?'Document':(s.stance==='agrees'?'Agrees':'Told it'))+'</span>'+(s.words?'<div class="mut">'+esc(s.words)+'</div>':'')+(s.media_path?'<div><button class="sec" data-p="'+si+'">\u25B6 Play recording</button><div id="pl'+si+'"></div></div>':'')+'</div>'});
+  (S.pend||[]).forEach(function(q){h+='<div class="card"><b>'+esc(q.person)+'</b> <span class="badge gN">Waiting to upload</span><div class="mut">Saved on this phone. Not in the family record yet.</div><button data-q="'+q.id+'">Upload now</button></div>'});
   if(S.others.length){h+='<h3>Other versions</h3>';S.others.forEach(function(o,i){h+='<div class="card item" data-o="'+i+'">'+badge(o)+'<div>'+esc(o.statement)+'</div></div>'})}
   if(S.reviews.length){h+='<h3>Reviews</h3>';S.reviews.forEach(function(r){h+='<div class="card"><b>'+esc(r.outcome.replace('_',' '))+'</b>'+(r.note?'<div class="mut">'+esc(r.note)+'</div>':'')+'</div>'})}
+  if(S.role==='witness'||isSteward()){
+    h+='<h3>Record a voice</h3><div class="card"><div class="mut">Record the person speaking. It is saved on this phone first, then uploaded.</div>'
+    +'<label>Name of the person speaking</label><input id="rcn">'
+    +(isSteward()?'<label>This person</label><select id="rct"><option value="told">Is telling it</option><option value="agrees">Agrees with it</option></select>':'')
+    +'<div class="row"><button id="rcb">\u25CF Start recording</button><span id="rcs" class="mut"></span></div>'
+    +'<audio id="rcp" controls style="width:100%;margin-top:10px;display:none"></audio>'
+    +'<div class="chk"><input type="checkbox" id="rcc"><label for="rcc" style="margin:0">This person agreed that the family may keep and share this recording.</label></div>'
+    +'<button id="rcv">Save recording</button><div class="err" id="rce"></div></div>';
+  }
   if(S.role==='witness'||isSteward()){
     h+='<h3>I agree with this</h3><div class="card"><label>Your name</label><input id="wn" value="'+esc(S.fam.display_name)+'"><label>In your own words (optional)</label><textarea id="ww"></textarea>'
     +'<div class="chk"><input type="checkbox" id="wc"><label for="wc" style="margin:0">I agree the family may keep these words.</label></div><button id="wa">Confirm</button></div>';
@@ -245,6 +276,54 @@ function bodyClaim(){
   act('pm',async function(){var r=await sb.rpc('promote_claim',{p_claim:S.sel.id});if(r.error)throw r.error},'This is now the main version.');
   act('rv',async function(){var r=await sb.from('reviews').insert({claim_id:S.sel.id,family_id:S.fam.family_id,reviewed_by:S.user.id,outcome:v('ro'),note:v('rn')||null});if(r.error)throw r.error},'Review saved.');
   var dv=$('dv');if(dv)dv.onclick=function(){formClaim(S.sel)};
+  Array.prototype.forEach.call(b.querySelectorAll('[data-p]'),function(el){el.onclick=async function(){
+    var src=S.sources[+el.dataset.p];var box=document.getElementById('pl'+el.dataset.p);
+    try{var u=await sb.storage.from('recordings').createSignedUrl(src.media_path,300);if(u.error)throw u.error;
+      box.innerHTML='<audio controls autoplay style="width:100%;margin-top:8px" src="'+esc(u.data.signedUrl)+'"></audio>'}catch(e){box.innerHTML='<div class="err">'+esc(errText(e))+'</div>'}}});
+  Array.prototype.forEach.call(b.querySelectorAll('[data-q]'),function(el){el.onclick=async function(){
+    try{var all=await qAll();var it=all.filter(function(x){return x.id===el.dataset.q})[0];if(!it)return;await sendItem(it);
+      await loadClaims();S.sel=S.claims.filter(function(x){return x.id===S.sel.id})[0]||S.sel;await loadDetail();say('Uploaded.');viewFam()}catch(e){say('','Could not upload yet: '+errText(e));viewFam()}}});
+  var rb=$('rcb');
+  if(rb){
+    rb.onclick=async function(){
+      var st=$('rcs'),er=$('rce');er.textContent='';
+      if(REC.mr&&REC.mr.state==='recording'){REC.mr.stop();return}
+      try{
+        if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error('This browser cannot record. Try Safari on iPhone or Chrome.');
+        recReset();
+        REC.stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        var types=['audio/mp4','audio/webm;codecs=opus','audio/webm'];
+        var mt='';types.forEach(function(t){if(!mt&&MediaRecorder.isTypeSupported(t))mt=t});
+        REC.mr=mt?new MediaRecorder(REC.stream,{mimeType:mt}):new MediaRecorder(REC.stream);
+        REC.mime=(REC.mr.mimeType||mt||'audio/mp4').split(';')[0];
+        REC.chunks=[];
+        REC.mr.ondataavailable=function(e){if(e.data&&e.data.size)REC.chunks.push(e.data)};
+        REC.mr.onstop=function(){
+          if(REC.timer){clearInterval(REC.timer);REC.timer=null}
+          REC.stream.getTracks().forEach(function(t){t.stop()});
+          REC.blob=new Blob(REC.chunks,{type:REC.mime});
+          var pv=$('rcp');pv.src=URL.createObjectURL(REC.blob);pv.style.display='block';
+          st.textContent='Recorded. Listen, then save.';rb.textContent='\u25CF Record again';
+        };
+        REC.mr.start(1000);REC.t0=Date.now();rb.textContent='\u25A0 Stop';
+        REC.timer=setInterval(function(){var sec=Math.floor((Date.now()-REC.t0)/1000);st.textContent='Recording '+Math.floor(sec/60)+':'+('0'+sec%60).slice(-2);if(sec>=1200&&REC.mr.state==='recording')REC.mr.stop()},500);
+      }catch(e){er.textContent=errText(e)}
+    };
+    $('rcv').onclick=async function(){
+      var er=$('rce');er.textContent='';
+      try{
+        if(REC.mr&&REC.mr.state==='recording')throw new Error('Please stop the recording first');
+        if(!REC.blob||!REC.blob.size)throw new Error('Please record something first');
+        if(!v('rcn'))throw new Error('Please write the name of the person speaking');
+        if(!ck('rcc'))throw new Error('The person must agree before you can save');
+        var stance=isSteward()?(v('rct')||'told'):'agrees';
+        var it={id:newId(),family_id:S.fam.family_id,claim_id:S.sel.id,person:v('rcn'),stance:stance,words:'',mime:REC.mime,buf:await REC.blob.arrayBuffer(),created:Date.now()};
+        await qPut(it);recReset();
+        try{await sendItem(it);say('Recording saved and uploaded.')}catch(e2){say('','Saved on this phone, but not uploaded yet: '+errText(e2)+'. Tap Upload now when you have signal.')}
+        await loadClaims();S.sel=S.claims.filter(function(x){return x.id===S.sel.id})[0]||S.sel;await loadDetail();viewFam();
+      }catch(e){er.textContent=errText(e)}
+    };
+  }
 }
 
 /* ---------- people ---------- */
