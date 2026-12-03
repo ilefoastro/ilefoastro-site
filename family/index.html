@@ -149,7 +149,6 @@ function menuItems(){
     m.push(mItem('user','Ask to join a family',function(){S.act='d3';viewHome();jump('d3',true)}));
     var spk=(S.fams||[]).filter(function(x){return x.role==='speaker'&&x.families});
     if(spk.length)m.push(mItem('copy','Copy my family codes',function(){var t=spk.map(function(x){return x.families.surname+': '+x.families.code}).join('\n');try{navigator.clipboard.writeText(t)}catch(e){}say('Copied:\n'+t);viewHome()}));
-    m.push(mItem('info','About Family Keeper',function(){location.href='../keeper/about.html'}));
     return m}
   if(S.prof){m.push(mItem('user','Back to People',function(){var b=document.getElementById('pb');if(b)b.click()}));return m}
   if(S.tab==='st'&&S.sel){
@@ -355,8 +354,9 @@ function viewHome(){
   +'<button id="rq">Send request</button>'
   +(myReqs().length?'<div style="margin-top:14px"><b>Waiting for approval</b>'+myReqs().map(function(x){return '<div class="row" style="margin-top:8px"><div style="flex:1"><b>'+esc(x.family_surname)+'</b><div class="mut">'+esc(x.family_code)+' · sent '+esc(reqAgo(x.created_at))+'</div></div><button class="sec" data-cr="'+x.id+'" style="margin:0">Cancel</button></div>'}).join('')+'</div>':'')+'</div></details>':'')
   +wrapMsg();
-  app.innerHTML=h;
+  app.innerHTML=h+homeNav();
   bindBar();
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ht]'),function(b){b.onclick=function(){var m=homeFam();if(m){push();openFam(m,b.dataset.ht)}}});
   Array.prototype.forEach.call(document.querySelectorAll('.item'),function(el){el.onclick=function(e){if(e.target.closest&&e.target.closest('.fx'))return;push();openFam(S.fams[+el.dataset.i])}});
   var bkh=document.getElementById('bkh');if(bkh)bkh.onclick=function(){S.act=null;viewHome()};
   var hsave=async function(i,regroup){var m=S.fams[i];
@@ -455,7 +455,16 @@ async function viewSettings(){
 function v2(sel){var e=document.querySelector(sel);return e?e.value.trim():''}
 
 /* ---------- family ---------- */
-async function openFam(m){S.fam=m;S.role=m.role;S.tab='st';S.sel=null;S.prof=null;say();await loadClaims();startBeat();viewFam()}
+async function openFam(m,t){t=t||'st';S.fam=m;S.role=m.role;S.tab=t;S.sel=null;S.prof=null;say();
+  try{localStorage.setItem('fk_last',m.family_id)}catch(e){}
+  if(t==='lg'){await loadPeople();await loadLounge();lrSet();setBadge(0)}else if(t==='pp')await loadPeople();else if(t==='ac')await loadActivity();else await loadClaims();
+  startBeat();viewFam()}
+function homeFam(){var id=null;try{id=localStorage.getItem('fk_last')}catch(e){}var m=(S.fams||[]).filter(function(x){return x.family_id===id})[0];return m||(S.fams||[])[0]}
+function homeNav(){
+  if(!S.fams||!S.fams.length)return '';
+  var st=S.fams.some(function(x){return x.role==='speaker'||x.role==='elder'});
+  var it=[['st','Statements'],['lg','Lounge'],['pp','People']];if(st)it.push(['ac','Activity']);
+  return '<div style="height:84px"></div><nav class="bnav">'+it.map(function(x){return '<button data-ht="'+x[0]+'"><svg viewBox="0 0 24 24">'+ICON[x[0]]+'</svg>'+x[1]+'</button>'}).join('')+'</nav>'}
 async function loadClaims(){
   var r=await sb.from('claims_graded').select('*').eq('family_id',S.fam.family_id).order('created_at',{ascending:false});
   S.claims=r.data||[];if(r.error)say('',errText(r.error));
