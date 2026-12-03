@@ -30,6 +30,21 @@ button.bad{background:var(--bad);color:#2a0606}
 .gA{background:var(--ok);color:#06241a}.gB{background:#6aa9ff;color:#07203f}.gC{background:#c9a14a;color:#2a1d03}.gN{background:#555;color:#fff}
 .var{background:#7a5cff;color:#fff}
 .item{cursor:pointer}
+.tbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;background:var(--bg);padding:6px 0 8px;margin:-6px 0 8px}
+.tbar .ib{margin:0;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--tx)}
+.tbar .tt{flex:1;text-align:center;font-weight:700;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(84vw,320px);background:var(--card);border-right:1px solid var(--line);z-index:21;transform:translateX(-104%);transition:transform .22s;padding:calc(env(safe-area-inset-top) + 18px) 12px 24px;overflow-y:auto}.drawer.open{transform:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(106%);transition:transform .22s;padding:10px 12px calc(16px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}.sheet.open{transform:none}
+.drawer .mi,.sheet .mi{display:flex;align-items:center;gap:12px;width:100%;margin:0;background:transparent;color:var(--tx);border:0;border-radius:10px;padding:14px 10px;text-align:left;font-size:16px;font-weight:600}
+.drawer .mi:active,.sheet .mi:active{background:#ffffff14}.mi svg{width:22px;height:22px;fill:none;stroke:var(--gold);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}.mi.dg{color:var(--bad)}.mi.dg svg{stroke:var(--bad)}
+.dh{display:flex;align-items:center;gap:12px;padding:6px 8px 16px;border-bottom:1px solid var(--line);margin-bottom:8px}.dh .big2{font-size:34px;width:56px;height:56px;border-radius:50%;background:#0e1424;display:flex;align-items:center;justify-content:center;flex:none}
+.sheet .gh{width:42px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 8px}
+details.fold{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0}
+details.fold>summary{padding:14px;font-weight:700;font-size:17px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.fold>summary::-webkit-details-marker{display:none}details.fold>summary::after{content:'\203A';font-size:22px;color:var(--mut);transition:transform .15s}details.fold[open]>summary::after{transform:rotate(90deg)}
+details.fold .card{border:0;background:transparent;margin:0;padding:0 14px 14px}
 .err{color:var(--bad);margin-top:8px;font-size:14px;white-space:pre-wrap}.okm{color:var(--ok);margin-top:8px;font-size:14px}
 .tabs{display:flex;gap:4px;margin:12px 0}.tabs button{margin:0;flex:1 1 0;min-width:0;padding:10px 2px;font-size:13px;white-space:nowrap;background:transparent;color:var(--tx);border:1px solid var(--line)}.tabs button.on{background:var(--gold);color:#1a1405}
 code{background:#0e1424;padding:2px 6px;border-radius:6px;word-break:break-all}
@@ -71,6 +86,70 @@ function deviceName(){var u=navigator.userAgent||'',d='Phone or computer',b='bro
   return d+' · '+(app?'Home Screen app':b)}
 function siWhen(t){return new Date(t).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}
 function siList(rows){return rows.length?rows.map(function(x){return '<div class="row" style="flex-wrap:nowrap;margin-top:6px"><span style="flex:1">'+esc(x.device)+'</span><span class="mut">'+esc(siWhen(x.created_at))+'</span></div>'}).join(''):'<div class="mut">No sign-ins recorded yet.</div>'}
+var IC={menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',home:'<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',key:'<path d="M14 10a4 4 0 1 0-3 3.9L11 15l2 .5.5 2 2 .5V20h3v-3z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',out:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',srch:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',img:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',trash:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>',check:'<path d="M5 12l5 5 9-10"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',bell:'<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/>'};
+function ico(k){return '<svg viewBox="0 0 24 24">'+IC[k]+'</svg>'}
+function topbar(t){return '<div class="tbar"><button class="ib" id="tbm" aria-label="Menu">'+ico('menu')+'</button><div class="tt">'+esc(t||'')+'</div><button class="ib" id="tbo" aria-label="More options">'+ico('more')+'</button></div>'}
+function layers(){
+  if(document.getElementById('scrim'))return;
+  var sc=document.createElement('div');sc.id='scrim';sc.className='scrim';sc.onclick=closeAll;
+  var dr=document.createElement('div');dr.id='drw';dr.className='drawer';
+  var sh=document.createElement('div');sh.id='sht';sh.className='sheet';
+  document.body.appendChild(sc);document.body.appendChild(dr);document.body.appendChild(sh);
+}
+function closeAll(){['scrim','drw','sht'].forEach(function(i){var e=document.getElementById(i);if(e)e.classList.remove('open')})}
+function bindBar(){layers();var a=document.getElementById('tbm'),b=document.getElementById('tbo');if(a)a.onclick=openDrawer;if(b)b.onclick=openSheet}
+function mItem(k,label,fn,cls){return {k:k,l:label,f:fn,c:cls||''}}
+function fillMenu(el,items,head){
+  el.innerHTML=head+items.map(function(x,i){return '<button class="mi '+x.c+'" data-i="'+i+'">'+ico(x.k)+'<span>'+esc(x.l)+'</span></button>'}).join('');
+  Array.prototype.forEach.call(el.querySelectorAll('.mi'),function(b){b.onclick=function(){closeAll();var f=items[+b.dataset.i].f;setTimeout(f,120)}});
+}
+function toHome(){stopLounge();stopBeat();S.fam=null;S.inSettings=false;S.sel=null;S.prof=null;say();loadFams().then(viewHome)}
+function toSettings(){stopLounge();stopBeat();S.fam=null;S.sel=null;S.prof=null;say();push();viewSettings()}
+function openDrawer(){
+  layers();var me=(S.fams&&S.fams[0])||{};
+  var nm=me.display_name||(S.user&&S.user.user_metadata&&S.user.user_metadata.display_name)||'You';
+  var head='<div class="dh"><div class="big2">'+esc(me.avatar||'👤')+'</div><div style="min-width:0"><b>'+esc(nm)+'</b><div class="mut" style="overflow:hidden;text-overflow:ellipsis">'+esc((S.user&&S.user.email)||'')+'</div>'+(S.fam?'<div class="mut">'+esc(ROLE[S.role]||'')+(isFounder()?' · Founder':'')+'</div>':'')+'</div></div>';
+  var items=[mItem('home','My families',toHome),mItem('gear','Settings',toSettings),
+    mItem('key','Recent sign-ins',function(){toSettings();setTimeout(function(){var e=document.getElementById('rsc');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},700)}),
+    mItem('info','About Family Keeper',function(){location.href='../keeper/about.html'}),
+    mItem('out','Sign out',async function(){stopBeat();stopLounge();await sb.auth.signOut();S.user=null;S.fams=[];S.fam=null;S.inSettings=false;viewAuth()},'dg')];
+  fillMenu(document.getElementById('drw'),items,head);
+  document.getElementById('scrim').classList.add('open');document.getElementById('drw').classList.add('open');
+}
+function jump(id,open){var e=document.getElementById(id);if(!e)return;if(open&&e.tagName==='DETAILS')e.open=true;setTimeout(function(){e.scrollIntoView({behavior:'smooth',block:'center'});var f=open&&e.querySelector?e.querySelector('input,textarea'):null;if(!f&&open&&(e.tagName==='INPUT'||e.tagName==='TEXTAREA'))f=e;if(f)try{f.focus({preventScroll:true})}catch(x){}},60)}
+function menuItems(){
+  var m=[];
+  if(S.inSettings&&!S.fam){
+    m.push(mItem('check','Save changes',function(){var b=document.getElementById('sv');if(b)b.click()}));
+    m.push(mItem('mail','Send password link to my Gmail',function(){var b=document.getElementById('fg');if(b)b.click()}));
+    m.push(mItem('key','Recent sign-ins',function(){jump('rsc')}));return m}
+  if(!S.fam){
+    if(S.owner)m.push(mItem('plus','Create a family',function(){jump('d1',true)}));
+    m.push(mItem('mail','Join with an invitation',function(){jump('d2',true)}));
+    m.push(mItem('user','Ask to join a family',function(){jump('d3',true)}));
+    return m}
+  if(S.prof){m.push(mItem('user','Back to People',function(){var b=document.getElementById('pb');if(b)b.click()}));return m}
+  if(S.tab==='st'&&S.sel){
+    m.push(mItem('home','Back to statements',function(){S.sel=null;viewFam()}));
+    if(S.role==='witness'||isSteward())m.push(mItem('img','Add a photo or paper',function(){jump('phf')}));
+    if(S.role==='speaker')m.push(mItem('trash','Delete this statement',function(){jump('dl')},'dg'));
+  }else if(S.tab==='st'){
+    m.push(mItem('srch','Search statements',function(){jump('q',true)}));
+    if(isSteward())m.push(mItem('plus','Add a statement',function(){var b=document.getElementById('add');if(b)b.click()}));
+  }else if(S.tab==='lg'){
+    m.push(mItem('check','Mark all as read',function(){lrSet();setBadge(0)}));
+  }else if(S.tab==='pp'){
+    m.push(mItem('srch','Search people',function(){jump('pq',true)}));
+    if(S.role==='speaker'&&famReqs(S.fam.family_id).length)m.push(mItem('bell','Join requests ('+famReqs(S.fam.family_id).length+')',function(){jump('jrq')}));
+    if(S.role==='speaker')m.push(mItem('plus','Invite someone',function(){jump('invd',true)}));
+  }
+  if(S.role==='speaker'&&S.fam&&S.fam.families)m.push(mItem('copy','Copy family code ('+S.fam.families.code+')',function(){try{navigator.clipboard.writeText(S.fam.families.code)}catch(e){}}));
+  return m}
+function openSheet(){
+  layers();var items=menuItems();
+  fillMenu(document.getElementById('sht'),items,'<div class="gh"></div>');
+  document.getElementById('scrim').classList.add('open');document.getElementById('sht').classList.add('open');
+}
 function reqAgo(t){var a=ago(t);return a==='online now'?'just now':a}
 function lrGet(){try{return localStorage.getItem('lr_'+S.fam.family_id)}catch(e){return null}}
 function lrSet(){try{localStorage.setItem('lr_'+S.fam.family_id,new Date().toISOString())}catch(e){}}
@@ -92,7 +171,7 @@ async function beat(){
 function startBeat(){stopBeat();beat();S.hb=setInterval(beat,30000)}
 function push(){try{history.pushState({k:1},'')}catch(e){}}
 function goBack(){
-  if(!S.user)return;stopLounge();
+  if(!S.user)return;stopLounge();try{closeAll()}catch(e){}
   if(S.prof){S.prof=null;return viewFam()}
   if(S.sel){S.sel=null;return viewFam()}
   if(S.fam&&S.tab!=='st'){S.tab='st';say();return loadClaims().then(viewFam)}
@@ -213,27 +292,28 @@ async function loadJr(){
 function myReqs(){return (S.jr||[]).filter(function(x){return x.user_id===S.user.id})}
 function famReqs(fid){return (S.jr||[]).filter(function(x){return x.family_id===fid&&x.user_id!==S.user.id})}
 function viewHome(){
-  var h='<div class="row"><h1 style="flex:1">My families</h1><button class="sec" id="st">Settings</button></div>';
+  var h=topbar('My families');
   if(!S.fams.length)h+='<div class="card mut">You are not in any family yet. Create one below, or paste an invitation link in the box.</div>';
   S.fams.forEach(function(m,i){
     var f=m.families||{};
     h+='<div class="card item" data-i="'+i+'"><b>'+esc(f.surname)+'</b> <span class="badge gC">'+esc(ROLE[m.role])+'</span><div class="mut">'+esc(f.code)+(f.brand?' · '+esc(f.brand):'')+'</div>'+(m.role==='speaker'&&famReqs(m.family_id).length?'<div style="color:var(--gold);font-weight:700;margin-top:4px">'+famReqs(m.family_id).length+' waiting to join. Open People to answer.</div>':'')+'</div>';
   });
-  if(S.owner)h+='<h2>Create a family</h2><div class="card">'
+  var nofam=!S.fams.length;
+  if(S.owner)h+='<details class="fold" id="d1"'+(nofam?' open':'')+'><summary>Create a family</summary><div class="card">'
   +'<label>Family name (surname)</label><input id="fs">'
   +'<label>Family brand (optional)</label><input id="fb">'
   +'<label>Landmark or compound (optional)</label><input id="fl">'
   +'<label>Your name</label><input id="fd" value="'+esc((S.user.user_metadata||{}).display_name||'')+'">'
-  +'<button id="mk">Create family</button></div>';
-  h+='<h2>Join with an invitation</h2><div class="card"><label>Paste the invitation link or code</label><input id="ij"><button id="jn">Continue</button></div>'
-  +'<h2>Ask to join a family</h2><div class="card"><div class="mut">No invitation link? Ask a family Speaker for the family code (it looks like IA-7HBG3C). The Speaker will see your request and decide.</div>'
+  +'<button id="mk">Create family</button></div></details>';
+  h+='<details class="fold" id="d2"'+(nofam||PENDING?' open':'')+'><summary>Join with an invitation</summary><div class="card"><label>Paste the invitation link or code</label><input id="ij"><button id="jn">Continue</button></div></details>'
+  +'<details class="fold" id="d3"'+(nofam||myReqs().length?' open':'')+'><summary>Ask to join a family</summary><div class="card"><div class="mut">No invitation link? Ask a family Speaker for the family code (it looks like IA-7HBG3C). The Speaker will see your request and decide.</div>'
   +'<label>Family code</label><input id="rc" autocapitalize="characters" autocomplete="off" placeholder="IA-XXXXXX">'
   +'<label>Your name, as the family knows you</label><input id="rn" value="'+esc((S.user.user_metadata||{}).display_name||'')+'">'
   +'<button id="rq">Send request</button>'
-  +(myReqs().length?'<div style="margin-top:14px"><b>Waiting for approval</b>'+myReqs().map(function(x){return '<div class="row" style="margin-top:8px"><div style="flex:1"><b>'+esc(x.family_surname)+'</b><div class="mut">'+esc(x.family_code)+' · sent '+esc(reqAgo(x.created_at))+'</div></div><button class="sec" data-cr="'+x.id+'" style="margin:0">Cancel</button></div>'}).join('')+'</div>':'')+'</div>'
+  +(myReqs().length?'<div style="margin-top:14px"><b>Waiting for approval</b>'+myReqs().map(function(x){return '<div class="row" style="margin-top:8px"><div style="flex:1"><b>'+esc(x.family_surname)+'</b><div class="mut">'+esc(x.family_code)+' · sent '+esc(reqAgo(x.created_at))+'</div></div><button class="sec" data-cr="'+x.id+'" style="margin:0">Cancel</button></div>'}).join('')+'</div>':'')+'</div></details>'
   +wrapMsg();
   app.innerHTML=h;
-  document.getElementById('st').onclick=function(){push();viewSettings()};
+  bindBar();
   Array.prototype.forEach.call(document.querySelectorAll('.item'),function(el){el.onclick=function(){push();openFam(S.fams[+el.dataset.i])}});
   var mkb=document.getElementById('mk');if(mkb)mkb.onclick=async function(){
     try{
@@ -273,7 +353,7 @@ async function viewSettings(){
   var pr=await sb.from('profiles').select('display_name').eq('id',S.user.id).maybeSingle();
   var nm=(pr.data&&pr.data.display_name)||(S.user.user_metadata||{}).display_name||'';
   var cur=(S.fams[0]&&S.fams[0].avatar)||'';
-  var h='<button class="sec" id="bk">← My families</button><h1>Settings</h1><div class="card">'
+  var h=topbar('Settings')+'<button class="sec" id="bk" style="margin-top:0">← My families</button><div class="card" style="margin-top:12px">'
   +'<h3>Your picture</h3><div class="big" id="avp">'+esc(cur||'👤')+'</div><div class="emo" id="emo">'+EMO.map(function(e){return '<button data-e="'+e+'" class="'+(e===cur?'on':'')+'">'+e+'</button>'}).join('')+'</div>'
   +'<label>Or type your own emoji</label><input id="ec" maxlength="4" value="'+esc(cur)+'">'
   +'<h3 style="margin-top:18px">Your name</h3><input id="sn2" value="'+esc(nm)+'">'
@@ -284,9 +364,9 @@ async function viewSettings(){
     h+='<h3 style="margin-top:18px">Family details: '+esc(f.code)+'</h3><label>Family name (surname)</label><input data-f="'+i+'s" value="'+esc(f.surname||'')+'"><label>Family brand (optional)</label><input data-f="'+i+'b" value="'+esc(f.brand||'')+'"><label>Landmark or compound (optional)</label><input data-f="'+i+'l" value="'+esc(f.landmark||'')+'">'});
   h+='<h3 style="margin-top:18px">Your current password</h3><label>Needed to save any change</label><input id="cp" type="password" autocomplete="current-password">'
   +'<button id="sv">Save</button><div class="mut" id="m1"></div><button class="sec" id="fg">Forgot password? Send a link to my Gmail</button></div>'
-  +'<div class="card"><h3>Recent sign-ins</h3><div class="mut">Each time your account is used to sign in, an email goes to '+esc(S.user.email)+'. If you see a device here that is not yours, change your password.</div><div id="rs" style="margin-top:8px" class="mut">Loading…</div></div>'
+  +'<div class="card" id="rsc"><h3>Recent sign-ins</h3><div class="mut">Each time your account is used to sign in, an email goes to '+esc(S.user.email)+'. If you see a device here that is not yours, change your password.</div><div id="rs" style="margin-top:8px" class="mut">Loading…</div></div>'
   +'<div class="card"><button class="bad" id="so">Sign out</button></div>';
-  app.innerHTML=h;
+  app.innerHTML=h;bindBar();
   var $=function(i){return document.getElementById(i)};
   sb.from('sign_ins').select('device,created_at').eq('user_id',S.user.id).order('created_at',{ascending:false}).limit(8).then(function(r){var e=$('rs');if(e){e.className='';e.innerHTML=r.error?'<span class="mut">Not available yet.</span>':siList(r.data||[])}},function(){});
   $('bk').onclick=function(){S.inSettings=false;say();loadFams().then(viewHome)};
@@ -326,8 +406,8 @@ function viewFam(){
   var f=S.fam.families;
   var items=[['st','Statements'],['lg','Lounge'],['pp','People']];if(isSteward())items.push(['ac','Activity']);
   var nav='<nav class="bnav">'+items.map(function(it){return '<button data-t="'+it[0]+'" class="'+(S.tab===it[0]?'on':'')+'"><svg viewBox="0 0 24 24">'+ICON[it[0]]+'</svg>'+it[1]+(it[0]==='pp'&&S.role==='speaker'&&famReqs(S.fam.family_id).length&&S.tab!=='pp'?'<span class="dot">'+famReqs(S.fam.family_id).length+'</span>':'')+(it[0]==='lg'?'<span class="dot" id="lgb" style="display:'+(S.unread&&S.tab!=='lg'?'block':'none')+'">'+(S.unread>9?'9+':(S.unread||''))+'</span>':'')+'</button>'}).join('')+'</nav>';
-  var h='<button class="sec" id="bk">← My families</button><h1>'+esc(f.surname)+'</h1><div class="mut">'+esc(f.code)+' · you are '+esc(ROLE[S.role])+'</div>';
-  app.innerHTML=h+'<div id="body"></div><div style="height:84px"></div>'+nav;
+  var h=topbar(f.surname)+'<button class="sec" id="bk" style="margin-top:0">← My families</button><div class="mut" style="margin-top:8px">'+esc(f.code)+' · you are '+esc(ROLE[S.role])+'</div>';
+  app.innerHTML=h+'<div id="body"></div><div style="height:84px"></div>'+nav;bindBar();
   document.getElementById('bk').onclick=function(){stopLounge();stopBeat();S.fam=null;say();loadFams().then(viewHome)};
   Array.prototype.forEach.call(document.querySelectorAll('.bnav button'),function(b){b.onclick=async function(){
     stopLounge();var t=b.dataset.t;try{if(S.tab==='st'&&t!=='st')history.pushState({k:1},'');}catch(e){}
@@ -643,7 +723,7 @@ function bodyPeople(){
   var fnd=S.members.filter(isFounderM)[0];
   h=h.replace('<h3>Family members</h3>','<div class="card" style="text-align:center;background:linear-gradient(160deg,#1c2238,#14192b);border-color:#c9a14a55"><div style="font-size:30px">\uD83D\uDC51</div><div style="font-weight:700;margin-top:2px">'+(fnd?esc(fnd.display_name):'The founder')+'</div><div class="mut">Founder of the '+esc(S.fam.families.surname)+' family</div><div style="margin-top:10px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap"><span class="badge gC">'+act.length+' members</span>'+['speaker','elder','witness','reader'].filter(function(r){return cnt[r]}).map(function(r){return '<span class="badge gN">'+cnt[r]+' '+ROLE[r]+(cnt[r]>1?'s':'')+'</span>'}).join('')+'</div></div><h3>Family members</h3>');
   var rqs=S.role==='speaker'?famReqs(S.fam.family_id):[];
-  if(rqs.length){var rh='<h3>Asking to join ('+rqs.length+')</h3>';
+  if(rqs.length){var rh='<h3 id="jrq">Asking to join ('+rqs.length+')</h3>';
     rqs.forEach(function(x){rh+='<div class="card"><b>'+esc(x.display_name)+'</b><div class="mut">asked '+esc(reqAgo(x.created_at))+'. Only approve someone you know.</div>'
       +'<label>Give them the role</label><select data-jr="'+x.id+'"><option value="witness">Witness</option><option value="reader">Reader</option><option value="elder">Elder</option>'+(isFounder()?'<option value="speaker">Speaker</option>':'')+'</select>'
       +'<div class="row"><button data-ja="'+x.id+'">Approve</button><button class="sec" data-jd="'+x.id+'">Decline</button></div></div>'});
@@ -659,10 +739,10 @@ function bodyPeople(){
     +(S.role==='speaker'&&!fm&&!canM&&m.status==='active'&&m.user_id!==S.user.id?'<div class="mut" style="margin-top:6px">Only the founder can change a Speaker.</div>':'')+'</div>';
   });
   if(S.role==='speaker'){
-    h+='<h3>Invite someone</h3><div class="card"><div class="mut">Speaker: full control. Elder: adds and reviews statements. Witness: confirms and adds other versions. Reader: reads only confirmed statements.</div>'
+    h+='<details class="fold" id="invd"'+(S.invite?' open':'')+'><summary>Invite someone</summary><div class="card"><div class="mut">Speaker: full control. Elder: adds and reviews statements. Witness: confirms and adds other versions. Reader: reads only confirmed statements.</div>'
     +'<label>Their role</label><select id="ir"><option value="witness">Witness</option><option value="elder">Elder</option><option value="reader">Reader</option>'+(isFounder()?'<option value="speaker">Speaker (can do everything you can)</option>':'')+'</select>'
     +'<button id="mi">Make invitation link</button>'
-    +(S.invite?'<div style="margin-top:12px"><div class="mut">Send this link by WhatsApp. It works once and expires in 7 days.</div><code id="lk">'+esc(S.invite)+'</code><div class="row"><button id="cp">Copy link</button><button class="sec" id="sh">Share</button></div></div>':'')+'</div>';
+    +(S.invite?'<div style="margin-top:12px"><div class="mut">Send this link by WhatsApp. It works once and expires in 7 days.</div><code id="lk">'+esc(S.invite)+'</code><div class="row"><button id="cp">Copy link</button><button class="sec" id="sh">Share</button></div></div>':'')+'</div></details>';
   }
   b.innerHTML=h+wrapMsg();
   var pq=document.getElementById('pq');pq.oninput=function(){S.pq=pq.value.toLowerCase();var pos=pq.selectionStart;bodyPeople();var n=document.getElementById('pq');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
