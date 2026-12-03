@@ -64,6 +64,7 @@ var ICON={st:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',l
 var EMO=['\uD83E\uDD85','\uD83E\uDD81','\uD83C\uDF3F','\uD83D\uDC51','\uD83D\uDD6F\uFE0F','\uD83C\uDFFA','\uD83D\uDE4F','\u2764\uFE0F','\uD83D\uDE0A','\uD83D\uDC74','\uD83D\uDC75','\uD83D\uDC76'];
 function av(m){return '<span class="av">'+esc((m&&m.avatar)||'\uD83D\uDC64')+'</span>'}
 function ago(t){if(!t)return 'not yet';var d=(Date.now()-new Date(t).getTime())/60000;if(d<2)return 'online now';if(d<60)return Math.round(d)+' min ago';if(d<1440)return Math.round(d/60)+' hours ago';return new Date(t).toLocaleDateString()}
+function reqAgo(t){var a=ago(t);return a==='online now'?'just now':a}
 function lrGet(){try{return localStorage.getItem('lr_'+S.fam.family_id)}catch(e){return null}}
 function lrSet(){try{localStorage.setItem('lr_'+S.fam.family_id,new Date().toISOString())}catch(e){}}
 function setBadge(n){S.unread=n;var d=document.getElementById('lgb');if(d){d.textContent=n>9?'9+':n;d.style.display=n?'block':'none'}
@@ -95,6 +96,10 @@ window.addEventListener('popstate',goBack);
 function say(m,e){S.msg=m||'';S.err=e||'';}
 function errText(e){return (e&&e.message)?e.message:String(e)}
 var ROLE={speaker:'Speaker',elder:'Elder',witness:'Witness',reader:'Reader'};
+function isFounder(){return !!(S.fam&&S.fam.families&&S.fam.families.created_by===S.user.id)}
+function isFounderM(m){return !!(S.fam&&S.fam.families&&S.fam.families.created_by===m.user_id)}
+function nameOf(uid){var x=(S.members||[]).filter(function(m){return m.user_id===uid})[0];return x?x.display_name:null}
+function letIn(m){if(isFounderM(m))return 'Founded this family';var by=m.approved_by===S.user.id?'you':nameOf(m.approved_by);if(!by)return '';return 'Let in by '+by+(m.approved_via==='request'?' after they asked to join':' with an invitation')}
 function isSteward(){return S.role==='speaker'||S.role==='elder'}
 
 async function boot(){
@@ -187,18 +192,24 @@ function viewAccept(){
 
 /* ---------- home ---------- */
 async function loadFams(){
-  var r=await sb.from('members').select('id,role,status,display_name,avatar,family_id,families(id,code,surname,brand,landmark,parent_id)').eq('user_id',S.user.id).eq('status','active');
-  if(r.error)r=await sb.from('members').select('id,role,status,display_name,family_id,families(id,code,surname,brand,landmark,parent_id)').eq('user_id',S.user.id).eq('status','active');
+  var r=await sb.from('members').select('id,role,status,display_name,avatar,family_id,families(id,code,surname,brand,landmark,parent_id,created_by)').eq('user_id',S.user.id).eq('status','active');
+  if(r.error)r=await sb.from('members').select('id,role,status,display_name,family_id,families(id,code,surname,brand,landmark,parent_id,created_by)').eq('user_id',S.user.id).eq('status','active');
   S.fams=r.data||[];
   var o=await sb.from('app_owners').select('user_id').eq('user_id',S.user.id);
   S.owner=o.error?true:!!(o.data&&o.data.length);
+  await loadJr();
 }
+async function loadJr(){
+  try{var q=await sb.from('join_requests').select('id,family_id,user_id,display_name,family_code,family_surname,status,created_at').eq('status','pending').order('created_at');S.jr=q.error?[]:(q.data||[])}catch(e){S.jr=[]}
+}
+function myReqs(){return (S.jr||[]).filter(function(x){return x.user_id===S.user.id})}
+function famReqs(fid){return (S.jr||[]).filter(function(x){return x.family_id===fid&&x.user_id!==S.user.id})}
 function viewHome(){
   var h='<div class="row"><h1 style="flex:1">My families</h1><button class="sec" id="st">Settings</button></div>';
   if(!S.fams.length)h+='<div class="card mut">You are not in any family yet. Create one below, or paste an invitation link in the box.</div>';
   S.fams.forEach(function(m,i){
     var f=m.families||{};
-    h+='<div class="card item" data-i="'+i+'"><b>'+esc(f.surname)+'</b> <span class="badge gC">'+esc(ROLE[m.role])+'</span><div class="mut">'+esc(f.code)+(f.brand?' · '+esc(f.brand):'')+'</div></div>';
+    h+='<div class="card item" data-i="'+i+'"><b>'+esc(f.surname)+'</b> <span class="badge gC">'+esc(ROLE[m.role])+'</span><div class="mut">'+esc(f.code)+(f.brand?' · '+esc(f.brand):'')+'</div>'+(m.role==='speaker'&&famReqs(m.family_id).length?'<div style="color:var(--gold);font-weight:700;margin-top:4px">'+famReqs(m.family_id).length+' waiting to join. Open People to answer.</div>':'')+'</div>';
   });
   if(S.owner)h+='<h2>Create a family</h2><div class="card">'
   +'<label>Family name (surname)</label><input id="fs">'
@@ -207,6 +218,11 @@ function viewHome(){
   +'<label>Your name</label><input id="fd" value="'+esc((S.user.user_metadata||{}).display_name||'')+'">'
   +'<button id="mk">Create family</button></div>';
   h+='<h2>Join with an invitation</h2><div class="card"><label>Paste the invitation link or code</label><input id="ij"><button id="jn">Continue</button></div>'
+  +'<h2>Ask to join a family</h2><div class="card"><div class="mut">No invitation link? Ask a family Speaker for the family code (it looks like IA-7HBG3C). The Speaker will see your request and decide.</div>'
+  +'<label>Family code</label><input id="rc" autocapitalize="characters" autocomplete="off" placeholder="IA-XXXXXX">'
+  +'<label>Your name, as the family knows you</label><input id="rn" value="'+esc((S.user.user_metadata||{}).display_name||'')+'">'
+  +'<button id="rq">Send request</button>'
+  +(myReqs().length?'<div style="margin-top:14px"><b>Waiting for approval</b>'+myReqs().map(function(x){return '<div class="row" style="margin-top:8px"><div style="flex:1"><b>'+esc(x.family_surname)+'</b><div class="mut">'+esc(x.family_code)+' · sent '+esc(reqAgo(x.created_at))+'</div></div><button class="sec" data-cr="'+x.id+'" style="margin:0">Cancel</button></div>'}).join('')+'</div>':'')+'</div>'
   +wrapMsg();
   app.innerHTML=h;
   document.getElementById('st').onclick=function(){push();viewSettings()};
@@ -220,6 +236,16 @@ function viewHome(){
       await loadFams();say('Family created. Its code is '+r.data.code+'.');viewHome();
     }catch(e){say('',errText(e));viewHome()}
   };
+  var rq=document.getElementById('rq');if(rq)rq.onclick=async function(){
+    try{
+      if(!v('rc'))throw new Error('Please write the family code');
+      if(!v('rn'))throw new Error('Please write your name');
+      var r=await sb.rpc('request_join',{p_code:v('rc'),p_name:v('rn')});if(r.error)throw r.error;
+      await loadJr();say('Request sent. You will see the family here once a Speaker approves you.');viewHome();
+    }catch(e){say('',errText(e));viewHome()}
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cr]'),function(el){el.onclick=async function(){
+    try{var r=await sb.rpc('cancel_join',{p_request:el.dataset.cr});if(r.error)throw r.error;await loadJr();say('Request cancelled.');viewHome()}catch(e){say('',errText(e));viewHome()}}});
   document.getElementById('jn').onclick=function(){
     var t=v('ij');var m=t.match(/invite=([a-f0-9]+)/i);PENDING=m?m[1]:t;if(!PENDING)return;viewAccept();
   };
@@ -289,7 +315,7 @@ async function loadClaims(){
 function viewFam(){
   var f=S.fam.families;
   var items=[['st','Statements'],['lg','Lounge'],['pp','People']];if(isSteward())items.push(['ac','Activity']);
-  var nav='<nav class="bnav">'+items.map(function(it){return '<button data-t="'+it[0]+'" class="'+(S.tab===it[0]?'on':'')+'"><svg viewBox="0 0 24 24">'+ICON[it[0]]+'</svg>'+it[1]+(it[0]==='lg'?'<span class="dot" id="lgb" style="display:'+(S.unread&&S.tab!=='lg'?'block':'none')+'">'+(S.unread>9?'9+':(S.unread||''))+'</span>':'')+'</button>'}).join('')+'</nav>';
+  var nav='<nav class="bnav">'+items.map(function(it){return '<button data-t="'+it[0]+'" class="'+(S.tab===it[0]?'on':'')+'"><svg viewBox="0 0 24 24">'+ICON[it[0]]+'</svg>'+it[1]+(it[0]==='pp'&&S.role==='speaker'&&famReqs(S.fam.family_id).length&&S.tab!=='pp'?'<span class="dot">'+famReqs(S.fam.family_id).length+'</span>':'')+(it[0]==='lg'?'<span class="dot" id="lgb" style="display:'+(S.unread&&S.tab!=='lg'?'block':'none')+'">'+(S.unread>9?'9+':(S.unread||''))+'</span>':'')+'</button>'}).join('')+'</nav>';
   var h='<button class="sec" id="bk">← My families</button><h1>'+esc(f.surname)+'</h1><div class="mut">'+esc(f.code)+' · you are '+esc(ROLE[S.role])+'</div>';
   app.innerHTML=h+'<div id="body"></div><div style="height:84px"></div>'+nav;
   document.getElementById('bk').onclick=function(){stopLounge();stopBeat();S.fam=null;say();loadFams().then(viewHome)};
@@ -566,9 +592,11 @@ function bodyLounge(){
   },8000);
 }
 async function loadPeople(){
-  var r=await sb.from('members').select('id,user_id,display_name,avatar,role,status,joined_at').eq('family_id',S.fam.family_id).order('joined_at');
+  var r=await sb.from('members').select('id,user_id,display_name,avatar,role,status,joined_at,approved_by,approved_via').eq('family_id',S.fam.family_id).order('joined_at');
+  if(r.error)r=await sb.from('members').select('id,user_id,display_name,avatar,role,status,joined_at').eq('family_id',S.fam.family_id).order('joined_at');
   if(r.error)r=await sb.from('members').select('id,user_id,display_name,role,status,joined_at').eq('family_id',S.fam.family_id).order('joined_at');
   S.members=r.data||[];
+  if(S.role==='speaker')await loadJr();
   S.pres={};try{var p=await sb.from('member_presence').select('user_id,last_seen').eq('family_id',S.fam.family_id);(p.data||[]).forEach(function(x){S.pres[x.user_id]=x.last_seen})}catch(e){}
 }
 async function openProfile(m){
@@ -588,7 +616,7 @@ async function openProfile(m){
 function bodyProfile(){
   var m=S.prof,b=document.getElementById('body');
   b.innerHTML='<button class="sec" id="pb">← People</button><div class="card"><div class="big">'+esc(m.avatar||'👤')+'</div><h2 style="text-align:center;margin:4px 0">'+esc(m.display_name)+'</h2><div style="text-align:center"><span class="badge gC">'+esc(ROLE[m.role])+'</span></div>'
-  +'<div class="card"><b>Joined</b><div class="mut">'+esc(m.joined_at?new Date(m.joined_at).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}):'')+'</div></div>'
+  +'<div class="card"><b>Joined</b><div class="mut">'+esc(m.joined_at?new Date(m.joined_at).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}):'')+'</div>'+(letIn(m)?'<div class="mut" style="margin-top:4px">'+esc(letIn(m))+'</div>':'')+'</div>'
   +'<div class="card"><b>Last active</b><div class="mut">'+esc(ago(S.pres&&S.pres[m.user_id]))+'</div></div>'
   +(S.pt?'<div class="card"><b>Time online</b><div class="mut">Today '+fmtT(S.pt.today)+' \u00b7 This week '+fmtT(S.pt.week)+' \u00b7 This month '+fmtT(S.pt.month)+' \u00b7 This year '+fmtT(S.pt.year)+'</div>'
     +S.pt.days.map(function(x){var mx=Math.max.apply(null,S.pt.days.map(function(y){return y.s}))||1;return '<div class="row" style="flex-wrap:nowrap;margin-top:6px"><span class="mut" style="width:52px">'+esc(new Date(x.d+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'}))+'</span><div style="flex:1"><div class="bar" style="width:'+Math.round(x.s/mx*100)+'%"></div></div><span class="mut" style="width:70px;text-align:right">'+fmtT(x.s)+'</span></div>'}).join('')+'</div>':'')
@@ -599,14 +627,28 @@ function bodyProfile(){
 function bodyPeople(){
   var b=document.getElementById('body'),h='<h3>Family members</h3>';
   h='<input id="pq" placeholder="Search people" value="'+esc(S.pq||'')+'">'+h;
+  var act=S.members.filter(function(m){return m.status==='active'}),cnt={};act.forEach(function(m){cnt[m.role]=(cnt[m.role]||0)+1});
+  var fnd=S.members.filter(isFounderM)[0];
+  h=h.replace('<h3>Family members</h3>','<div class="card" style="text-align:center;background:linear-gradient(160deg,#1c2238,#14192b);border-color:#c9a14a55"><div style="font-size:30px">\uD83D\uDC51</div><div style="font-weight:700;margin-top:2px">'+(fnd?esc(fnd.display_name):'The founder')+'</div><div class="mut">Founder of the '+esc(S.fam.families.surname)+' family</div><div style="margin-top:10px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap"><span class="badge gC">'+act.length+' members</span>'+['speaker','elder','witness','reader'].filter(function(r){return cnt[r]}).map(function(r){return '<span class="badge gN">'+cnt[r]+' '+ROLE[r]+(cnt[r]>1?'s':'')+'</span>'}).join('')+'</div></div><h3>Family members</h3>');
+  var rqs=S.role==='speaker'?famReqs(S.fam.family_id):[];
+  if(rqs.length){var rh='<h3>Asking to join ('+rqs.length+')</h3>';
+    rqs.forEach(function(x){rh+='<div class="card"><b>'+esc(x.display_name)+'</b><div class="mut">asked '+esc(reqAgo(x.created_at))+'. Only approve someone you know.</div>'
+      +'<label>Give them the role</label><select data-jr="'+x.id+'"><option value="witness">Witness</option><option value="reader">Reader</option><option value="elder">Elder</option>'+(isFounder()?'<option value="speaker">Speaker</option>':'')+'</select>'
+      +'<div class="row"><button data-ja="'+x.id+'">Approve</button><button class="sec" data-jd="'+x.id+'">Decline</button></div></div>'});
+    h=rh+h}
   S.members.forEach(function(m,mi){
     if(S.pq&&(m.display_name||'').toLowerCase().indexOf(S.pq)<0)return;
-    h+='<div class="card"><div class="item" data-pf="'+mi+'">'+av(m)+'<b>'+esc(m.display_name)+'</b> <span class="badge gC">'+esc(ROLE[m.role])+'</span><span class="mut"> · '+esc(ago(S.pres&&S.pres[m.user_id]))+'</span></div>'+(m.status==='removed'?'<span class="badge gN">Removed</span>':'')
-    +(S.role==='speaker'&&m.status==='active'?'<div class="row"><select data-m="'+m.id+'" style="flex:1">'+['speaker','elder','witness','reader'].map(function(r){return '<option value="'+r+'"'+(r===m.role?' selected':'')+'>'+ROLE[r]+'</option>'}).join('')+'</select><button data-s="'+m.id+'" style="margin:0">Change</button></div>':'')+'</div>';
+    var fm=isFounderM(m),li=letIn(m),canM=S.role==='speaker'&&!fm&&(isFounder()||m.role!=='speaker');
+    h+='<div class="card"><div class="item" data-pf="'+mi+'">'+av(m)+'<b>'+esc(m.display_name)+'</b> '+(fm?'<span class="badge" style="background:linear-gradient(135deg,#f3d27a,#c9a14a);color:#2a1d03">\uD83D\uDC51 Founder</span>':'<span class="badge gC">'+esc(ROLE[m.role])+'</span>')+'<span class="mut"> · '+esc(ago(S.pres&&S.pres[m.user_id]))+'</span></div>'
+    +(li?'<div class="mut" style="margin-top:4px">'+esc(li)+'</div>':'')
+    +(m.status==='removed'?'<span class="badge gN">Removed</span>':'')
+    +(canM&&m.status==='active'?'<div class="row"><select data-m="'+m.id+'" style="flex:1">'+['speaker','elder','witness','reader'].filter(function(r){return r!=='speaker'||isFounder()||m.role==='speaker'}).map(function(r){return '<option value="'+r+'"'+(r===m.role?' selected':'')+'>'+ROLE[r]+'</option>'}).join('')+'</select><button data-s="'+m.id+'" style="margin:0">Change</button><button class="sec" data-rm="'+m.id+'" style="margin:0">Remove</button></div>':'')
+    +(canM&&m.status==='removed'?'<div class="row"><button class="sec" data-rs="'+m.id+'" style="margin:0">Restore</button></div>':'')
+    +(S.role==='speaker'&&!fm&&!canM&&m.status==='active'&&m.user_id!==S.user.id?'<div class="mut" style="margin-top:6px">Only the founder can change a Speaker.</div>':'')+'</div>';
   });
   if(S.role==='speaker'){
     h+='<h3>Invite someone</h3><div class="card"><div class="mut">Speaker: full control. Elder: adds and reviews statements. Witness: confirms and adds other versions. Reader: reads only confirmed statements.</div>'
-    +'<label>Their role</label><select id="ir"><option value="witness">Witness</option><option value="elder">Elder</option><option value="reader">Reader</option><option value="speaker">Speaker (can do everything you can)</option></select>'
+    +'<label>Their role</label><select id="ir"><option value="witness">Witness</option><option value="elder">Elder</option><option value="reader">Reader</option>'+(isFounder()?'<option value="speaker">Speaker (can do everything you can)</option>':'')+'</select>'
     +'<button id="mi">Make invitation link</button>'
     +(S.invite?'<div style="margin-top:12px"><div class="mut">Send this link by WhatsApp. It works once and expires in 7 days.</div><code id="lk">'+esc(S.invite)+'</code><div class="row"><button id="cp">Copy link</button><button class="sec" id="sh">Share</button></div></div>':'')+'</div>';
   }
@@ -615,6 +657,14 @@ function bodyPeople(){
   Array.prototype.forEach.call(b.querySelectorAll('[data-pf]'),function(el){el.onclick=function(){openProfile(S.members[+el.dataset.pf])}});
   Array.prototype.forEach.call(b.querySelectorAll('[data-s]'),function(el){el.onclick=async function(){
     try{var sel=b.querySelector('[data-m="'+el.dataset.s+'"]');var r=await sb.rpc('set_member',{p_member:el.dataset.s,p_role:sel.value,p_status:'active'});if(r.error)throw r.error;await loadPeople();say('Role changed.');viewFam()}catch(e){say('',errText(e));viewFam()}}});
+  Array.prototype.forEach.call(b.querySelectorAll('[data-rm],[data-rs]'),function(el){el.onclick=async function(){
+    var id=el.dataset.rm||el.dataset.rs,rm=!!el.dataset.rm,m=S.members.filter(function(x){return x.id===id})[0];if(!m)return;
+    if(rm&&!confirm('Remove '+m.display_name+' from the family? They will no longer see anything. You can restore them later.'))return;
+    try{var r=await sb.rpc('set_member',{p_member:id,p_role:m.role,p_status:rm?'removed':'active'});if(r.error)throw r.error;await loadPeople();say(rm?m.display_name+' was removed.':m.display_name+' is back in the family.');viewFam()}catch(e){say('',errText(e));viewFam()}}});
+  Array.prototype.forEach.call(b.querySelectorAll('[data-ja],[data-jd]'),function(el){el.onclick=async function(){
+    var yes=!!el.dataset.ja,id=el.dataset.ja||el.dataset.jd;
+    try{var sel=b.querySelector('[data-jr="'+id+'"]');var r=await sb.rpc('decide_join',{p_request:id,p_approve:yes,p_role:sel?sel.value:'reader'});if(r.error)throw r.error;
+      await loadPeople();say(yes?'Approved. They can now open the family.':'Request declined.');viewFam()}catch(e){say('',errText(e));viewFam()}}});
   var mi=document.getElementById('mi');
   if(mi)mi.onclick=async function(){
     try{var r=await sb.rpc('create_invite',{p_family:S.fam.family_id,p_role:v('ir'),p_days:7});if(r.error)throw r.error;
