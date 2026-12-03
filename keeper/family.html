@@ -32,6 +32,15 @@ button.bad{background:var(--bad);color:#2a0606}
 .err{color:var(--bad);margin-top:8px;font-size:14px;white-space:pre-wrap}.okm{color:var(--ok);margin-top:8px;font-size:14px}
 .tabs{display:flex;gap:4px;margin:12px 0}.tabs button{margin:0;flex:1 1 0;min-width:0;padding:10px 2px;font-size:13px;white-space:nowrap;background:transparent;color:var(--tx);border:1px solid var(--line)}.tabs button.on{background:var(--gold);color:#1a1405}
 code{background:#0e1424;padding:2px 6px;border-radius:6px;word-break:break-all}
+.bnav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.bnav button{margin:0;flex:1;min-width:0;background:transparent;color:var(--mut);border:0;border-radius:0;padding:9px 0 7px;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+.bnav button.on{color:var(--gold)}.bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dot{position:absolute;top:4px;left:calc(50% + 6px);background:#e0314b;color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px}
+.av{display:inline-block;width:1.6em;text-align:center}.big{font-size:56px;text-align:center;margin:8px 0}
+.emo{display:flex;flex-wrap:wrap;gap:6px}.emo button{margin:0;padding:6px 10px;font-size:22px;background:transparent;border:1px solid var(--line)}.emo button.on{border-color:var(--gold);background:#2a2410}
+.pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}.pgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#0e1424}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}.lb img{max-width:100%;max-height:70vh;border-radius:8px}
+.bar{height:8px;border-radius:4px;background:var(--gold);min-width:2px}
 .chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px}.chk input{width:auto;margin-top:4px}
 </style></head>
 <body><div class="wrap" id="app">Loading…</div>
@@ -50,6 +59,38 @@ if(qs.get('invite'))try{localStorage.setItem('pendingInvite',qs.get('invite'))}c
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function v(id){var e=document.getElementById(id);return e?e.value.trim():''}
 function ck(id){var e=document.getElementById(id);return e&&e.checked}
+var ICON={st:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',lg:'<path d="M4 5h16v11H9l-5 4z"/>',pp:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c3 0 4.5 2 4.5 5"/>',ac:'<path d="M3 12h4l3-8 4 16 3-8h4"/>'};
+var EMO=['\uD83E\uDD85','\uD83E\uDD81','\uD83C\uDF3F','\uD83D\uDC51','\uD83D\uDD6F\uFE0F','\uD83C\uDFFA','\uD83D\uDE4F','\u2764\uFE0F','\uD83D\uDE0A','\uD83D\uDC74','\uD83D\uDC75','\uD83D\uDC76'];
+function av(m){return '<span class="av">'+esc((m&&m.avatar)||'\uD83D\uDC64')+'</span>'}
+function ago(t){if(!t)return 'not yet';var d=(Date.now()-new Date(t).getTime())/60000;if(d<2)return 'online now';if(d<60)return Math.round(d)+' min ago';if(d<1440)return Math.round(d/60)+' hours ago';return new Date(t).toLocaleDateString()}
+function lrGet(){try{return localStorage.getItem('lr_'+S.fam.family_id)}catch(e){return null}}
+function lrSet(){try{localStorage.setItem('lr_'+S.fam.family_id,new Date().toISOString())}catch(e){}}
+function setBadge(n){S.unread=n;var d=document.getElementById('lgb');if(d){d.textContent=n>9?'9+':n;d.style.display=n?'block':'none'}
+  try{document.title=(n?'('+n+') ':'')+'Keeper Online';if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}}
+function shrink(file){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var m=1600,w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,m/Math.max(w,h));var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){URL.revokeObjectURL(u);b?res(b):rej(new Error('Could not read the photo'))},'image/jpeg',0.82)};im.onerror=function(){rej(new Error('Could not read the photo'))};im.src=u})}
+function fmtT(sec){sec=sec||0;var m=Math.round(sec/60);if(m<60)return m+' min';return Math.floor(m/60)+' h '+(m%60)+' min'}
+function lagosDay(t){return new Date(t).toLocaleDateString('en-CA',{timeZone:'Africa/Lagos'})}
+function stopBeat(){if(S.hb){clearInterval(S.hb);S.hb=null}setBadge(0)}
+async function beat(){
+  if(!S.fam||!S.user)return;var fid=S.fam.family_id;
+  if(document.visibilityState==='visible'){var secs=Math.max(1,Math.min(60,Math.round((Date.now()-(S.lb||Date.now()-30000))/1000)));try{await sb.rpc('log_active',{p_family:fid,p_seconds:secs})}catch(e){}}
+  S.lb=Date.now();
+  try{await sb.from('member_presence').upsert({family_id:fid,user_id:S.user.id,last_seen:new Date().toISOString()},{onConflict:'family_id,user_id'})}catch(e){}
+  if(S.tab==='lg'){lrSet();setBadge(0);return}
+  var lr=lrGet();if(!lr){lrSet();return}
+  try{var r=await sb.from('family_messages').select('id',{count:'exact',head:true}).eq('family_id',fid).neq('sender_id',S.user.id).gt('created_at',lr);if(!r.error)setBadge(r.count||0)}catch(e){}
+}
+function startBeat(){stopBeat();beat();S.hb=setInterval(beat,30000)}
+function push(){try{history.pushState({k:1},'')}catch(e){}}
+function goBack(){
+  if(!S.user)return;stopLounge();
+  if(S.prof){S.prof=null;return viewFam()}
+  if(S.sel){S.sel=null;return viewFam()}
+  if(S.fam&&S.tab!=='st'){S.tab='st';say();return loadClaims().then(viewFam)}
+  if(S.fam){S.fam=null;stopBeat();say();return loadFams().then(viewHome)}
+  if(S.inSettings){S.inSettings=false;return viewHome()}
+}
+window.addEventListener('popstate',goBack);
 function say(m,e){S.msg=m||'';S.err=e||'';}
 function errText(e){return (e&&e.message)?e.message:String(e)}
 var ROLE={speaker:'Speaker',elder:'Elder',witness:'Witness',reader:'Reader'};
@@ -145,8 +186,11 @@ function viewAccept(){
 
 /* ---------- home ---------- */
 async function loadFams(){
-  var r=await sb.from('members').select('id,role,status,display_name,family_id,families(id,code,surname,brand,landmark,parent_id)').eq('user_id',S.user.id).eq('status','active');
+  var r=await sb.from('members').select('id,role,status,display_name,avatar,family_id,families(id,code,surname,brand,landmark,parent_id)').eq('user_id',S.user.id).eq('status','active');
+  if(r.error)r=await sb.from('members').select('id,role,status,display_name,family_id,families(id,code,surname,brand,landmark,parent_id)').eq('user_id',S.user.id).eq('status','active');
   S.fams=r.data||[];
+  var o=await sb.from('app_owners').select('user_id').eq('user_id',S.user.id);
+  S.owner=o.error?true:!!(o.data&&o.data.length);
 }
 function viewHome(){
   var h='<div class="row"><h1 style="flex:1">My families</h1><button class="sec" id="st">Settings</button></div>';
@@ -155,18 +199,18 @@ function viewHome(){
     var f=m.families||{};
     h+='<div class="card item" data-i="'+i+'"><b>'+esc(f.surname)+'</b> <span class="badge gC">'+esc(ROLE[m.role])+'</span><div class="mut">'+esc(f.code)+(f.brand?' · '+esc(f.brand):'')+'</div></div>';
   });
-  h+='<h2>Create a family</h2><div class="card">'
+  if(S.owner)h+='<h2>Create a family</h2><div class="card">'
   +'<label>Family name (surname)</label><input id="fs">'
   +'<label>Family brand (optional)</label><input id="fb">'
   +'<label>Landmark or compound (optional)</label><input id="fl">'
   +'<label>Your name</label><input id="fd" value="'+esc((S.user.user_metadata||{}).display_name||'')+'">'
-  +'<button id="mk">Create family</button></div>'
-  +'<h2>Join with an invitation</h2><div class="card"><label>Paste the invitation link or code</label><input id="ij"><button id="jn">Continue</button></div>'
+  +'<button id="mk">Create family</button></div>';
+  h+='<h2>Join with an invitation</h2><div class="card"><label>Paste the invitation link or code</label><input id="ij"><button id="jn">Continue</button></div>'
   +wrapMsg();
   app.innerHTML=h;
-  document.getElementById('st').onclick=viewSettings;
-  Array.prototype.forEach.call(document.querySelectorAll('.item'),function(el){el.onclick=function(){openFam(S.fams[+el.dataset.i])}});
-  document.getElementById('mk').onclick=async function(){
+  document.getElementById('st').onclick=function(){push();viewSettings()};
+  Array.prototype.forEach.call(document.querySelectorAll('.item'),function(el){el.onclick=function(){push();openFam(S.fams[+el.dataset.i])}});
+  var mkb=document.getElementById('mk');if(mkb)mkb.onclick=async function(){
     try{
       if(!v('fs'))throw new Error('Please write the family name');
       if(!v('fd'))throw new Error('Please write your name');
@@ -190,47 +234,69 @@ function viewNewPw(){
     }catch(e){document.getElementById('ne').textContent=errText(e)}};
 }
 async function viewSettings(){
+  S.inSettings=true;
   var pr=await sb.from('profiles').select('display_name').eq('id',S.user.id).maybeSingle();
   var nm=(pr.data&&pr.data.display_name)||(S.user.user_metadata||{}).display_name||'';
-  app.innerHTML='<button class="sec" id="bk">\u2190 My families</button><h1>Settings</h1>'
-  +'<div class="card"><h3>Your name</h3><input id="sn2" value="'+esc(nm)+'"><button id="s1">Save name</button><div class="mut" id="m1"></div></div>'
-  +'<div class="card"><h3>Your email</h3><div class="mut">Now: '+esc(S.user.email)+'</div><label>New email</label><input id="se" type="email"><button id="s2">Change email</button><div class="mut" id="m2">A confirmation link is sent to the new address.</div></div>'
-  +'<div class="card"><h3>Your password</h3><label>New password (at least 8 characters)</label><input id="sp2" type="password" autocomplete="new-password"><button id="s3">Change password</button><div class="mut" id="m3"></div></div>'
+  var cur=(S.fams[0]&&S.fams[0].avatar)||'';
+  var h='<button class="sec" id="bk">← My families</button><h1>Settings</h1><div class="card">'
+  +'<h3>Your picture</h3><div class="big" id="avp">'+esc(cur||'👤')+'</div><div class="emo" id="emo">'+EMO.map(function(e){return '<button data-e="'+e+'" class="'+(e===cur?'on':'')+'">'+e+'</button>'}).join('')+'</div>'
+  +'<label>Or type your own emoji</label><input id="ec" maxlength="4" value="'+esc(cur)+'">'
+  +'<h3 style="margin-top:18px">Your name</h3><input id="sn2" value="'+esc(nm)+'">'
+  +'<h3 style="margin-top:18px">Your email</h3><div class="mut">Now: '+esc(S.user.email)+'</div><label>New email (leave empty to keep it)</label><input id="se" type="email">'
+  +'<h3 style="margin-top:18px">New password</h3><label>At least 8 characters (leave empty to keep it)</label><input id="sp2" type="password" autocomplete="new-password">';
+  var sp=S.fams.filter(function(m){return m.role==='speaker'});
+  sp.forEach(function(m,i){var f=m.families||{};
+    h+='<h3 style="margin-top:18px">Family details: '+esc(f.code)+'</h3><label>Family name (surname)</label><input data-f="'+i+'s" value="'+esc(f.surname||'')+'"><label>Family brand (optional)</label><input data-f="'+i+'b" value="'+esc(f.brand||'')+'"><label>Landmark or compound (optional)</label><input data-f="'+i+'l" value="'+esc(f.landmark||'')+'">'});
+  h+='<h3 style="margin-top:18px">Your current password</h3><label>Needed to save any change</label><input id="cp" type="password" autocomplete="current-password">'
+  +'<button id="sv">Save</button><div class="mut" id="m1"></div><button class="sec" id="fg">Forgot password? Send a link to my Gmail</button></div>'
   +'<div class="card"><button class="bad" id="so">Sign out</button></div>';
+  app.innerHTML=h;
   var $=function(i){return document.getElementById(i)};
-  $('bk').onclick=function(){say();viewHome()};
-  $('s1').onclick=async function(){
-    var n=v('sn2');if(!n){$('m1').textContent='Please write your name';return}
-    var r=await sb.from('profiles').update({display_name:n}).eq('id',S.user.id);
-    if(r.error){$('m1').textContent=errText(r.error);return}
-    await sb.auth.updateUser({data:{display_name:n}});$('m1').textContent='Saved.';
+  $('bk').onclick=function(){S.inSettings=false;say();loadFams().then(viewHome)};
+  Array.prototype.forEach.call(document.querySelectorAll('#emo button'),function(el){el.onclick=function(){$('ec').value=el.dataset.e;$('avp').textContent=el.dataset.e;Array.prototype.forEach.call(document.querySelectorAll('#emo button'),function(x){x.classList.toggle('on',x===el)})}});
+  $('ec').oninput=function(){$('avp').textContent=$('ec').value||'👤'};
+  $('fg').onclick=async function(){var r=await sb.auth.resetPasswordForEmail(S.user.email,{redirectTo:location.origin+location.pathname});$('m1').textContent=r.error?errText(r.error):'A reset link was sent to '+S.user.email+'.'};
+  $('sv').onclick=async function(){
+    var m=$('m1');m.className='mut';m.textContent='Saving…';
+    try{
+      var pw0=$('cp').value;if(!pw0)throw new Error('Please type your current password to save');
+      var chk=await sb.auth.signInWithPassword({email:S.user.email,password:pw0});if(chk.error)throw new Error('The current password is not right. Use "Forgot password" below if needed.');
+      var n=v('sn2');if(!n)throw new Error('Please write your name');
+      var r=await sb.from('profiles').update({display_name:n}).eq('id',S.user.id);if(r.error)throw r.error;
+      await sb.auth.updateUser({data:{display_name:n}});
+      var up={display_name:n};var av2=$('ec').value.trim();up.avatar=av2||null;
+      r=await sb.from('members').update(up).eq('user_id',S.user.id);if(r.error)throw r.error;
+      for(var i=0;i<sp.length;i++){var sn=v2('[data-f="'+i+'s"]');if(!sn)throw new Error('The family name cannot be empty');
+        r=await sb.from('families').update({surname:sn,brand:v2('[data-f="'+i+'b"]')||null,landmark:v2('[data-f="'+i+'l"]')||null}).eq('id',sp[i].family_id);if(r.error)throw r.error}
+      var note='Saved.';
+      var em=$('se').value.trim();if(em){r=await sb.auth.updateUser({email:em},{emailRedirectTo:location.origin+location.pathname});if(r.error)throw r.error;note+=' Check your inbox to confirm the new email.'}
+      var np=$('sp2').value;if(np){if(np.length<8)throw new Error('The new password needs at least 8 characters');r=await sb.auth.updateUser({password:np});if(r.error)throw r.error;note+=' Password changed.'}
+      $('cp').value='';$('sp2').value='';$('se').value='';m.className='okm';m.textContent=note;await loadFams();
+    }catch(e){m.className='err';m.textContent=errText(e)}
   };
-  $('s2').onclick=async function(){
-    var e=v('se');if(!e){$('m2').textContent='Type the new email first';return}
-    var r=await sb.auth.updateUser({email:e},{emailRedirectTo:location.origin+location.pathname});
-    $('m2').textContent=r.error?errText(r.error):'Check your inbox. Open the link to finish the change.';
-  };
-  $('s3').onclick=async function(){
-    var pw=$('sp2').value;if(pw.length<8){$('m3').textContent='Use at least 8 characters';return}
-    var r=await sb.auth.updateUser({password:pw});
-    $('m3').textContent=r.error?errText(r.error):'Password changed.';if(!r.error)$('sp2').value='';
-  };
-  $('so').onclick=async function(){await sb.auth.signOut();S.user=null;S.fams=[];viewAuth()};
+  $('so').onclick=async function(){stopBeat();await sb.auth.signOut();S.user=null;S.fams=[];S.fam=null;S.inSettings=false;viewAuth()};
 }
+function v2(sel){var e=document.querySelector(sel);return e?e.value.trim():''}
 
 /* ---------- family ---------- */
-async function openFam(m){S.fam=m;S.role=m.role;S.tab='st';S.sel=null;say();await loadClaims();viewFam()}
+async function openFam(m){S.fam=m;S.role=m.role;S.tab='st';S.sel=null;S.prof=null;say();await loadClaims();startBeat();viewFam()}
 async function loadClaims(){
   var r=await sb.from('claims_graded').select('*').eq('family_id',S.fam.family_id).order('created_at',{ascending:false});
   S.claims=r.data||[];if(r.error)say('',errText(r.error));
+  S.pc={};try{var pc=await sb.from('claim_photos').select('claim_id').eq('family_id',S.fam.family_id);(pc.data||[]).forEach(function(x){S.pc[x.claim_id]=(S.pc[x.claim_id]||0)+1})}catch(e){}
 }
 function viewFam(){
   var f=S.fam.families;
-  var h='<button class="sec" id="bk">← My families</button><h1>'+esc(f.surname)+'</h1><div class="mut">'+esc(f.code)+' · you are '+esc(ROLE[S.role])+'</div>'
-  +'<div class="tabs"><button data-t="st" class="'+(S.tab==='st'?'on':'')+'">Statements</button><button data-t="lg" class="'+(S.tab==='lg'?'on':'')+'">Lounge</button><button data-t="pp" class="'+(S.tab==='pp'?'on':'')+'">People</button>'+(isSteward()?'<button data-t="ac" class="'+(S.tab==='ac'?'on':'')+'">Activity</button>':'')+'</div>';
-  app.innerHTML=h+'<div id="body"></div>';
-  document.getElementById('bk').onclick=function(){stopLounge();say();loadFams().then(viewHome)};
-  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){b.onclick=async function(){stopLounge();S.tab=b.dataset.t;S.sel=null;say();if(S.tab==='lg'){await loadPeople();await loadLounge()}else if(S.tab==='pp')await loadPeople();else if(S.tab==='ac')await loadActivity();else await loadClaims();viewFam()}});
+  var items=[['st','Statements'],['lg','Lounge'],['pp','People']];if(isSteward())items.push(['ac','Activity']);
+  var nav='<nav class="bnav">'+items.map(function(it){return '<button data-t="'+it[0]+'" class="'+(S.tab===it[0]?'on':'')+'"><svg viewBox="0 0 24 24">'+ICON[it[0]]+'</svg>'+it[1]+(it[0]==='lg'?'<span class="dot" id="lgb" style="display:'+(S.unread&&S.tab!=='lg'?'block':'none')+'">'+(S.unread>9?'9+':(S.unread||''))+'</span>':'')+'</button>'}).join('')+'</nav>';
+  var h='<button class="sec" id="bk">← My families</button><h1>'+esc(f.surname)+'</h1><div class="mut">'+esc(f.code)+' · you are '+esc(ROLE[S.role])+'</div>';
+  app.innerHTML=h+'<div id="body"></div><div style="height:84px"></div>'+nav;
+  document.getElementById('bk').onclick=function(){stopLounge();stopBeat();S.fam=null;say();loadFams().then(viewHome)};
+  Array.prototype.forEach.call(document.querySelectorAll('.bnav button'),function(b){b.onclick=async function(){
+    stopLounge();var t=b.dataset.t;try{if(S.tab==='st'&&t!=='st')history.pushState({k:1},'');}catch(e){}
+    S.tab=t;S.sel=null;S.prof=null;say();
+    if(t==='lg'){await loadPeople();await loadLounge();lrSet();setBadge(0)}else if(t==='pp')await loadPeople();else if(t==='ac')await loadActivity();else await loadClaims();viewFam()}});
+  if(S.prof)return bodyProfile();
   if(S.tab==='lg')return bodyLounge();
   if(S.tab==='pp')return bodyPeople();
   if(S.tab==='ac')return bodyActivity();
@@ -241,10 +307,17 @@ function badge(c){return '<span class="badge g'+c.grade+'">'+(c.grade==='N'?'No 
 function bodyList(){
   var b=document.getElementById('body'),h='';
   if(isSteward())h+='<button id="add">+ Add a statement</button>';
-  if(!S.claims.length)h+='<div class="card mut">No statements yet.</div>';
-  S.claims.forEach(function(c,i){h+='<div class="card item" data-i="'+i+'">'+badge(c)+'<div style="margin-top:6px">'+esc(c.statement)+'</div></div>'});
-  b.innerHTML=h+wrapMsg();
-  Array.prototype.forEach.call(b.querySelectorAll('.item'),function(el){el.onclick=async function(){S.sel=S.claims[+el.dataset.i];say();await loadDetail();viewFam()}});
+  h+='<input id="q" placeholder="Search statements" style="margin-top:10px" value="'+esc(S.q||'')+'"><div id="sl"></div>'+wrapMsg();
+  b.innerHTML=h;
+  function draw(){
+    var q=(document.getElementById('q').value||'').toLowerCase();S.q=q;var o='',n=0;
+    S.claims.forEach(function(c,i){var t=((c.statement||'')+' '+(c.yoruba_text||'')+' '+(c.place||'')).toLowerCase();if(q&&t.indexOf(q)<0)return;n++;
+      o+='<div class="card item" data-i="'+i+'">'+badge(c)+(S.pc&&S.pc[c.id]?'<span class="badge gN">\uD83D\uDCF7 '+S.pc[c.id]+'</span>':'')+'<div style="margin-top:6px">'+esc(c.statement)+'</div></div>'});
+    if(!n)o='<div class="card mut">'+(S.claims.length?'Nothing matches your search.':'No statements yet.')+'</div>';
+    var sl=document.getElementById('sl');sl.innerHTML=o;
+    Array.prototype.forEach.call(sl.querySelectorAll('.item'),function(el){el.onclick=async function(){push();S.sel=S.claims[+el.dataset.i];say();await loadDetail();viewFam()}});
+  }
+  draw();document.getElementById('q').oninput=draw;
   var a=document.getElementById('add');if(a)a.onclick=function(){formClaim(null)};
 }
 function formClaim(parent){
@@ -280,6 +353,10 @@ async function loadDetail(){
   var a=await sb.from('sources').select('*').eq('claim_id',S.sel.id).order('created_at');
   var r=await sb.from('reviews').select('*').eq('claim_id',S.sel.id).order('reviewed_at');
   S.sources=a.data||[];S.reviews=r.data||[];
+  S.photos=[];S.phOk=false;
+  try{var ph=await sb.from('claim_photos').select('*').eq('claim_id',S.sel.id).order('created_at');
+    if(!ph.error){S.phOk=true;S.photos=ph.data||[];
+      if(S.photos.length){var su=await sb.storage.from('recordings').createSignedUrls(S.photos.map(function(x){return x.path}),3600);var mp={};((su&&su.data)||[]).forEach(function(x){mp[x.path]=x.signedUrl});S.photos.forEach(function(x){x.url=mp[x.path]||''})}}}catch(e){}
   try{var rx=await sb.from('claim_reactions').select('user_id,kind').eq('claim_id',S.sel.id);S.rx=rx.data||[];S.rxOk=!rx.error}catch(e){S.rx=[];S.rxOk=false}
   try{S.pend=(await qAll()).filter(function(x){return x.claim_id===S.sel.id})}catch(e){S.pend=[]}
   var same=S.claims.filter(function(c){return c.id!==S.sel.id&&(c.variant_of===(S.sel.variant_of||S.sel.id)||c.id===S.sel.variant_of||c.variant_of===S.sel.id)});
@@ -290,6 +367,12 @@ function bodyClaim(){
   var h='<button class="sec" id="back">← Statements</button><div class="card">'+badge(c)+'<div style="margin:8px 0;font-size:18px">'+esc(c.statement)+'</div>'
   +(c.yoruba_text?'<div class="mut">'+esc(c.yoruba_text)+'</div>':'')
   +'<div class="mut">'+[c.place,c.told_on,c.how_known].filter(Boolean).map(esc).join(' · ')+'</div></div>';
+  if(S.phOk){
+    h+='<h3>Photos</h3>';
+    if(S.photos.length){h+='<div class="pgrid">'+S.photos.map(function(x,i){return '<div><img data-pi="'+i+'" src="'+esc(x.url||'')+'" alt="">'+(x.caption?'<div class="mut">'+esc(x.caption)+'</div>':'')+'</div>'}).join('')+'</div>'}
+    else h+='<div class="card mut">No photos yet.</div>';
+    if(S.role==='witness'||isSteward())h+='<div class="card"><label>Add old pictures or papers</label><input type="file" id="phf" accept="image/*" multiple><label>Caption (optional)</label><input id="phc" maxlength="300"><button id="pha">Add photo</button><div class="mut" style="margin-top:8px">Photos are for the family to see. They never change the grade. To count a paper as evidence, add it under Document or record.</div></div>';
+  }
   if(S.rxOk){
     h+='<div class="card"><div class="mut">A friendly sign for the family. Reactions are not evidence and never change the grade.</div><div class="row">';
     RX.forEach(function(k){var n=S.rx.filter(function(x){return x.kind===k[0]}).length,mine=S.rx.some(function(x){return x.kind===k[0]&&x.user_id===S.user.id});
@@ -334,13 +417,27 @@ function bodyClaim(){
       var ids=[c.id].concat(vs);
       var ps=await sb.from('sources').select('media_path').in('claim_id',ids);
       var paths=(ps.data||[]).map(function(x){return x.media_path}).filter(Boolean);
+      try{var pp=await sb.from('claim_photos').select('path').in('claim_id',ids);(pp.data||[]).forEach(function(x){paths.push(x.path)})}catch(e){}
       for(var i=0;i<ids.length;i++){var d=await sb.from('claims').delete().eq('id',ids[ids.length-1-i]).select('id');if(d.error)throw d.error;if(!d.data||!d.data.length)throw new Error('Could not delete. Only the Speaker can delete.')}
       if(paths.length){try{await sb.storage.from('recordings').remove(paths)}catch(e){}}
       S.sel=null;await loadClaims();say('Statement deleted.');viewFam();
     }catch(er){say('',errText(er));viewFam()}};
   $('back').onclick=function(){S.sel=null;say();viewFam()};
+  Array.prototype.forEach.call(b.querySelectorAll('[data-pi]'),function(el){el.onclick=function(){
+    var x=S.photos[+el.dataset.pi];var d=document.createElement('div');d.className='lb';
+    d.innerHTML='<img src="'+esc(x.url)+'" alt="">'+(x.caption?'<div style="margin:8px 0">'+esc(x.caption)+'</div>':'')+'<div class="row"><button class="sec" id="lbc">Close</button>'+((x.created_by===S.user.id||S.role==='speaker')?'<button class="bad" id="lbd">Delete photo</button>':'')+'</div>';
+    document.body.appendChild(d);d.querySelector('#lbc').onclick=function(){d.remove()};
+    var del=d.querySelector('#lbd');if(del)del.onclick=async function(){if(!confirm('Delete this photo?'))return;
+      try{var r=await sb.from('claim_photos').delete().eq('id',x.id);if(r.error)throw r.error;try{await sb.storage.from('recordings').remove([x.path])}catch(e){}d.remove();await loadClaims();await loadDetail();say('Photo deleted.');viewFam()}catch(er){d.remove();say('',errText(er));viewFam()}}}});
   Array.prototype.forEach.call(b.querySelectorAll('[data-o]'),function(el){el.onclick=async function(){S.sel=S.others[+el.dataset.o];await loadDetail();viewFam()}});
   function act(id,fn,ok){var e=$(id);if(!e)return;e.onclick=async function(){try{await fn();await loadClaims();S.sel=S.claims.filter(function(x){return x.id===S.sel.id})[0]||S.sel;await loadDetail();say(ok);viewFam()}catch(er){say('',errText(er));viewFam()}}}
+  act('pha',async function(){
+    var fl=$('phf').files;if(!fl||!fl.length)throw new Error('Please choose a photo first');
+    for(var i=0;i<fl.length;i++){
+      var blob=await shrink(fl[i]);var path=S.fam.family_id+'/'+S.sel.id+'/photo-'+newId()+'.jpg';
+      var up=await sb.storage.from('recordings').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;
+      var r=await sb.from('claim_photos').insert({claim_id:S.sel.id,path:path,caption:v('phc')||null,created_by:S.user.id});if(r.error)throw r.error}
+  },'Photo added.');
   act('wa',async function(){
     if(!v('wn'))throw new Error('Please write your name');if(!ck('wc'))throw new Error('Please tick the agreement box');
     var r=await sb.from('sources').insert({claim_id:S.sel.id,family_id:S.fam.family_id,kind:'oral',stance:'agrees',person_name:v('wn'),words:v('ww')||null,consent_given:true,created_by:S.user.id});if(r.error)throw r.error;
@@ -433,7 +530,7 @@ async function loadLounge(){
 }
 function drawLounge(){
   var el=document.getElementById('lgl');if(!el)return;
-  var nm={};(S.members||[]).forEach(function(m){nm[m.user_id]=m.display_name});
+  var nm={};(S.members||[]).forEach(function(m){nm[m.user_id]=(m.avatar?m.avatar+' ':'')+m.display_name});
   var h='';
   if(LG.err)h='<div class="err">'+esc(LG.err)+'</div>';
   else if(!LG.msgs.length)h='<div class="card mut">No messages yet. Say hello to the family.</div>';
@@ -464,26 +561,57 @@ function bodyLounge(){
   stopLounge();
   LG.timer=setInterval(async function(){
     if(S.tab!=='lg'||!document.getElementById('lgl')){stopLounge();return}
-    try{await loadLounge();drawLounge()}catch(e){}
+    try{await loadLounge();drawLounge();lrSet();setBadge(0)}catch(e){}
   },8000);
 }
 async function loadPeople(){
-  var r=await sb.from('members').select('id,user_id,display_name,role,status,joined_at').eq('family_id',S.fam.family_id).order('joined_at');
+  var r=await sb.from('members').select('id,user_id,display_name,avatar,role,status,joined_at').eq('family_id',S.fam.family_id).order('joined_at');
+  if(r.error)r=await sb.from('members').select('id,user_id,display_name,role,status,joined_at').eq('family_id',S.fam.family_id).order('joined_at');
   S.members=r.data||[];
+  S.pres={};try{var p=await sb.from('member_presence').select('user_id,last_seen').eq('family_id',S.fam.family_id);(p.data||[]).forEach(function(x){S.pres[x.user_id]=x.last_seen})}catch(e){}
+}
+async function openProfile(m){
+  push();S.prof=m;S.pn={st:0,ms:0};
+  try{var c=await sb.from('claims').select('id',{count:'exact',head:true}).eq('family_id',S.fam.family_id).eq('created_by',m.user_id);S.pn.st=c.count||0}catch(e){}
+  try{var d=await sb.from('family_messages').select('id',{count:'exact',head:true}).eq('family_id',S.fam.family_id).eq('sender_id',m.user_id);S.pn.ms=d.count||0}catch(e){}
+  S.pt=null;
+  if(m.user_id===S.user.id||S.role==='speaker'){try{
+    var td=lagosDay(Date.now()),wk=lagosDay(Date.now()-6*86400000);
+    var a=await sb.from('member_activity').select('day,seconds').eq('family_id',S.fam.family_id).eq('user_id',m.user_id).gte('day',td.slice(0,4)+'-01-01');
+    if(!a.error){var rows=a.data||[],t={today:0,week:0,month:0,year:0,days:[]},byd={};
+      rows.forEach(function(x){byd[x.day]=x.seconds;t.year+=x.seconds;if(x.day.slice(0,7)===td.slice(0,7))t.month+=x.seconds;if(x.day>=wk)t.week+=x.seconds;if(x.day===td)t.today+=x.seconds});
+      for(var i=6;i>=0;i--){var dd=lagosDay(Date.now()-i*86400000);t.days.push({d:dd,s:byd[dd]||0})}S.pt=t}
+  }catch(e){}}
+  viewFam();
+}
+function bodyProfile(){
+  var m=S.prof,b=document.getElementById('body');
+  b.innerHTML='<button class="sec" id="pb">← People</button><div class="card"><div class="big">'+esc(m.avatar||'👤')+'</div><h2 style="text-align:center;margin:4px 0">'+esc(m.display_name)+'</h2><div style="text-align:center"><span class="badge gC">'+esc(ROLE[m.role])+'</span></div>'
+  +'<div class="card"><b>Joined</b><div class="mut">'+esc(m.joined_at?new Date(m.joined_at).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}):'')+'</div></div>'
+  +'<div class="card"><b>Last active</b><div class="mut">'+esc(ago(S.pres&&S.pres[m.user_id]))+'</div></div>'
+  +(S.pt?'<div class="card"><b>Time online</b><div class="mut">Today '+fmtT(S.pt.today)+' \u00b7 This week '+fmtT(S.pt.week)+' \u00b7 This month '+fmtT(S.pt.month)+' \u00b7 This year '+fmtT(S.pt.year)+'</div>'
+    +S.pt.days.map(function(x){var mx=Math.max.apply(null,S.pt.days.map(function(y){return y.s}))||1;return '<div class="row" style="flex-wrap:nowrap;margin-top:6px"><span class="mut" style="width:52px">'+esc(new Date(x.d+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'}))+'</span><div style="flex:1"><div class="bar" style="width:'+Math.round(x.s/mx*100)+'%"></div></div><span class="mut" style="width:70px;text-align:right">'+fmtT(x.s)+'</span></div>'}).join('')+'</div>':'')
+  +'<div class="card"><b>Statements added</b><div class="mut">'+S.pn.st+'</div></div>'
+  +'<div class="card"><b>Lounge messages</b><div class="mut">'+S.pn.ms+'</div></div></div>';
+  document.getElementById('pb').onclick=function(){S.prof=null;viewFam()};
 }
 function bodyPeople(){
   var b=document.getElementById('body'),h='<h3>Family members</h3>';
-  S.members.forEach(function(m){
-    h+='<div class="card"><b>'+esc(m.display_name)+'</b> <span class="badge gC">'+esc(ROLE[m.role])+'</span>'+(m.status==='removed'?'<span class="badge gN">Removed</span>':'')
+  h='<input id="pq" placeholder="Search people" value="'+esc(S.pq||'')+'">'+h;
+  S.members.forEach(function(m,mi){
+    if(S.pq&&(m.display_name||'').toLowerCase().indexOf(S.pq)<0)return;
+    h+='<div class="card"><div class="item" data-pf="'+mi+'">'+av(m)+'<b>'+esc(m.display_name)+'</b> <span class="badge gC">'+esc(ROLE[m.role])+'</span><span class="mut"> · '+esc(ago(S.pres&&S.pres[m.user_id]))+'</span></div>'+(m.status==='removed'?'<span class="badge gN">Removed</span>':'')
     +(S.role==='speaker'&&m.status==='active'?'<div class="row"><select data-m="'+m.id+'" style="flex:1">'+['speaker','elder','witness','reader'].map(function(r){return '<option value="'+r+'"'+(r===m.role?' selected':'')+'>'+ROLE[r]+'</option>'}).join('')+'</select><button data-s="'+m.id+'" style="margin:0">Change</button></div>':'')+'</div>';
   });
   if(S.role==='speaker'){
-    h+='<h3>Invite someone</h3><div class="card"><div class="mut">Elder: adds and reviews statements. Witness: confirms and adds other versions. Reader: reads only confirmed statements.</div>'
-    +'<label>Their role</label><select id="ir"><option value="witness">Witness</option><option value="elder">Elder</option><option value="reader">Reader</option></select>'
+    h+='<h3>Invite someone</h3><div class="card"><div class="mut">Speaker: full control. Elder: adds and reviews statements. Witness: confirms and adds other versions. Reader: reads only confirmed statements.</div>'
+    +'<label>Their role</label><select id="ir"><option value="witness">Witness</option><option value="elder">Elder</option><option value="reader">Reader</option><option value="speaker">Speaker (can do everything you can)</option></select>'
     +'<button id="mi">Make invitation link</button>'
     +(S.invite?'<div style="margin-top:12px"><div class="mut">Send this link by WhatsApp. It works once and expires in 7 days.</div><code id="lk">'+esc(S.invite)+'</code><div class="row"><button id="cp">Copy link</button><button class="sec" id="sh">Share</button></div></div>':'')+'</div>';
   }
   b.innerHTML=h+wrapMsg();
+  var pq=document.getElementById('pq');pq.oninput=function(){S.pq=pq.value.toLowerCase();var pos=pq.selectionStart;bodyPeople();var n=document.getElementById('pq');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
+  Array.prototype.forEach.call(b.querySelectorAll('[data-pf]'),function(el){el.onclick=function(){openProfile(S.members[+el.dataset.pf])}});
   Array.prototype.forEach.call(b.querySelectorAll('[data-s]'),function(el){el.onclick=async function(){
     try{var sel=b.querySelector('[data-m="'+el.dataset.s+'"]');var r=await sb.rpc('set_member',{p_member:el.dataset.s,p_role:sel.value,p_status:'active'});if(r.error)throw r.error;await loadPeople();say('Role changed.');viewFam()}catch(e){say('',errText(e));viewFam()}}});
   var mi=document.getElementById('mi');
