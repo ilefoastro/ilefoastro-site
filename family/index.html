@@ -68,6 +68,68 @@ code{background:#0e1424;padding:2px 6px;border-radius:6px;word-break:break-all}
 .lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}.lb img{max-width:100%;max-height:70vh;border-radius:8px}
 .bar{height:8px;border-radius:4px;background:var(--gold);min-width:2px}
 .chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px}.chk input{width:auto;margin-top:4px}
+/* chat-style statements, voice notes, home dashboard */
+.cb svg,.mic svg,.hb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.gav{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#0b0f1a;font-weight:800;flex:none;font-size:18px}
+.srch{position:sticky;top:0;z-index:4;background:var(--bg);padding:4px 0 8px}.srch input{border-radius:99px;padding:11px 16px;background:var(--card)}
+.chl{margin:0 -4px}.cr{display:flex;gap:12px;align-items:center;padding:11px 4px;border-bottom:1px solid #1d2438;cursor:pointer}.cr:active{background:#ffffff0d}
+.cm{min-width:0;flex:1}.ct,.cs{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ctt{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.ctm{font-size:12px;color:var(--mut);flex:none}
+.csp{color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.vtag{font-size:11px;font-weight:700;background:#7a5cff;color:#fff;border-radius:99px;padding:1px 7px;flex:none}
+.fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;padding:0;margin:0;font-size:32px;line-height:1;box-shadow:0 6px 18px #0009;z-index:7}
+.thd{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:10px;background:var(--card);border-bottom:1px solid var(--line);margin:-16px -16px 0;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+.thd .ib{margin:0;width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:var(--tx);flex:none}
+.thd .ib svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.thm{min-width:0;flex:1}.thm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thr{padding:12px 0 8px;display:flex;flex-direction:column;gap:6px}
+.bb{max-width:86%;padding:8px 11px 5px;border-radius:16px;position:relative;word-wrap:break-word;overflow-wrap:anywhere}
+.bb.in{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px}
+.bb.out{align-self:flex-end;background:#2b2a14;border:1px solid #4a4220;border-bottom-right-radius:5px}
+.bb.stm{max-width:94%;align-self:stretch;border-radius:16px;border-left:4px solid var(--gold)}
+.bn{font-size:13px;font-weight:700;color:var(--gold);margin-bottom:2px}.bn .stc{font-weight:600;color:var(--mut);margin-left:6px;font-size:12px}
+.bt{white-space:pre-wrap}.bt.big{font-size:18px;margin:6px 0}
+.bm{font-size:11px;color:var(--mut);text-align:right;margin-top:3px}
+.bb img{display:block;max-width:100%;border-radius:10px;cursor:pointer}
+.sys{align-self:center;background:#1b2236;color:var(--mut);font-size:12.5px;border-radius:99px;padding:4px 12px;margin:6px 0;text-align:center;max-width:92%}
+.sys.link{cursor:pointer;color:var(--tx);border:1px solid var(--line)}
+.vb{display:flex;align-items:center;gap:10px;min-width:210px}
+.vp{margin:0;width:42px;height:42px;padding:0;border-radius:50%;background:var(--gold);color:#1a1405;font-size:16px;flex:none;display:flex;align-items:center;justify-content:center}
+.wf{flex:1;height:34px;display:flex;align-items:center;gap:2px;cursor:pointer}.wf i{flex:1;background:#6b7390;border-radius:2px;min-width:2px}.wf i.on{background:var(--gold)}
+.vd{font-size:12px;color:var(--mut);min-width:34px;text-align:right}
+.vs{margin:0;padding:3px 8px;font-size:12px;border-radius:99px;background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:700}
+.rxr{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rxr button{margin:0;padding:4px 10px;border-radius:99px;font-size:13px;background:transparent;color:var(--tx);border:1px solid var(--line);font-weight:600}.rxr button.on{background:#2a2410;border-color:var(--gold)}
+.cmp{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:9}
+.cmp>div{max-width:640px;margin:0 auto}
+.cmeta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:6px;transition:background .2s}.cmeta.flash{background:#4a1d24;border-radius:10px}
+.cmeta input[type=text]{flex:1 1 140px;padding:8px 12px;border-radius:99px;font-size:14px;min-width:0}
+.cmeta .cc{display:flex;gap:6px;align-items:center;margin:0;font-size:12.5px;color:var(--mut);flex:1 1 170px}.cmeta .cc input{width:18px;height:18px;margin:0;padding:0;flex:none}
+.seg{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;flex:none}.seg button{margin:0;padding:5px 12px;font-size:12.5px;border:0;border-radius:0;background:transparent;color:var(--mut)}.seg button.on{background:var(--gold);color:#1a1405}
+.crow{display:flex;align-items:flex-end;gap:8px}
+.crow textarea{flex:1;min-height:44px;max-height:120px;border-radius:22px;padding:11px 16px;resize:none;line-height:1.3;margin:0}
+.cb{margin:0;width:44px;height:44px;padding:0;border-radius:50%;background:transparent;color:var(--mut);border:0;display:flex;align-items:center;justify-content:center;flex:none}
+.cb.gold{background:var(--gold);color:#1a1405}
+.mic{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.recb{flex:1;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 6px;color:var(--tx)}
+.rd{width:12px;height:12px;border-radius:50%;background:#e0314b;animation:pls 1s infinite}@keyframes pls{50%{opacity:.25}}
+.recb .sl{color:var(--mut);margin-left:auto;font-size:14px}
+.lkp{position:absolute;right:14px;bottom:70px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--mut);font-size:11px}
+.lkp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.mdl{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30;display:flex;align-items:flex-end;justify-content:center}.mdl .card{width:100%;max-width:640px;margin:0;border-radius:18px 18px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(130px + env(safe-area-inset-bottom));background:#222a42;color:var(--tx);border:1px solid var(--line);padding:10px 16px;border-radius:99px;z-index:40;font-size:14px;max-width:90vw}.toast.er{background:#4a1d24;border-color:#7a2a35}
+.dsh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:18px 0 6px}.dsh b{font-size:18px;color:var(--gold)}.dsh select{width:auto;padding:6px 10px;font-size:13px}
+.dc h3{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}.dc h3 a{font-size:13px;color:var(--gold);cursor:pointer;font-weight:600}
+.dm{background:#0e1424;border-radius:12px;padding:7px 10px;margin:5px 0;font-size:14px}.dm b{color:var(--gold);font-size:12.5px}
+.dq{display:flex;gap:8px;margin-top:8px}.dq input{flex:1;border-radius:99px;padding:10px 14px}.dq button{margin:0;padding:10px 16px;border-radius:99px}
+.dr{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #1d2438;cursor:pointer}.dr:last-child{border-bottom:0}.dr .gav{width:38px;height:38px;font-size:15px}
+.mav{display:flex;flex-wrap:wrap;gap:12px}.mv{position:relative;width:46px;height:46px;border-radius:50%;background:#0e1424;display:flex;align-items:center;justify-content:center;font-size:24px;border:1px solid var(--line);cursor:pointer}.mv .shi{width:44px;height:44px}.mv .od{position:absolute;right:0;bottom:0;width:12px;height:12px;background:var(--ok);border-radius:50%;border:2px solid var(--card)}
+.att{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.att span{background:#2a2410;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer}
+.rpb{display:flex;align-items:center;gap:6px;margin-bottom:6px;background:#0e1424;border-left:3px solid var(--gold);border-radius:8px;padding:2px 2px 2px 10px}.rpq{flex:1;min-width:0;font-size:13px}.rpq b{color:var(--gold)}.rpq div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+.qt{border-left:3px solid var(--gold);background:#00000033;border-radius:8px;padding:3px 8px;margin-bottom:5px;font-size:13px;cursor:pointer}.qt b{color:var(--gold);display:block;font-size:12.5px}.qt div{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bb.hl{animation:hl 1.4s}@keyframes hl{0%,70%{box-shadow:0 0 0 3px var(--gold)}}
+.rpl{cursor:pointer;color:var(--mut);font-weight:700;margin-right:8px}
+.lgh{font-size:13px;color:var(--mut);margin:2px 0 4px}
+
 </style></head>
 <body><div class="wrap" id="app">Loading…</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -193,7 +255,7 @@ async function beat(){
 function startBeat(){stopBeat();beat();S.hb=setInterval(beat,30000)}
 function push(){try{history.pushState({k:1},'')}catch(e){}}
 function goBack(){
-  if(!S.user)return;stopLounge();try{closeAll()}catch(e){}
+  if(!S.user)return;stopLounge();try{plStop();vrAbort()}catch(e){}RP=null;try{closeAll()}catch(e){}
   if(S.prof){S.prof=null;return viewFam()}
   if(S.sel){S.sel=null;return viewFam()}
   if(S.fam&&S.tab!=='st'){S.tab='st';say();return loadClaims().then(viewFam)}
@@ -283,7 +345,8 @@ async function sendItem(it){
   var blob=new Blob([it.buf],{type:it.mime});
   var up=await sb.storage.from('recordings').upload(path,blob,{contentType:it.mime,upsert:false});
   if(up.error&&!/exist|duplicate|409/i.test((up.error.message||'')+(up.error.statusCode||'')))throw up.error;
-  var r=await sb.from('sources').insert({claim_id:it.claim_id,family_id:it.family_id,kind:'oral',stance:it.stance,person_name:it.person,words:it.words||null,consent_given:true,media_path:path,created_by:S.user.id});
+  var row={claim_id:it.claim_id,family_id:it.family_id,kind:'oral',stance:it.stance,person_name:it.person,words:it.words||null,consent_given:true,media_path:path,created_by:S.user.id};if(it.reply_to)row.reply_to=it.reply_to;
+  var r=await sb.from('sources').insert(row);
   if(r.error)throw r.error;
   await qDel(it.id);
 }
@@ -373,6 +436,7 @@ function myReqs(){return (S.jr||[]).filter(function(x){return x.user_id===S.user
 function famReqs(fid){return (S.jr||[]).filter(function(x){return x.family_id===fid&&x.user_id!==S.user.id})}
 function viewHome(){
   var h=topbar('My families');
+  if(S.fams.length&&!S.act)h+='<div id="dash"></div>';
   if(!S.fams.length)h+='<div class="card mut">You are not in any family yet. Create one below, or paste an invitation link in the box.</div>';
   var HBR=[['','Branch: not set'],['paternal','Paternal side'],['maternal','Maternal side'],['spouse',"Spouse's family"],['other','Other']];
   var BR={paternal:"Paternal side (father's family)",maternal:"Maternal side (mother's family)",spouse:"Spouse's family",other:'Other families'},ORD=['paternal','maternal','spouse','other'];
@@ -404,7 +468,7 @@ function viewHome(){
   +(myReqs().length?'<div style="margin-top:14px"><b>Waiting for approval</b>'+myReqs().map(function(x){return '<div class="row" style="margin-top:8px"><div style="flex:1"><b>'+esc(x.family_surname)+'</b><div class="mut">'+esc(x.family_code)+' · sent '+esc(reqAgo(x.created_at))+'</div></div><button class="sec" data-cr="'+x.id+'" style="margin:0">Cancel</button></div>'}).join('')+'</div>':'')+'</div></details>':'')
   +wrapMsg();
   app.innerHTML=h+homeNav();
-  bindBar();
+  bindBar();try{fillDash()}catch(e){}
   Array.prototype.forEach.call(document.querySelectorAll('[data-ht]'),function(b){b.onclick=function(){var m=homeFam();if(m){push();openFam(m,b.dataset.ht)}}});
   Array.prototype.forEach.call(document.querySelectorAll('.item'),function(el){el.onclick=function(e){if(e.target.closest&&e.target.closest('.fx'))return;push();openFam(S.fams[+el.dataset.i])}});
   var bkh=document.getElementById('bkh');if(bkh)bkh.onclick=function(){S.act=null;viewHome()};
@@ -520,42 +584,410 @@ async function loadClaims(){
   var r=await sb.from('claims_graded').select('*').eq('family_id',S.fam.family_id).order('created_at',{ascending:false});
   S.claims=r.data||[];if(r.error)say('',errText(r.error));
   S.pc={};try{var pc=await sb.from('claim_photos').select('claim_id').eq('family_id',S.fam.family_id);(pc.data||[]).forEach(function(x){S.pc[x.claim_id]=(S.pc[x.claim_id]||0)+1})}catch(e){}
+  S.ci={};try{
+    var ids=S.claims.map(function(c){return c.id});
+    if(ids.length){var so=await sb.from('sources').select('claim_id,kind,words,media_path,person_name,created_at').eq('family_id',S.fam.family_id).order('created_at');
+      (so.data||[]).forEach(function(x){var o=S.ci[x.claim_id]=S.ci[x.claim_id]||{voices:0};if(x.media_path)o.voices++;
+        o.last={at:x.created_at,text:(x.person_name?x.person_name+': ':'')+(x.media_path?'🎤 Voice note':(x.words||'Document'))}})}
+  }catch(e){}
+  try{if(S.mFam!==S.fam.family_id||!(S.members||[]).length){await loadPeople();S.mFam=S.fam.family_id}}catch(e){}
 }
 function viewFam(){
+  if(S.fam&&S.sel&&S.tab==='st'&&!S.prof)return viewThread();
   var f=S.fam.families;
   var items=[['st','Statements'],['lg','Lounge'],['pp','People']];if(isSteward())items.push(['ac','Activity']);
   var nav='<nav class="bnav">'+items.map(function(it){return '<button data-t="'+it[0]+'" class="'+(S.tab===it[0]?'on':'')+'"><svg viewBox="0 0 24 24">'+ICON[it[0]]+'</svg>'+it[1]+(it[0]==='pp'&&S.role==='speaker'&&famReqs(S.fam.family_id).length&&S.tab!=='pp'?'<span class="dot">'+famReqs(S.fam.family_id).length+'</span>':'')+(it[0]==='lg'?'<span class="dot" id="lgb" style="display:'+(S.unread&&S.tab!=='lg'?'block':'none')+'">'+(S.unread>9?'9+':(S.unread||''))+'</span>':'')+'</button>'}).join('')+'</nav>';
   var h=topbar(f.surname)+'<button class="sec" id="bk" style="margin-top:0">← My families</button><div class="mut" style="margin-top:8px">'+esc(f.code)+' · you are '+esc(ROLE[S.role])+'</div>';
   app.innerHTML=h+'<div id="body"></div><div style="height:84px"></div>'+nav;bindBar();
-  document.getElementById('bk').onclick=function(){stopLounge();stopBeat();S.fam=null;say();loadFams().then(viewHome)};
+  document.getElementById('bk').onclick=function(){stopLounge();try{plStop();vrAbort()}catch(e){}stopBeat();S.fam=null;say();loadFams().then(viewHome)};
   Array.prototype.forEach.call(document.querySelectorAll('.bnav button'),function(b){b.onclick=async function(){
-    stopLounge();var t=b.dataset.t;try{if(S.tab==='st'&&t!=='st')history.pushState({k:1},'');}catch(e){}
+    stopLounge();try{plStop();vrAbort()}catch(e){}var t=b.dataset.t;try{if(S.tab==='st'&&t!=='st')history.pushState({k:1},'');}catch(e){}
     S.tab=t;S.sel=null;S.prof=null;say();
     if(t==='lg'){await loadPeople();await loadLounge();lrSet();setBadge(0)}else if(t==='pp')await loadPeople();else if(t==='ac')await loadActivity();else await loadClaims();viewFam()}});
   if(S.prof)return bodyProfile();
   if(S.tab==='lg')return bodyLounge();
   if(S.tab==='pp')return bodyPeople();
   if(S.tab==='ac')return bodyActivity();
-  if(S.sel)return bodyClaim();
   bodyList();
 }
 function badge(c){return '<span class="badge g'+c.grade+'">'+(c.grade==='N'?'No source':'Grade '+c.grade)+'</span>'+(c.claim_role==='variant'?'<span class="badge var">Other version</span>':'')+(c.restricted?'<span class="badge gN">Restricted</span>':'')}
+/* =====================================================================
+   Chat-style statements, voice notes, replies, Lounge chat, home dashboard
+   ===================================================================== */
+var CI={back:'<path d="M15 5l-7 7 7 7"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',send:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',clip:'<path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
+function ci(k){return '<svg viewBox="0 0 24 24">'+CI[k]+'</svg>'}
+IC.doc='<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>';IC.rev='<path d="M5 13l4 4L19 7"/>';IC.ver='<path d="M8 7h12v12H8z"/><path d="M4 4h12"/>';IC.star='<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>';IC.trash=CI.trash;
+var GRD={A:'#3ecf8e',B:'#6aa9ff',C:'#c9a14a',N:'#6b7285'};
+function gav(c,size){return '<span class="gav" style="width:'+size+'px;height:'+size+'px;background:'+(GRD[c.grade]||GRD.N)+'">'+(c.grade==='N'||!c.grade?'?':esc(c.grade))+'</span>'}
+function tclock(t){return new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function tshort(t){if(!t)return '';if(lagosDay(t)===lagosDay(Date.now()))return tclock(t);if(lagosDay(t)===lagosDay(Date.now()-86400000))return 'Yesterday';return new Date(t).toLocaleDateString([],{day:'numeric',month:'short'})}
+function dayLabel(t){if(lagosDay(t)===lagosDay(Date.now()))return 'Today';if(lagosDay(t)===lagosDay(Date.now()-86400000))return 'Yesterday';return new Date(t).toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'})}
+function fmtDur(s){s=Math.round(s||0);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function hsh(str){var h=2166136261;str=String(str);for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function wave(id){var h=hsh(id),o='';for(var i=0;i<32;i++){h=Math.imul(h^(h>>>15),2246822507)>>>0;o+='<i style="height:'+(18+(h%72))+'%"></i>'}return o}
+function toast(m,er){var d=document.createElement('div');d.className='toast'+(er?' er':'');d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},er?4800:2600)}
+function friendly(e){var m=errText(e);return /column|schema|row-level|policy|permission|does not exist|violates/i.test(m)?'Not ready yet. Run the new SQL file (ilefoastro_keeper_chat.sql) in Supabase first.':m}
+function askForm(title,html,ok,fn){var d=document.createElement('div');d.className='mdl';
+  d.innerHTML='<div class="card"><h3>'+esc(title)+'</h3>'+html+'<div class="row"><button id="mdok">'+esc(ok)+'</button><button class="sec" id="mdx">Cancel</button></div><div class="err" id="mde"></div></div>';
+  document.body.appendChild(d);d.querySelector('#mdx').onclick=function(){d.remove()};d.onclick=function(e){if(e.target===d)d.remove()};
+  d.querySelector('#mdok').onclick=async function(){var er=d.querySelector('#mde');er.textContent='';try{await fn(d);d.remove()}catch(e){er.textContent=friendly(e)}}}
+function who(uid){return nameOf(uid)||'Family member'}
+function mavatar(uid){var m=(S.members||[]).filter(function(x){return x.user_id===uid})[0];return m?m.avatar:''}
+
+/* ---------- voice player ---------- */
+var VK={},PL={a:null,k:null,sp:1};
+function plStop(){if(PL.a){try{PL.a.pause()}catch(e){}}PL.a=null;PL.k=null;updPl()}
+function plToggle(k){var s=VK[k];if(!s||!s.url)return;
+  if(PL.k===k&&PL.a){if(PL.a.paused)PL.a.play();else PL.a.pause();updPl();return}
+  if(PL.a)PL.a.pause();
+  var a=new Audio(s.url);a.playbackRate=PL.sp;PL.a=a;PL.k=k;
+  a.ontimeupdate=updPl;a.onloadedmetadata=updPl;a.onended=function(){a.currentTime=0;updPl()};a.onpause=updPl;a.onplay=updPl;
+  var p=a.play();if(p&&p.catch)p.catch(function(){toast('Could not play this recording.',1)});updPl()}
+function updPl(){Array.prototype.forEach.call(document.querySelectorAll('.vb'),function(el){
+  var k=el.dataset.k,s=VK[k]||{},a=(PL.k===k&&PL.a)?PL.a:null;
+  var dur=(a&&isFinite(a.duration)&&a.duration)||s.dur||0,r=(a&&dur)?a.currentTime/dur:0;
+  var bars=el.querySelectorAll('.wf i'),n=Math.round(r*bars.length);
+  Array.prototype.forEach.call(bars,function(b,i){b.className=i<n?'on':''});
+  var pb=el.querySelector('.vp');if(pb)pb.textContent=(a&&!a.paused)?'❚❚':'▶';
+  var vd=el.querySelector('.vd');if(vd)vd.textContent=(a&&!a.paused&&dur)?fmtDur(Math.max(0,dur-a.currentTime)):(dur?fmtDur(dur):'');
+  var vs=el.querySelector('.vs');if(vs)vs.textContent=PL.sp+'×'})}
+function plSeek(k,ev){var el=ev.currentTarget,r=el.getBoundingClientRect(),p=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width));
+  if(PL.k!==k)plToggle(k);var a=PL.a;if(!a)return;
+  var go=function(){if(isFinite(a.duration))a.currentTime=p*a.duration};if(a.readyState>0)go();else a.addEventListener('loadedmetadata',go,{once:true})}
+function voiceHtml(k,url,dur){VK[k]=VK[k]||{};VK[k].url=url;if(dur&&!VK[k].dur)VK[k].dur=dur;
+  return '<div class="vb" data-k="'+k+'"><button class="vp" data-vp="'+k+'">▶</button><div class="wf" data-wf="'+k+'">'+wave(k)+'</div><span class="vd"></span><button class="vs" data-vs="'+k+'">'+PL.sp+'×</button></div>'}
+function wireVoices(root){
+  Array.prototype.forEach.call(root.querySelectorAll('[data-vp]'),function(b){b.onclick=function(){plToggle(b.dataset.vp)}});
+  Array.prototype.forEach.call(root.querySelectorAll('[data-wf]'),function(w){w.onclick=function(ev){plSeek(w.dataset.wf,ev)}});
+  Array.prototype.forEach.call(root.querySelectorAll('[data-vs]'),function(b){b.onclick=function(){PL.sp=PL.sp===1?1.5:(PL.sp===1.5?2:1);if(PL.a)PL.a.playbackRate=PL.sp;updPl()}});
+  Array.prototype.forEach.call(root.querySelectorAll('.vb'),function(el){var k=el.dataset.k,s=VK[k];
+    if(s&&s.url&&!s.dur&&!s.pre){s.pre=1;var a=new Audio();a.preload='metadata';a.onloadedmetadata=function(){if(isFinite(a.duration)&&a.duration>0){s.dur=a.duration;updPl()}};a.src=s.url}});
+  updPl()}
+
+/* ---------- reply state ---------- */
+var RP=null;
+function rpRender(){var e=document.getElementById('rpb');if(!e)return;
+  e.innerHTML=RP?'<div class="rpb"><div class="rpq"><b>Replying to '+esc(RP.name)+'</b><div>'+esc(RP.snip)+'</div></div><button class="cb" id="rpx" aria-label="Cancel reply">✕</button></div>':'';
+  var x=document.getElementById('rpx');if(x)x.onclick=function(){RP=null;rpRender()};cmpFit()}
+function rpSet(o){RP=o;rpRender();var t=document.getElementById('cmt');if(t)t.focus()}
+function quoteHtml(rid,pool,kind){if(!rid)return '';var o=pool[rid];
+  if(!o)return '<div class="qt"><b>Message removed</b><div>The original is no longer here.</div></div>';
+  return '<div class="qt" data-qt="'+rid+'"><b>'+esc(o.name)+'</b><div>'+esc(o.snip)+'</div></div>'}
+function jumpTo(id){var e=document.getElementById('b-'+id);if(!e)return;e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('hl');setTimeout(function(){e.classList.remove('hl')},1500)}
+function wireBubbles(root,pool){
+  Array.prototype.forEach.call(root.querySelectorAll('[data-qt]'),function(q){q.onclick=function(){jumpTo(q.dataset.qt)}});
+  Array.prototype.forEach.call(root.querySelectorAll('[data-rp]'),function(r){r.onclick=function(){var o=pool[r.dataset.rp];if(o)rpSet({id:r.dataset.rp,kind:o.kind,name:o.name,snip:o.snip})}});
+  var sx=0,sy=0,sb2=null;
+  root.addEventListener('touchstart',function(e){var b=e.target.closest&&e.target.closest('.bb[data-bid]');if(!b||e.touches.length!==1){sb2=null;return}sb2=b;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  root.addEventListener('touchend',function(e){if(!sb2)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;var b=sb2;sb2=null;
+    if(dx>70&&Math.abs(dy)<35){var o=pool[b.dataset.bid];if(o){if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){}rpSet({id:b.dataset.bid,kind:o.kind,name:o.name,snip:o.snip})}}},{passive:true})}
+
+/* ---------- composer + WhatsApp-style recorder ---------- */
+var VR=null;
+function cmpFit(){var c=document.getElementById('cmp'),sp=document.getElementById('cmsp');if(!c)return;
+  var nav=document.querySelector('.bnav'),vv=window.visualViewport,off=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;
+  c.style.bottom=(nav&&!off)?nav.offsetHeight+'px':'0';c.style.transform=off?'translateY(-'+off+'px)':'';
+  if(sp)sp.style.height=(c.offsetHeight+(nav?nav.offsetHeight:0)+12)+'px'}
+if(window.visualViewport){visualViewport.addEventListener('resize',cmpFit);visualViewport.addEventListener('scroll',cmpFit)}
+function metaCheck(){var cm=S.cm||{};if(!(cm.name||'').trim())return 'Write who is speaking first.';if(!cm.consent)return 'Tick the box: the person agreed that the family may keep this.';return ''}
+function flashMeta(er){toast(er,1);var m=document.getElementById('cmeta');if(m){m.classList.add('flash');setTimeout(function(){m.classList.remove('flash')},900)}}
+function cmpHtml(ctx){
+  var cm=S.cm,h='<div style="height:80px" id="cmsp"></div><div class="cmp" id="cmp"><div><div id="rpb"></div>';
+  if(ctx.meta){
+    h+='<div class="cmeta" id="cmeta"><input type="text" id="cmn" maxlength="80" placeholder="Who is speaking?" value="'+esc(cm.name)+'" autocomplete="off">'
+    +'<label class="cc"><input type="checkbox" id="cmc"'+(cm.consent?' checked':'')+'><span>They agree the family may keep this</span></label>'
+    +(isSteward()?'<div class="seg" id="cms"><button data-st="told" class="'+(cm.stance!=='agrees'?'on':'')+'">Told it</button><button data-st="agrees" class="'+(cm.stance==='agrees'?'on':'')+'">Agrees</button></div>':'')+'</div>'}
+  h+='<div class="crow" id="crow"><div id="cl" style="display:flex;flex:1;align-items:flex-end;gap:6px;min-width:0">'+(ctx.photos?'<button class="cb" id="clip" aria-label="Add photo">'+ci('clip')+'</button>':'')
+  +'<textarea id="cmt" rows="1" placeholder="'+esc(ctx.ph||'Message')+'">'+esc(cm.text||'')+'</textarea></div><button class="cb mic" id="mic" aria-label="Record or send">'+ci('mic')+'</button></div>'
+  +(ctx.photos?'<input type="file" id="phf" accept="image/*" multiple hidden>':'')+'</div></div>';
+  return h}
+function wireComposer(ctx){
+  var $=function(i){return document.getElementById(i)},t=$('cmt'),mic=$('mic');if(!t||!mic)return;
+  function fit(){t.style.height='auto';t.style.height=Math.min(120,t.scrollHeight)+'px';var has=!!t.value.trim();mic.innerHTML=has?ci('send'):ci('mic');mic.classList.toggle('gold',has);S.cm.text=t.value;cmpFit()}
+  t.oninput=fit;fit();rpRender();
+  if($('cmn')){$('cmn').oninput=function(){S.cm.name=this.value;try{localStorage.setItem('fk_speaker',this.value)}catch(e){}};$('cmc').onchange=function(){S.cm.consent=this.checked}}
+  Array.prototype.forEach.call(document.querySelectorAll('#cms button'),function(b){b.onclick=function(){S.cm.stance=b.dataset.st;Array.prototype.forEach.call(document.querySelectorAll('#cms button'),function(x){x.className=x===b?'on':''})}});
+  if($('clip')){$('clip').onclick=function(){$('phf').click()};$('phf').onchange=function(){var f=this.files;if(f&&f.length)ctx.sendPhotos(f,t.value.trim());this.value=''}}
+  mic.oncontextmenu=function(e){e.preventDefault()};
+  mic.onpointerdown=function(e){if(t.value.trim())return;e.preventDefault();vrDown(e,ctx)};
+  mic.onclick=function(){
+    if(VR&&VR.locked){if(Date.now()-VR.lockT>450)vrStop(true);return}
+    if(VR)return;var tx=t.value.trim();if(tx){ctx.sendText(tx)}};
+  cmpFit();setTimeout(cmpFit,200)}
+async function vrDown(e,ctx){
+  if(VR)return;var er=ctx.validate?ctx.validate():'';if(er){flashMeta(er);return}
+  var v=VR={ctx:ctx,down:true,rec:false,locked:false,lockT:0,x0:e.clientX,y0:e.clientY,t0:0,mr:null,chunks:[],stream:null,mime:'',timer:null,send:true};
+  try{if(e.currentTarget&&e.currentTarget.setPointerCapture)e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}
+  try{
+    if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error('This browser cannot record. Use Safari on iPhone or Chrome.');
+    v.stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  }catch(err){if(VR===v)VR=null;toast(/denied|NotAllowed|permission/i.test(errText(err))?'The microphone is blocked. Allow it in iPhone Settings, then try again.':errText(err),1);return}
+  if(VR!==v){v.stream.getTracks().forEach(function(tr){tr.stop()});return}
+  var types=['audio/mp4','audio/webm;codecs=opus','audio/webm'],mt='';types.forEach(function(x){if(!mt&&MediaRecorder.isTypeSupported(x))mt=x});
+  v.mr=mt?new MediaRecorder(v.stream,{mimeType:mt}):new MediaRecorder(v.stream);
+  v.mime=(v.mr.mimeType||mt||'audio/mp4').split(';')[0];
+  v.mr.ondataavailable=function(ev){if(ev.data&&ev.data.size)v.chunks.push(ev.data)};
+  v.mr.onstop=function(){vrFinish(v)};
+  v.mr.start(250);v.rec=true;v.t0=Date.now();
+  if(!v.down){v.locked=true;v.lockT=Date.now()}
+  vrUI();v.timer=setInterval(function(){vrTick(v)},200)}
+function vrTick(v){var s=Math.floor((Date.now()-v.t0)/1000),e=document.getElementById('vrt');if(e)e.textContent=fmtDur(s);if(s>=1200)vrStop(true)}
+function vrStop(send){var v=VR;if(!v)return;v.send=send;if(v.mr&&v.mr.state!=='inactive'){try{v.mr.stop()}catch(e){vrFinish(v)}}else vrFinish(v)}
+function vrFinish(v){
+  if(v.done)return;v.done=true;if(v.timer)clearInterval(v.timer);if(v.stream)v.stream.getTracks().forEach(function(t){t.stop()});
+  var dur=v.t0?(Date.now()-v.t0)/1000:0,blob=new Blob(v.chunks,{type:v.mime||'audio/mp4'}),ctx=v.ctx;if(VR===v)VR=null;vrUI();
+  if(!v.send){toast('Recording deleted');return}
+  if(dur<0.8||!blob.size){toast('Too short. Hold the microphone, or tap it once to start.',1);return}
+  ctx.sendVoice(blob,v.mime,dur)}
+function vrUI(){
+  var cl=document.getElementById('cl'),mic=document.getElementById('mic'),cmp=document.getElementById('cmp');if(!cl||!mic)return;
+  var lk=document.getElementById('vrlk');
+  if(!VR||!VR.rec){if(lk)lk.remove();var c=VR&&VR.ctx;
+    // restore the normal row
+    var ctx=(S.tab==='lg'&&!S.sel)?LGC:THC;var meta=document.getElementById('cmeta');
+    var keep=document.getElementById('cmp');var txt=(S.cm&&S.cm.text)||'';
+    cl.innerHTML=(ctx.photos?'<button class="cb" id="clip" aria-label="Add photo">'+ci('clip')+'</button>':'')+'<textarea id="cmt" rows="1" placeholder="'+esc(ctx.ph||'Message')+'">'+esc(txt)+'</textarea>';
+    var t=document.getElementById('cmt');
+    var fit=function(){t.style.height='auto';t.style.height=Math.min(120,t.scrollHeight)+'px';var has=!!t.value.trim();mic.innerHTML=has?ci('send'):ci('mic');mic.classList.toggle('gold',has);S.cm.text=t.value;cmpFit()};
+    t.oninput=fit;fit();
+    var cp=document.getElementById('clip'),pf=document.getElementById('phf');if(cp){cp.onclick=function(){pf.click()}}
+    mic.classList.remove('rec');cmpFit();return}
+  if(VR.locked){
+    if(lk)lk.remove();
+    cl.innerHTML='<button class="cb" id="vrdel" aria-label="Delete recording">'+ci('trash')+'</button><div class="recb"><span class="rd"></span><span id="vrt">'+fmtDur((Date.now()-VR.t0)/1000)+'</span><span class="sl">Recording… tap send</span></div>';
+    mic.innerHTML=ci('send');mic.classList.add('gold');document.getElementById('vrdel').onclick=function(){vrStop(false)};
+  }else{
+    cl.innerHTML='<div class="recb"><span class="rd"></span><span id="vrt">0:00</span><span class="sl" id="vrsl">‹ Slide to cancel</span></div>';
+    mic.innerHTML=ci('mic');mic.classList.add('gold');
+    if(!lk&&cmp){var d=document.createElement('div');d.className='lkp';d.id='vrlk';d.innerHTML=ci('lock')+'<span>Slide up</span>';cmp.appendChild(d)}
+  }
+  cmpFit()}
+window.addEventListener('pointermove',function(e){var v=VR;if(!v||!v.rec||v.locked||!v.down)return;var dx=e.clientX-v.x0,dy=e.clientY-v.y0;
+  var sl=document.getElementById('vrsl');if(sl)sl.style.opacity=Math.max(.25,1+dx/170);
+  if(dx<-110){vrStop(false)}else if(dy<-90){v.locked=true;v.lockT=Date.now();vrUI()}});
+window.addEventListener('pointerup',function(){var v=VR;if(!v||!v.down)return;v.down=false;if(!v.rec||v.locked)return;
+  if(Date.now()-v.t0<600){v.locked=true;v.lockT=Date.now();vrUI();return}vrStop(true)});
+window.addEventListener('pointercancel',function(){var v=VR;if(!v||!v.down)return;v.down=false;if(v.rec&&!v.locked){v.locked=true;v.lockT=Date.now();vrUI()}});
+function vrAbort(){if(VR){VR.send=false;vrStop(false)}}
+
+/* ---------- statements: Telegram-style list ---------- */
+function ciLabel(o){return ({accepted:'Accepted',needs_more:'Needs more',rejected:'Rejected'})[o]||o}
 function bodyList(){
-  var b=document.getElementById('body'),h='';
-  if(isSteward())h+='<button id="add">+ Add a statement</button>';
-  h+='<input id="q" placeholder="Search statements" style="margin-top:10px" value="'+esc(S.q||'')+'"><div id="sl"></div>'+wrapMsg();
-  b.innerHTML=h;
+  var b=document.getElementById('body');
+  b.innerHTML='<div class="srch"><input id="q" placeholder="Search statements" value="'+esc(S.q||'')+'"></div><div id="sl" class="chl"></div>'+wrapMsg()
+  +(isSteward()?'<button class="fab" id="add" aria-label="New statement">+</button>':'');
   function draw(){
-    var q=(document.getElementById('q').value||'').toLowerCase();S.q=q;var o='',n=0;
-    S.claims.forEach(function(c,i){var t=((c.statement||'')+' '+(c.yoruba_text||'')+' '+(c.place||'')).toLowerCase();if(q&&t.indexOf(q)<0)return;n++;
-      o+='<div class="card item" data-i="'+i+'">'+badge(c)+(S.pc&&S.pc[c.id]?'<span class="badge gN">\uD83D\uDCF7 '+S.pc[c.id]+'</span>':'')+'<div style="margin-top:6px">'+esc(c.statement)+'</div></div>'});
-    if(!n)o='<div class="card mut">'+(S.claims.length?'Nothing matches your search.':'No statements yet.')+'</div>';
+    var q=(document.getElementById('q').value||'').toLowerCase();S.q=q;var rows=[];
+    S.claims.forEach(function(c,i){var t=((c.statement||'')+' '+(c.yoruba_text||'')+' '+(c.place||'')).toLowerCase();if(q&&t.indexOf(q)<0)return;
+      var ci2=(S.ci&&S.ci[c.id])||{},last=ci2.last,pv=last?last.text:'No sources yet';
+      rows.push({i:i,c:c,at:(last&&last.at)||c.created_at,pv:pv,v:ci2.voices||0})});
+    rows.sort(function(a,b){return new Date(b.at)-new Date(a.at)});
+    var o=rows.map(function(r){var c=r.c;
+      return '<div class="cr" data-i="'+r.i+'">'+gav(c,52)+'<div class="cm"><div class="ct"><span class="ctt">'+esc((c.statement||'').split('\n')[0])+'</span><span class="ctm">'+esc(tshort(r.at))+'</span></div>'
+      +'<div class="cs"><span class="csp">'+esc(r.pv)+'</span><span>'+(c.claim_role==='variant'?'<span class="vtag">Other version</span> ':'')+(S.pc&&S.pc[c.id]?'<span class="mut">📷'+S.pc[c.id]+'</span>':'')+'</span></div></div></div>'}).join('');
+    if(!rows.length)o='<div class="card mut">'+(S.claims.length?'Nothing matches your search.':'No statements yet.'+(isSteward()?' Tap + to add the first one.':''))+'</div>';
     var sl=document.getElementById('sl');sl.innerHTML=o;
-    Array.prototype.forEach.call(sl.querySelectorAll('.item'),function(el){el.onclick=async function(){push();S.sel=S.claims[+el.dataset.i];say();await loadDetail();viewFam()}});
+    Array.prototype.forEach.call(sl.querySelectorAll('.cr'),function(el){el.onclick=async function(){push();S.sel=S.claims[+el.dataset.i];say();await loadDetail();viewFam();thBottom()}});
   }
   draw();document.getElementById('q').oninput=draw;
   var a=document.getElementById('add');if(a)a.onclick=function(){formClaim(null)};
 }
+
+/* ---------- statements: the thread (chat) ---------- */
+var THC={meta:true,photos:true,ph:'Write what was said…',
+  validate:function(){return metaCheck()},
+  sendText:function(t){return thSendText(t)},sendVoice:function(b,m,d){return thSendVoice(b,m,d)},sendPhotos:function(f,c){return thSendPhotos(f,c)}};
+function thStance(){return isSteward()?(S.cm.stance||'told'):'agrees'}
+function thBottom(){setTimeout(function(){window.scrollTo(0,document.body.scrollHeight)},80)}
+async function thRefresh(){await loadClaims();S.sel=S.claims.filter(function(x){return x.id===S.sel.id})[0]||S.sel;await loadDetail();viewThread();thBottom()}
+async function thSendText(text){var er=metaCheck();if(er)return flashMeta(er);
+  try{var row={claim_id:S.sel.id,family_id:S.fam.family_id,kind:'oral',stance:thStance(),person_name:S.cm.name.trim(),words:text,consent_given:true,created_by:S.user.id};
+    if(RP&&RP.kind==='src')row.reply_to=RP.id;
+    var r=await sb.from('sources').insert(row);if(r.error)throw r.error;RP=null;S.cm.text='';await thRefresh()}catch(e){toast(friendly(e),1)}}
+async function thSendVoice(blob,mime,dur){var er=metaCheck();if(er)return flashMeta(er);
+  var it={id:newId(),family_id:S.fam.family_id,claim_id:S.sel.id,person:S.cm.name.trim(),stance:thStance(),words:'',mime:mime,buf:await blob.arrayBuffer(),created:Date.now(),dur:dur,reply_to:(RP&&RP.kind==='src')?RP.id:null};
+  await qPut(it);RP=null;await loadDetail();viewThread();thBottom();
+  try{await sendItem(it);await thRefresh()}catch(e){toast('Saved on this phone, not uploaded yet: '+friendly(e),1)}}
+async function thSendPhotos(fl,cap){
+  try{for(var i=0;i<fl.length;i++){var blob=await shrink(fl[i]);var path=S.fam.family_id+'/'+S.sel.id+'/photo-'+newId()+'.jpg';
+      var up=await sb.storage.from('recordings').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;
+      var r=await sb.from('claim_photos').insert({claim_id:S.sel.id,path:path,caption:cap||null,created_by:S.user.id});if(r.error)throw r.error}
+    S.cm.text='';await thRefresh()}catch(e){toast(friendly(e),1)}}
+function viewThread(){
+  var c=S.sel,canAdd=(S.role==='witness'||isSteward());
+  if(S.cmFor!==c.id){var sp='';try{sp=localStorage.getItem('fk_speaker')||''}catch(e){}
+    S.cm={name:S.role==='witness'?(S.fam.display_name||''):sp,consent:false,stance:'told',text:''};S.cmFor=c.id;RP=null}
+  var pool={},items=[];
+  pool.stm={kind:'stm',name:'Statement',snip:c.statement||''};
+  S.sources.forEach(function(s,i){var voice=!!s.media_path;pool[s.id]={kind:'src',name:s.person_name||'Someone',snip:voice?'🎤 Voice note'+(s.words?': '+s.words:''):(s.kind==='doc'?'📄 '+(s.words||'Document'):(s.words||''))};items.push({t:s.created_at,k:'src',s:s,i:i})});
+  (S.photos||[]).forEach(function(p,i){items.push({t:p.created_at,k:'ph',p:p,i:i})});
+  (S.reviews||[]).forEach(function(r){items.push({t:r.reviewed_at||r.created_at,k:'rv',r:r})});
+  items.sort(function(a,b){return new Date(a.t)-new Date(b.t)});
+  var nv=S.sources.filter(function(s){return s.media_path}).length;
+  var h='<div class="thd"><button class="ib" id="tb" aria-label="Back">'+ci('back')+'</button>'+gav(c,40)+'<div class="thm"><b>'+esc((c.statement||'').split('\n')[0])+'</b><div class="mut">'+(c.grade==='N'?'No source yet':'Grade '+c.grade)+' · '+nv+(nv===1?' voice':' voices')+(c.claim_role==='variant'?' · other version':'')+'</div></div><button class="ib" id="tmo" aria-label="More">'+ico('more')+'</button></div><div class="thr" id="thr">';
+  // the statement itself
+  h+='<div class="bb in stm" id="b-stm" data-bid="stm"><div class="bn">Statement'+(c.claim_role==='variant'?'<span class="stc">other version</span>':'')+'</div>'+badge(c)
+  +'<div class="bt big">'+esc(c.statement)+'</div>'+(c.yoruba_text?'<div class="bt mut">'+esc(c.yoruba_text)+'</div>':'')
+  +'<div class="mut" style="margin-top:4px">'+[c.place,c.told_on,c.how_known].filter(Boolean).map(esc).join(' · ')+'</div>';
+  if(S.rxOk){h+='<div class="rxr">'+RX.map(function(k){var n=S.rx.filter(function(x){return x.kind===k[0]}).length,mine=S.rx.some(function(x){return x.kind===k[0]&&x.user_id===S.user.id});
+      return '<button class="'+(mine?'on':'')+'" data-rx="'+k[0]+'">'+k[1]+(n?' '+n:'')+'</button>'}).join('')+'</div>'}
+  h+='<div class="bm">'+(canAdd?'<span class="rpl" data-rp="stm">Reply</span>':'')+esc(who(c.created_by))+' · '+esc(tclock(c.created_at))+'</div></div>';
+  if(S.others&&S.others.length){S.others.forEach(function(o,i){h+='<div class="sys link" data-o="'+i+'">↔ Other version: '+esc((o.statement||'').slice(0,70))+'</div>'})}
+  var lastDay='';
+  items.forEach(function(it){var d=lagosDay(it.t);if(d!==lastDay){lastDay=d;h+='<div class="sys">'+esc(dayLabel(it.t))+'</div>'}
+    if(it.k==='rv'){var r=it.r;h+='<div class="sys">✓ Reviewed: '+esc(ciLabel(r.outcome))+(r.note?' · '+esc(r.note):'')+'</div>';return}
+    if(it.k==='ph'){var p=it.p,mine=p.created_by===S.user.id;
+      h+='<div class="bb '+(mine?'out':'in')+'" id="b-ph'+p.id+'"><div class="bn">'+esc(who(p.created_by))+'</div><img data-pi="'+it.i+'" src="'+esc(p.url||'')+'" alt="">'+(p.caption?'<div class="bt">'+esc(p.caption)+'</div>':'')+'<div class="bm">📷 '+esc(tclock(p.created_at))+'</div></div>';return}
+    var s=it.s,mine=s.created_by===S.user.id,voice=!!s.media_path;
+    h+='<div class="bb '+(mine?'out':'in')+'" id="b-'+s.id+'" data-bid="'+s.id+'">'+quoteHtml(s.reply_to,pool)
+    +'<div class="bn">'+(voice?'🎤 ':(s.kind==='doc'?'📄 ':''))+esc(s.person_name)+'<span class="stc">'+(s.kind==='doc'?'document':(s.stance==='agrees'?'agrees':'told it'))+'</span></div>'
+    +(voice?voiceHtml('s'+s.id,s.url||''):'')+(s.words?'<div class="bt">'+esc(s.words)+'</div>':'')
+    +'<div class="bm">'+(canAdd?'<span class="rpl" data-rp="'+s.id+'">Reply</span>':'')+(s.created_by!==s.created_by?'':'')+(!mine&&s.created_by?'added by '+esc(who(s.created_by))+' · ':'')+esc(tclock(s.created_at))+'</div></div>'});
+  (S.pend||[]).forEach(function(q){h+='<div class="bb out"><div class="bn">🎤 '+esc(q.person)+'<span class="stc">waiting to upload</span></div><div class="mut">Saved on this phone. Not in the family record yet.</div><div class="bm"><span class="rpl" data-q="'+q.id+'">Upload now</span> ⏳</div></div>'});
+  h+='</div>';
+  h+=canAdd?cmpHtml(THC):'<div id="cmsp" style="height:70px"></div><div class="cmp" id="cmp"><div class="mut" style="text-align:center;padding:8px">Readers can read and react. Witnesses, Elders and Speakers can add voices.</div></div>';
+  app.innerHTML=h;
+  var $=function(id){return document.getElementById(id)};
+  $('tb').onclick=function(){plStop();vrAbort();S.sel=null;RP=null;say();viewFam()};
+  $('tmo').onclick=thMenu;
+  wireBubbles($('thr'),pool);wireVoices($('thr'));
+  if(canAdd)wireComposer(THC);else cmpFit();
+  Array.prototype.forEach.call(document.querySelectorAll('[data-rx]'),function(el){el.onclick=async function(){try{var k=el.dataset.rx,mine=S.rx.some(function(x){return x.kind===k&&x.user_id===S.user.id});
+    var q=mine?await sb.from('claim_reactions').delete().eq('claim_id',c.id).eq('user_id',S.user.id).eq('kind',k):await sb.from('claim_reactions').insert({claim_id:c.id,user_id:S.user.id,kind:k});
+    if(q.error)throw q.error;await loadDetail();viewThread()}catch(er){toast(friendly(er),1)}}});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-o]'),function(el){el.onclick=async function(){S.sel=S.others[+el.dataset.o];S.cmFor=null;await loadDetail();viewThread();thBottom()}});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-pi]'),function(el){el.onclick=function(){
+    var x=S.photos[+el.dataset.pi];var d=document.createElement('div');d.className='lb';
+    d.innerHTML='<img src="'+esc(x.url)+'" alt="">'+(x.caption?'<div style="margin:8px 0">'+esc(x.caption)+'</div>':'')+'<div class="row"><button class="sec" id="lbc">Close</button>'+((x.created_by===S.user.id||S.role==='speaker')?'<button class="bad" id="lbd">Delete photo</button>':'')+'</div>';
+    document.body.appendChild(d);d.querySelector('#lbc').onclick=function(){d.remove()};
+    var del=d.querySelector('#lbd');if(del)del.onclick=async function(){if(!confirm('Delete this photo?'))return;
+      try{var r=await sb.from('claim_photos').delete().eq('id',x.id);if(r.error)throw r.error;try{await sb.storage.from('recordings').remove([x.path])}catch(e){}d.remove();await thRefresh()}catch(er){d.remove();toast(friendly(er),1)}}}});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-q]'),function(el){el.onclick=async function(){
+    try{var all=await qAll();var it=all.filter(function(x){return x.id===el.dataset.q})[0];if(!it)return;await sendItem(it);await thRefresh();toast('Uploaded.')}catch(e){toast('Could not upload yet: '+friendly(e),1)}}});
+}
+function thMenu(){
+  var c=S.sel,canAdd=(S.role==='witness'||isSteward()),items=[];
+  if(canAdd)items.push(mItem('doc','Add a document or record',function(){
+    askForm('Document or record','<label>Name of the document</label><input id="dn"><label>What it says (optional)</label><textarea id="dw"></textarea>','Add',async function(d){
+      var n=d.querySelector('#dn').value.trim();if(!n)throw new Error('Please write the name of the document');
+      var r=await sb.from('sources').insert({claim_id:S.sel.id,family_id:S.fam.family_id,kind:'doc',stance:'told',person_name:n,words:d.querySelector('#dw').value.trim()||null,consent_given:false,created_by:S.user.id});if(r.error)throw r.error;
+      await thRefresh()})}));
+  if(canAdd)items.push(mItem('ver','Add a different version',function(){plStop();S.varOf=S.sel;S.sel=null;viewFam();formClaim(S.varOf)}));
+  if(isSteward())items.push(mItem('rev','Review this statement',function(){
+    askForm('Review','<label>Outcome</label><select id="ro"><option value="accepted">Accepted</option><option value="needs_more">Needs more</option><option value="rejected">Rejected</option></select><label>Note (optional)</label><input id="rn">','Save review',async function(d){
+      var r=await sb.from('reviews').insert({claim_id:S.sel.id,family_id:S.fam.family_id,reviewed_by:S.user.id,outcome:d.querySelector('#ro').value,note:d.querySelector('#rn').value.trim()||null});if(r.error)throw r.error;await thRefresh()})}));
+  if(isSteward()&&c.claim_role==='variant')items.push(mItem('star','Make this the main version',async function(){try{var r=await sb.rpc('promote_claim',{p_claim:S.sel.id});if(r.error)throw r.error;await thRefresh();toast('This is now the main version.')}catch(e){toast(friendly(e),1)}}));
+  if(S.role==='speaker')items.push(mItem('trash','Delete this statement',async function(){
+    if(!confirm('Delete this statement for everyone? This cannot be undone.'))return;
+    try{var vs=S.claims.filter(function(x){return x.variant_of===c.id}).map(function(x){return x.id}),ids=[c.id].concat(vs);
+      var ps=await sb.from('sources').select('media_path').in('claim_id',ids),paths=(ps.data||[]).map(function(x){return x.media_path}).filter(Boolean);
+      try{var pp=await sb.from('claim_photos').select('path').in('claim_id',ids);(pp.data||[]).forEach(function(x){paths.push(x.path)})}catch(e){}
+      for(var i=0;i<ids.length;i++){var d=await sb.from('claims').delete().eq('id',ids[ids.length-1-i]).select('id');if(d.error)throw d.error;if(!d.data||!d.data.length)throw new Error('Could not delete. Only the Speaker can delete.')}
+      if(paths.length){try{await sb.storage.from('recordings').remove(paths)}catch(e){}}
+      plStop();S.sel=null;await loadClaims();viewFam();toast('Statement deleted.')}catch(er){toast(friendly(er),1)}},'dg'));
+  if(!items.length){toast('Nothing to change here.');return}
+  layers();fillMenu(document.getElementById('sht'),items,'<div class="gh"></div>');
+  document.getElementById('scrim').classList.add('open');document.getElementById('sht').classList.add('open')}
+
+/* ---------- Lounge as a chat ---------- */
+var LGC={meta:false,photos:false,ph:'Message the family…',validate:function(){return ''},
+  sendText:async function(text){try{var row={family_id:S.fam.family_id,sender_id:S.user.id,body:text};if(RP&&RP.kind==='msg')row.reply_to=RP.id;
+      var r=await sb.from('family_messages').insert(row);if(r.error)throw r.error;RP=null;S.cm.text='';var t=document.getElementById('cmt');if(t){t.value='';t.oninput&&t.oninput()}rpRender();
+      await loadLounge();drawLounge(true,true)}catch(e){toast(friendly(e),1)}},
+  sendVoice:async function(blob,mime,dur){try{var ext=mime.indexOf('webm')>-1?'webm':(mime.indexOf('mpeg')>-1?'mp3':'m4a'),path=S.fam.family_id+'/lounge/'+newId()+'.'+ext;
+      var up=await sb.storage.from('recordings').upload(path,blob,{contentType:mime,upsert:false});if(up.error)throw up.error;
+      var row={family_id:S.fam.family_id,sender_id:S.user.id,body:'',media_path:path};if(RP&&RP.kind==='msg')row.reply_to=RP.id;
+      var r=await sb.from('family_messages').insert(row);if(r.error){try{await sb.storage.from('recordings').remove([path])}catch(x){}throw r.error}
+      RP=null;rpRender();await loadLounge();drawLounge(true,true)}catch(e){toast('Voice note not sent: '+friendly(e),1)}},
+  sendPhotos:function(){}};
+function stopLounge(){if(LG.timer){clearInterval(LG.timer);LG.timer=null}}
+async function loadLounge(){
+  var base='id,sender_id,body,created_at';
+  var r=await sb.from('family_messages').select(base+',reply_to,media_path').eq('family_id',S.fam.family_id).order('created_at',{ascending:false}).limit(100);
+  if(r.error)r=await sb.from('family_messages').select(base).eq('family_id',S.fam.family_id).order('created_at',{ascending:false}).limit(100);
+  LG.err=r.error?errText(r.error):'';LG.msgs=(r.data||[]).reverse();
+  LG.urls=LG.urls||{};var need=LG.msgs.filter(function(m){return m.media_path&&(!LG.urls[m.media_path]||LG.urls[m.media_path].exp<Date.now())}).map(function(m){return m.media_path});
+  if(need.length){try{var su=await sb.storage.from('recordings').createSignedUrls(need,3600);((su&&su.data)||[]).forEach(function(x){LG.urls[x.path]={url:x.signedUrl,exp:Date.now()+50*60000}})}catch(e){}}
+  LG.msgs.forEach(function(m){if(m.media_path&&LG.urls[m.media_path])m.url=LG.urls[m.media_path].url})}
+function drawLounge(force,toBottom){
+  var el=document.getElementById('lgl');if(!el)return;
+  var sig=LG.msgs.map(function(m){return m.id}).join(',')+'|'+(LG.err||'')+'|'+(S.members||[]).length;
+  if(!force&&LG.sig===sig)return;LG.sig=sig;
+  var nearBottom=(window.innerHeight+window.scrollY)>=document.body.scrollHeight-160;
+  var pool={};LG.msgs.forEach(function(m){pool[m.id]={kind:'msg',name:who(m.sender_id),snip:m.media_path?'🎤 Voice note':m.body}});
+  var h='',lastDay='';
+  if(LG.err)h='<div class="err">'+esc(LG.err)+'</div>';
+  else if(!LG.msgs.length)h='<div class="card mut">No messages yet. Say hello to the family.</div>';
+  LG.msgs.forEach(function(m){var d=lagosDay(m.created_at);if(d!==lastDay){lastDay=d;h+='<div class="sys">'+esc(dayLabel(m.created_at))+'</div>'}
+    var mine=m.sender_id===S.user.id;
+    h+='<div class="bb '+(mine?'out':'in')+'" id="b-'+m.id+'" data-bid="'+m.id+'">'+quoteHtml(m.reply_to,pool)
+    +(mine?'':'<div class="bn">'+esc(avt(mavatar(m.sender_id))+who(m.sender_id))+'</div>')
+    +(m.media_path?voiceHtml('m'+m.id,m.url||''):'')+(m.body?'<div class="bt">'+esc(m.body)+'</div>':'')
+    +'<div class="bm"><span class="rpl" data-rp="'+m.id+'">Reply</span>'+((mine||S.role==='speaker')?'<span class="rpl" data-dm="'+m.id+'">Delete</span>':'')+esc(tclock(m.created_at))+'</div></div>'});
+  el.innerHTML=h;wireBubbles(el,pool);wireVoices(el);
+  Array.prototype.forEach.call(el.querySelectorAll('[data-dm]'),function(x){x.onclick=async function(){
+    if(!confirm('Delete this message?'))return;
+    var row=LG.msgs.filter(function(m){return m.id===x.dataset.dm})[0],d=await sb.from('family_messages').delete().eq('id',x.dataset.dm);
+    if(d.error){toast(friendly(d.error),1);return}
+    if(row&&row.media_path){try{await sb.storage.from('recordings').remove([row.media_path])}catch(e){}}
+    await loadLounge();drawLounge(true)}});
+  if(toBottom||nearBottom||!LG.drawn){thBottom()}LG.drawn=1}
+function bodyLounge(){
+  var b=document.getElementById('body');
+  if(!S.cm||S.cmFor!=='lounge'){S.cm={name:'',consent:false,stance:'told',text:''};S.cmFor='lounge';RP=null}
+  LG.sig='';LG.drawn=0;
+  b.innerHTML='<div class="lgh">Family Lounge. Greetings and family talk. Everyone in the family can read this. It is not evidence and never changes a grade.</div><div class="thr" id="lgl"></div>'+cmpHtml(LGC);
+  drawLounge(true,true);wireComposer(LGC);
+  stopLounge();
+  LG.timer=setInterval(async function(){
+    if(S.tab!=='lg'||!document.getElementById('lgl')){stopLounge();return}
+    if(VR)return;
+    try{await loadLounge();drawLounge();lrSet();setBadge(0)}catch(e){}
+  },8000);
+}
+
+/* ---------- home: family at a glance ---------- */
+async function openThread(m,id){
+  S.fam=m;S.role=m.role;S.tab='st';S.prof=null;S.sel=null;say();try{localStorage.setItem('fk_last',m.family_id)}catch(e){}
+  await loadClaims();var c=S.claims.filter(function(x){return x.id===id})[0];startBeat();
+  if(c){push();S.sel=c;await loadDetail()}viewFam();if(c)thBottom()}
+async function fillDash(){
+  var m=homeFam(),el=document.getElementById('dash');if(!m||!el)return;
+  var fid=m.family_id,f=m.families||{},steward=(m.role==='speaker'||m.role==='elder');
+  var picker=S.fams.length>1?'<select id="dpick">'+S.fams.map(function(x,i){return '<option value="'+x.family_id+'"'+(x.family_id===fid?' selected':'')+'>'+esc((x.families||{}).surname)+'</option>'}).join('')+'</select>':'';
+  el.innerHTML='<div class="dsh"><b>'+esc(f.surname)+' at a glance</b>'+picker+'</div><div class="mut">Loading…</div>';
+  var msgs=[],cl=[],mem=[],pres={},noSrc=0;
+  var q1=sb.from('family_messages').select('id,sender_id,body,created_at').eq('family_id',fid).order('created_at',{ascending:false}).limit(3);
+  var q2=sb.from('claims_graded').select('id,statement,grade,claim_role,created_at').eq('family_id',fid).order('created_at',{ascending:false}).limit(3);
+  var q3=sb.from('members').select('user_id,display_name,avatar,role').eq('family_id',fid).eq('status','active').order('joined_at').limit(16);
+  var q4=sb.from('member_presence').select('user_id,last_seen').eq('family_id',fid);
+  var q5=steward?sb.from('claims_graded').select('id',{count:'exact',head:true}).eq('family_id',fid).eq('grade','N'):null;
+  try{var R=await Promise.all([q1,q2,q3,q4,q5].map(function(q){return q?Promise.resolve(q).then(function(x){return x},function(){return {data:null}}):Promise.resolve({data:null})}));
+    msgs=((R[0].data)||[]).slice().reverse();cl=R[1].data||[];mem=R[2].data||[];(R[3].data||[]).forEach(function(x){pres[x.user_id]=x.last_seen});noSrc=(R[4]&&R[4].count)||0}catch(e){}
+  if(!document.getElementById('dash')||homeFam()!==m)return;
+  var nm={},av={};mem.forEach(function(x){nm[x.user_id]=x.display_name;av[x.user_id]=x.avatar});
+  var req=steward?famReqs(fid).length:0,h='<div class="dsh"><b>'+esc(f.surname)+' at a glance</b>'+picker+'</div>';
+  if(req||noSrc){h+='<div class="att">'+(req?'<span data-go="pp">👤 '+req+' waiting to join</span>':'')+(noSrc?'<span data-go="st">📄 '+noSrc+(noSrc===1?' statement has':' statements have')+' no source</span>':'')+'</div>'}
+  h+='<div class="card dc"><h3>Lounge <a data-go="lg">Open</a></h3>'
+  +(msgs.length?msgs.map(function(x){return '<div class="dm"><b>'+esc(nm[x.sender_id]||'Family member')+'</b> <span class="mut">'+esc(tshort(x.created_at))+'</span><div>'+esc(x.body||'🎤 Voice note')+'</div></div>'}).join(''):'<div class="mut">No messages yet.</div>')
+  +'<div class="dq"><input id="dqi" placeholder="Say something to the family…" maxlength="2000"><button id="dqs">Send</button></div></div>';
+  h+='<div class="card dc"><h3>Latest statements <a data-go="st">See all</a></h3>'
+  +(cl.length?cl.map(function(c){return '<div class="dr" data-c="'+c.id+'">'+gav(c,38)+'<div style="min-width:0;flex:1"><div class="ctt">'+esc((c.statement||'').split('\n')[0])+'</div><div class="mut">'+esc(tshort(c.created_at))+(c.claim_role==='variant'?' · other version':'')+'</div></div></div>'}).join(''):'<div class="mut">No statements yet.</div>')+'</div>';
+  h+='<div class="card dc"><h3>Family members <a data-go="pp">See all</a></h3><div class="mav">'+mem.map(function(x){var on=pres[x.user_id]&&(Date.now()-new Date(pres[x.user_id]).getTime())<300000;return '<div class="mv" data-go="pp" title="'+esc(x.display_name)+'">'+avx(x.avatar)+(on?'<span class="od"></span>':'')+'</div>'}).join('')+'</div></div>';
+  h+='<button id="dinv">Invite someone to '+esc(f.surname)+'</button>';
+  el.innerHTML=h;
+  var ps=document.getElementById('dpick');if(ps)ps.onchange=function(){try{localStorage.setItem('fk_last',ps.value)}catch(e){}fillDash()};
+  Array.prototype.forEach.call(el.querySelectorAll('[data-go]'),function(x){x.onclick=function(){push();openFam(m,x.dataset.go)}});
+  Array.prototype.forEach.call(el.querySelectorAll('[data-c]'),function(x){x.onclick=function(){openThread(m,x.dataset.c)}});
+  var send=async function(){var i=document.getElementById('dqi'),t=i.value.trim();if(!t)return;
+    var r=await sb.from('family_messages').insert({family_id:fid,sender_id:S.user.id,body:t});if(r.error){toast(friendly(r.error),1);return}i.value='';fillDash()};
+  var dqs=document.getElementById('dqs');if(dqs)dqs.onclick=send;
+  var dqi=document.getElementById('dqi');if(dqi)dqi.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();send()}};
+  document.getElementById('dinv').onclick=async function(){
+    var txt='Join the '+f.surname+' family on Yoruba Family Keeper.\nOpen https://ilefoastro.github.io/ilefoastro-site/family/ , create an account, tap the ⋯ menu, choose "Ask to join a family" and enter this family code: '+f.code;
+    try{if(navigator.share){await navigator.share({title:'Yoruba Family Keeper',text:txt})}else{await navigator.clipboard.writeText(txt);toast('Invitation copied. Paste it into WhatsApp.')}}catch(e){if(e&&e.name!=='AbortError'){try{await navigator.clipboard.writeText(txt);toast('Invitation copied. Paste it into WhatsApp.')}catch(x){toast('Could not share.',1)}}}};
+}
+
 function formClaim(parent){
   var b=document.getElementById('body');
   b.innerHTML='<div class="card"><h3>'+(parent?'Add a different version':'New statement')+'</h3>'
@@ -570,7 +1002,7 @@ function formClaim(parent){
   +'<label>Their words (optional)</label><textarea id="sw"></textarea>'
   +'<div class="chk"><input type="checkbox" id="sc"><label for="sc" style="margin:0">This person agreed that the family may keep and share these words.</label></div>'
   +'<button id="sv">Save</button><button class="sec" id="cx">Cancel</button><div class="err" id="fe"></div></div>';
-  document.getElementById('cx').onclick=function(){say();viewFam()};
+  document.getElementById('cx').onclick=function(){say();if(parent)S.sel=parent;viewFam()};
   document.getElementById('sv').onclick=async function(){
     try{
       if(!v('cs'))throw new Error('Please write the statement');
@@ -589,6 +1021,8 @@ async function loadDetail(){
   var a=await sb.from('sources').select('*').eq('claim_id',S.sel.id).order('created_at');
   var r=await sb.from('reviews').select('*').eq('claim_id',S.sel.id).order('reviewed_at');
   S.sources=a.data||[];S.reviews=r.data||[];
+  try{var vp=S.sources.filter(function(x){return x.media_path}).map(function(x){return x.media_path});
+    if(vp.length){var vs=await sb.storage.from('recordings').createSignedUrls(vp,3600),vm={};((vs&&vs.data)||[]).forEach(function(x){vm[x.path]=x.signedUrl});S.sources.forEach(function(x){if(x.media_path)x.url=vm[x.media_path]||''})}}catch(e){}
   S.photos=[];S.phOk=false;
   try{var ph=await sb.from('claim_photos').select('*').eq('claim_id',S.sel.id).order('created_at');
     if(!ph.error){S.phOk=true;S.photos=ph.data||[];
@@ -598,208 +1032,9 @@ async function loadDetail(){
   var same=S.claims.filter(function(c){return c.id!==S.sel.id&&(c.variant_of===(S.sel.variant_of||S.sel.id)||c.id===S.sel.variant_of||c.variant_of===S.sel.id)});
   S.others=same;
 }
-function bodyClaim(){
-  var c=S.sel,b=document.getElementById('body');
-  var h='<button class="sec" id="back">← Statements</button><div class="card">'+badge(c)+'<div style="margin:8px 0;font-size:18px">'+esc(c.statement)+'</div>'
-  +(c.yoruba_text?'<div class="mut">'+esc(c.yoruba_text)+'</div>':'')
-  +'<div class="mut">'+[c.place,c.told_on,c.how_known].filter(Boolean).map(esc).join(' · ')+'</div></div>';
-  if(S.phOk){
-    h+='<h3>Photos</h3>';
-    if(S.photos.length){h+='<div class="pgrid">'+S.photos.map(function(x,i){return '<div><img data-pi="'+i+'" src="'+esc(x.url||'')+'" alt="">'+(x.caption?'<div class="mut">'+esc(x.caption)+'</div>':'')+'</div>'}).join('')+'</div>'}
-    else h+='<div class="card mut">No photos yet.</div>';
-    if(S.role==='witness'||isSteward())h+='<div class="card"><label>Add old pictures or papers</label><input type="file" id="phf" accept="image/*" multiple><label>Caption (optional)</label><input id="phc" maxlength="300"><button id="pha">Add photo</button><div class="mut" style="margin-top:8px">Photos are for the family to see. They never change the grade. To count a paper as evidence, add it under Document or record.</div></div>';
-  }
-  if(S.rxOk){
-    h+='<div class="card"><div class="mut">A friendly sign for the family. Reactions are not evidence and never change the grade.</div><div class="row">';
-    RX.forEach(function(k){var n=S.rx.filter(function(x){return x.kind===k[0]}).length,mine=S.rx.some(function(x){return x.kind===k[0]&&x.user_id===S.user.id});
-      h+='<button class="'+(mine?'':'sec')+'" data-rx="'+k[0]+'" style="margin:0">'+k[1]+' '+k[2]+(n?' ('+n+')':'')+'</button>'});
-    h+='</div></div>';
-  }
-  h+='<h3>Who has spoken</h3>';
-  if(!S.sources.length)h+='<div class="card mut">No sources yet.</div>';
-  S.sources.forEach(function(s,si){h+='<div class="card"><b>'+esc(s.person_name)+'</b> <span class="badge gC">'+(s.kind==='doc'?'Document':(s.stance==='agrees'?'Agrees':'Told it'))+'</span>'+(s.words?'<div class="mut">'+esc(s.words)+'</div>':'')+(s.media_path?'<div><button class="sec" data-p="'+si+'">\u25B6 Play recording</button><div id="pl'+si+'"></div></div>':'')+'</div>'});
-  (S.pend||[]).forEach(function(q){h+='<div class="card"><b>'+esc(q.person)+'</b> <span class="badge gN">Waiting to upload</span><div class="mut">Saved on this phone. Not in the family record yet.</div><button data-q="'+q.id+'">Upload now</button></div>'});
-  if(S.others.length){h+='<h3>Other versions</h3>';S.others.forEach(function(o,i){h+='<div class="card item" data-o="'+i+'">'+badge(o)+'<div>'+esc(o.statement)+'</div></div>'})}
-  if(S.reviews.length){h+='<h3>Reviews</h3>';S.reviews.forEach(function(r){h+='<div class="card"><b>'+esc(r.outcome.replace('_',' '))+'</b>'+(r.note?'<div class="mut">'+esc(r.note)+'</div>':'')+'</div>'})}
-  if(S.role==='witness'||isSteward()){
-    h+='<h3>Record a voice</h3><div class="card"><div class="mut">Record the person speaking. It is saved on this phone first, then uploaded.</div>'
-    +'<label>Name of the person speaking</label><input id="rcn">'
-    +(isSteward()?'<label>This person</label><select id="rct"><option value="told">Is telling it</option><option value="agrees">Agrees with it</option></select>':'')
-    +'<div class="row"><button id="rcb">\u25CF Start recording</button><span id="rcs" class="mut"></span></div>'
-    +'<audio id="rcp" controls style="width:100%;margin-top:10px;display:none"></audio>'
-    +'<div class="chk"><input type="checkbox" id="rcc"><label for="rcc" style="margin:0">This person agreed that the family may keep and share this recording.</label></div>'
-    +'<button id="rcv">Save recording</button><div class="err" id="rce"></div></div>';
-  }
-  if(S.role==='witness'||isSteward()){
-    h+='<h3>I agree with this</h3><div class="card"><label>Your name</label><input id="wn" value="'+esc(S.fam.display_name)+'"><label>In your own words (optional)</label><textarea id="ww"></textarea>'
-    +'<div class="chk"><input type="checkbox" id="wc"><label for="wc" style="margin:0">I agree the family may keep these words.</label></div><button id="wa">Confirm</button></div>';
-    h+='<button class="sec" id="dv">Add a different version</button>';
-  }
-  if(isSteward()){
-    h+='<h3>Document or record</h3><div class="card"><label>Name of the document</label><input id="dn"><label>What it says (optional)</label><textarea id="dw"></textarea><button id="da">Add document</button></div>';
-    if(c.claim_role==='variant')h+='<button id="pm">Make this the main version</button>';
-    h+='<h3>Review</h3><div class="card"><select id="ro"><option value="accepted">Accepted</option><option value="needs_more">Needs more</option><option value="rejected">Rejected</option></select><label>Note (optional)</label><input id="rn"><button id="rv">Save review</button></div>';
-  }
-  if(S.role==='speaker')h+='<h3>Remove</h3><div class="card"><div class="mut">Deletes this statement, its sources and recordings'+(c.claim_role!=='variant'?', and any other versions of it':'')+'. This cannot be undone.</div><button class="bad" id="dl">Delete this statement</button></div>';
-  b.innerHTML=h+wrapMsg();
-  var $=function(id){return document.getElementById(id)};
-  Array.prototype.forEach.call(b.querySelectorAll('[data-rx]'),function(el){el.onclick=async function(){try{var k=el.dataset.rx,mine=S.rx.some(function(x){return x.kind===k&&x.user_id===S.user.id});
-    var q=mine?await sb.from('claim_reactions').delete().eq('claim_id',c.id).eq('user_id',S.user.id).eq('kind',k):await sb.from('claim_reactions').insert({claim_id:c.id,user_id:S.user.id,kind:k});
-    if(q.error)throw q.error;await loadDetail();viewFam()}catch(er){say('',errText(er));viewFam()}}});
-  if($('dl'))$('dl').onclick=async function(){
-    if(!confirm('Delete this statement for everyone? This cannot be undone.'))return;
-    try{
-      var vs=S.claims.filter(function(x){return x.variant_of===c.id}).map(function(x){return x.id});
-      var ids=[c.id].concat(vs);
-      var ps=await sb.from('sources').select('media_path').in('claim_id',ids);
-      var paths=(ps.data||[]).map(function(x){return x.media_path}).filter(Boolean);
-      try{var pp=await sb.from('claim_photos').select('path').in('claim_id',ids);(pp.data||[]).forEach(function(x){paths.push(x.path)})}catch(e){}
-      for(var i=0;i<ids.length;i++){var d=await sb.from('claims').delete().eq('id',ids[ids.length-1-i]).select('id');if(d.error)throw d.error;if(!d.data||!d.data.length)throw new Error('Could not delete. Only the Speaker can delete.')}
-      if(paths.length){try{await sb.storage.from('recordings').remove(paths)}catch(e){}}
-      S.sel=null;await loadClaims();say('Statement deleted.');viewFam();
-    }catch(er){say('',errText(er));viewFam()}};
-  $('back').onclick=function(){S.sel=null;say();viewFam()};
-  Array.prototype.forEach.call(b.querySelectorAll('[data-pi]'),function(el){el.onclick=function(){
-    var x=S.photos[+el.dataset.pi];var d=document.createElement('div');d.className='lb';
-    d.innerHTML='<img src="'+esc(x.url)+'" alt="">'+(x.caption?'<div style="margin:8px 0">'+esc(x.caption)+'</div>':'')+'<div class="row"><button class="sec" id="lbc">Close</button>'+((x.created_by===S.user.id||S.role==='speaker')?'<button class="bad" id="lbd">Delete photo</button>':'')+'</div>';
-    document.body.appendChild(d);d.querySelector('#lbc').onclick=function(){d.remove()};
-    var del=d.querySelector('#lbd');if(del)del.onclick=async function(){if(!confirm('Delete this photo?'))return;
-      try{var r=await sb.from('claim_photos').delete().eq('id',x.id);if(r.error)throw r.error;try{await sb.storage.from('recordings').remove([x.path])}catch(e){}d.remove();await loadClaims();await loadDetail();say('Photo deleted.');viewFam()}catch(er){d.remove();say('',errText(er));viewFam()}}}});
-  Array.prototype.forEach.call(b.querySelectorAll('[data-o]'),function(el){el.onclick=async function(){S.sel=S.others[+el.dataset.o];await loadDetail();viewFam()}});
-  function act(id,fn,ok){var e=$(id);if(!e)return;e.onclick=async function(){try{await fn();await loadClaims();S.sel=S.claims.filter(function(x){return x.id===S.sel.id})[0]||S.sel;await loadDetail();say(ok);viewFam()}catch(er){say('',errText(er));viewFam()}}}
-  act('pha',async function(){
-    var fl=$('phf').files;if(!fl||!fl.length)throw new Error('Please choose a photo first');
-    for(var i=0;i<fl.length;i++){
-      var blob=await shrink(fl[i]);var path=S.fam.family_id+'/'+S.sel.id+'/photo-'+newId()+'.jpg';
-      var up=await sb.storage.from('recordings').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;
-      var r=await sb.from('claim_photos').insert({claim_id:S.sel.id,path:path,caption:v('phc')||null,created_by:S.user.id});if(r.error)throw r.error}
-  },'Photo added.');
-  act('wa',async function(){
-    if(!v('wn'))throw new Error('Please write your name');if(!ck('wc'))throw new Error('Please tick the agreement box');
-    var r=await sb.from('sources').insert({claim_id:S.sel.id,family_id:S.fam.family_id,kind:'oral',stance:'agrees',person_name:v('wn'),words:v('ww')||null,consent_given:true,created_by:S.user.id});if(r.error)throw r.error;
-  },'Your confirmation is recorded.');
-  act('da',async function(){
-    if(!v('dn'))throw new Error('Please write the name of the document');
-    var r=await sb.from('sources').insert({claim_id:S.sel.id,family_id:S.fam.family_id,kind:'doc',stance:'told',person_name:v('dn'),words:v('dw')||null,consent_given:false,created_by:S.user.id});if(r.error)throw r.error;
-  },'Document added.');
-  act('pm',async function(){var r=await sb.rpc('promote_claim',{p_claim:S.sel.id});if(r.error)throw r.error},'This is now the main version.');
-  act('rv',async function(){var r=await sb.from('reviews').insert({claim_id:S.sel.id,family_id:S.fam.family_id,reviewed_by:S.user.id,outcome:v('ro'),note:v('rn')||null});if(r.error)throw r.error},'Review saved.');
-  var dv=$('dv');if(dv)dv.onclick=function(){formClaim(S.sel)};
-  Array.prototype.forEach.call(b.querySelectorAll('[data-p]'),function(el){el.onclick=async function(){
-    var src=S.sources[+el.dataset.p];var box=document.getElementById('pl'+el.dataset.p);
-    try{var u=await sb.storage.from('recordings').createSignedUrl(src.media_path,300);if(u.error)throw u.error;
-      box.innerHTML='<audio controls autoplay style="width:100%;margin-top:8px" src="'+esc(u.data.signedUrl)+'"></audio>'}catch(e){box.innerHTML='<div class="err">'+esc(errText(e))+'</div>'}}});
-  Array.prototype.forEach.call(b.querySelectorAll('[data-q]'),function(el){el.onclick=async function(){
-    try{var all=await qAll();var it=all.filter(function(x){return x.id===el.dataset.q})[0];if(!it)return;await sendItem(it);
-      await loadClaims();S.sel=S.claims.filter(function(x){return x.id===S.sel.id})[0]||S.sel;await loadDetail();say('Uploaded.');viewFam()}catch(e){say('','Could not upload yet: '+errText(e));viewFam()}}});
-  var rb=$('rcb');
-  if(rb){
-    rb.onclick=async function(){
-      var st=$('rcs'),er=$('rce');er.textContent='';
-      if(REC.mr&&REC.mr.state==='recording'){REC.mr.stop();return}
-      try{
-        if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error('This browser cannot record. Try Safari on iPhone or Chrome.');
-        recReset();
-        REC.stream=await navigator.mediaDevices.getUserMedia({audio:true});
-        var types=['audio/mp4','audio/webm;codecs=opus','audio/webm'];
-        var mt='';types.forEach(function(t){if(!mt&&MediaRecorder.isTypeSupported(t))mt=t});
-        REC.mr=mt?new MediaRecorder(REC.stream,{mimeType:mt}):new MediaRecorder(REC.stream);
-        REC.mime=(REC.mr.mimeType||mt||'audio/mp4').split(';')[0];
-        REC.chunks=[];
-        REC.mr.ondataavailable=function(e){if(e.data&&e.data.size)REC.chunks.push(e.data)};
-        REC.mr.onstop=function(){
-          if(REC.timer){clearInterval(REC.timer);REC.timer=null}
-          REC.stream.getTracks().forEach(function(t){t.stop()});
-          REC.blob=new Blob(REC.chunks,{type:REC.mime});
-          var pv=$('rcp');pv.src=URL.createObjectURL(REC.blob);pv.style.display='block';
-          st.textContent='Recorded. Listen, then save.';rb.textContent='\u25CF Record again';
-        };
-        REC.mr.start(1000);REC.t0=Date.now();rb.textContent='\u25A0 Stop';
-        REC.timer=setInterval(function(){var sec=Math.floor((Date.now()-REC.t0)/1000);st.textContent='Recording '+Math.floor(sec/60)+':'+('0'+sec%60).slice(-2);if(sec>=1200&&REC.mr.state==='recording')REC.mr.stop()},500);
-      }catch(e){er.textContent=errText(e)}
-    };
-    $('rcv').onclick=async function(){
-      var er=$('rce');er.textContent='';
-      try{
-        if(REC.mr&&REC.mr.state==='recording')throw new Error('Please stop the recording first');
-        if(!REC.blob||!REC.blob.size)throw new Error('Please record something first');
-        if(!v('rcn'))throw new Error('Please write the name of the person speaking');
-        if(!ck('rcc'))throw new Error('The person must agree before you can save');
-        var stance=isSteward()?(v('rct')||'told'):'agrees';
-        var it={id:newId(),family_id:S.fam.family_id,claim_id:S.sel.id,person:v('rcn'),stance:stance,words:'',mime:REC.mime,buf:await REC.blob.arrayBuffer(),created:Date.now()};
-        await qPut(it);recReset();
-        try{await sendItem(it);say('Recording saved and uploaded.')}catch(e2){say('','Saved on this phone, but not uploaded yet: '+errText(e2)+'. Tap Upload now when you have signal.')}
-        await loadClaims();S.sel=S.claims.filter(function(x){return x.id===S.sel.id})[0]||S.sel;await loadDetail();viewFam();
-      }catch(e){er.textContent=errText(e)}
-    };
-  }
-}
-
-/* ---------- activity ---------- */
-async function loadActivity(){
-  await loadPeople();
-  var r=await sb.from('audit_log').select('id,user_id,action,table_name,at').eq('family_id',S.fam.family_id).order('at',{ascending:false}).limit(100);
-  S.audit=r.data||[];if(r.error)say('',errText(r.error));
-}
-var WHAT={claims:'a statement',sources:'a voice, document or confirmation',reviews:'a review',members:'a family member',families:'the family details',deletion_requests:'a deletion request'};
-var DID={insert:'added',update:'changed',delete:'removed'};
-function bodyActivity(){
-  var b=document.getElementById('body');
-  var names={};S.members.forEach(function(m){names[m.user_id]=m.display_name});
-  var h='<h3>Recent activity</h3><div class="mut">The last 100 actions. Only the Speaker and Elders can see this.</div>';
-  if(!(S.audit||[]).length)h+='<div class="card mut">Nothing yet.</div>';
-  (S.audit||[]).forEach(function(a){
-    var when=new Date(a.at);
-    h+='<div class="card"><b>'+esc(names[a.user_id]||'Someone')+'</b> '+esc(DID[a.action]||a.action)+' '+esc(WHAT[a.table_name]||a.table_name)
-      +'<div class="mut">'+esc(when.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+' at '+when.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}))+'</div></div>';
-  });
-  b.innerHTML=h+wrapMsg();
-}
-
 /* ---------- people ---------- */
 var RX=[['pray','\uD83D\uDE4F','Praying'],['love','\u2764\uFE0F','Love'],['remember','\uD83D\uDCAD','I remember this']];
 var LG={msgs:[],timer:null};
-function stopLounge(){if(LG.timer){clearInterval(LG.timer);LG.timer=null}}
-async function loadLounge(){
-  var r=await sb.from('family_messages').select('id,sender_id,body,created_at').eq('family_id',S.fam.family_id).order('created_at',{ascending:false}).limit(100);
-  LG.err=r.error?errText(r.error):'';LG.msgs=(r.data||[]).reverse();
-}
-function drawLounge(){
-  var el=document.getElementById('lgl');if(!el)return;
-  var nm={};(S.members||[]).forEach(function(m){nm[m.user_id]=avt(m.avatar)+m.display_name});
-  var h='';
-  if(LG.err)h='<div class="err">'+esc(LG.err)+'</div>';
-  else if(!LG.msgs.length)h='<div class="card mut">No messages yet. Say hello to the family.</div>';
-  LG.msgs.forEach(function(m){
-    var mine=m.sender_id===S.user.id,t=new Date(m.created_at);
-    h+='<div class="card"><b>'+esc(nm[m.sender_id]||'Family member')+'</b> <span class="mut">'+esc(t.toLocaleDateString()+' '+t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))+'</span><div style="white-space:pre-wrap;margin-top:4px">'+esc(m.body)+'</div>'
-    +((mine||S.role==='speaker')?'<button class="sec" data-dm="'+m.id+'" style="margin-top:6px">Delete</button>':'')+'</div>';
-  });
-  el.innerHTML=h;
-  Array.prototype.forEach.call(el.querySelectorAll('[data-dm]'),function(x){x.onclick=async function(){
-    if(!confirm('Delete this message?'))return;
-    var d=await sb.from('family_messages').delete().eq('id',x.dataset.dm);
-    if(d.error){var e=document.getElementById('lge');if(e)e.textContent=errText(d.error);return}
-    await loadLounge();drawLounge()}});
-}
-function bodyLounge(){
-  var b=document.getElementById('body');
-  b.innerHTML='<h3>Family Lounge</h3><div class="mut">Greetings and family talk. Everyone in the family can read this. It is not evidence and never changes a grade.</div><div id="lgl"></div>'
-  +'<label>Write a message</label><textarea id="lgt" maxlength="2000"></textarea><button id="lgs">Send</button><div class="err" id="lge"></div>';
-  drawLounge();
-  document.getElementById('lgs').onclick=async function(){
-    var t=document.getElementById('lgt'),e=document.getElementById('lge');e.textContent='';
-    var body=t.value.trim();if(!body){e.textContent='Please write something first.';return}
-    var r=await sb.from('family_messages').insert({family_id:S.fam.family_id,sender_id:S.user.id,body:body});
-    if(r.error){e.textContent=errText(r.error);return}
-    t.value='';await loadLounge();drawLounge();
-  };
-  stopLounge();
-  LG.timer=setInterval(async function(){
-    if(S.tab!=='lg'||!document.getElementById('lgl')){stopLounge();return}
-    try{await loadLounge();drawLounge();lrSet();setBadge(0)}catch(e){}
-  },8000);
-}
 async function loadPeople(){
   var r=await sb.from('members').select('id,user_id,display_name,avatar,role,status,joined_at,approved_by,approved_via,relation').eq('family_id',S.fam.family_id).order('joined_at');
   if(r.error)r=await sb.from('members').select('id,user_id,display_name,avatar,role,status,joined_at,approved_by,approved_via').eq('family_id',S.fam.family_id).order('joined_at');
