@@ -131,7 +131,7 @@ function openDrawer(){
   var items=[mItem('home','My families',toHome),mItem('gear','Settings',toSettings),
     mItem('key','Recent sign-ins',function(){toSettings();setTimeout(function(){var e=document.getElementById('rsc');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},700)}),
     mItem('info','About Family Keeper',function(){location.href='../keeper/about.html'}),
-    mItem('out','Sign out',async function(){stopBeat();stopLounge();await sb.auth.signOut();S.user=null;S.fams=[];S.fam=null;S.inSettings=false;viewAuth()},'dg')];
+    mItem('out','Sign out',async function(){stopBeat();stopLounge();await pushDrop();await sb.auth.signOut();S.user=null;S.fams=[];S.fam=null;S.inSettings=false;viewAuth()},'dg')];
   fillMenu(document.getElementById('drw'),items,head);
   document.getElementById('scrim').classList.add('open');document.getElementById('drw').classList.add('open');
 }
@@ -210,6 +210,55 @@ function nameOf(uid){var x=(S.members||[]).filter(function(m){return m.user_id==
 function letIn(m){if(isFounderM(m))return 'Founded this family';var by=m.approved_by===S.user.id?'you':nameOf(m.approved_by);if(!by)return '';return 'Let in by '+by+(m.approved_via==='request'?' after they asked to join':' with an invitation')}
 function isSteward(){return S.role==='speaker'||S.role==='elder'}
 
+/* ---------- phone notifications ---------- */
+var VAPID='BOuhfphuDZYblUychZTPRmh6pmnPDgrEYHSWjZ0HOY-dvmLS4PgfS-0uHduYR3hg81u-zqWpkSPAo-w0gUFQ7xc';
+var IOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+function standalone(){return !!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))}
+function pushOK(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+function vkey(s){var p='='.repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+async function pushSub(){try{var reg=await navigator.serviceWorker.getRegistration();return reg?await reg.pushManager.getSubscription():null}catch(e){return null}}
+async function pushState(){if(!pushOK())return(IOS&&!standalone())?'install':'nosupport';if(Notification.permission==='denied')return 'denied';var s=await pushSub();return(s&&Notification.permission==='granted')?'on':'off'}
+async function pushSave(sub){var j=sub.toJSON();var r=await sb.rpc('save_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});if(r.error)throw r.error}
+async function pushOn(){
+  var p=await Notification.requestPermission();
+  if(p!=='granted')throw new Error('Notifications are blocked. Allow them in iPhone Settings, Notifications, Family Keeper.');
+  await navigator.serviceWorker.register('sw.js');
+  var reg=await navigator.serviceWorker.ready;
+  var sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vkey(VAPID)});
+  await pushSave(sub);
+}
+async function pushOff(){var s=await pushSub();if(s){try{await sb.rpc('drop_push',{p_endpoint:s.endpoint})}catch(e){}try{await s.unsubscribe()}catch(e){}}}
+async function pushDrop(){try{var s=await pushSub();if(s)await sb.rpc('drop_push',{p_endpoint:s.endpoint})}catch(e){}}
+async function pushSync(){try{if(pushOK()&&Notification.permission==='granted'){var s=await pushSub();if(s)await pushSave(s)}}catch(e){}}
+function deepGo(u){var q;try{q=new URL(u||location.href,location.href).searchParams}catch(e){return false}
+  var f=q.get('f'),t=q.get('t');if(!f||!t)return false;
+  var m=S.fams.filter(function(x){return x.family_id===f})[0];if(!m)return false;
+  try{history.replaceState({},'',location.pathname)}catch(e){}
+  openFam(m,t);return true}
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+  navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.fk==='open'&&S.user&&S.fams&&S.fams.length)deepGo(e.data.url)});
+}
+function badgeClear(){
+  try{if(navigator.clearAppBadge)navigator.clearAppBadge()}catch(e){}
+  try{if(window.caches)caches.open('fk-badge').then(function(c){return c.put('count',new Response('0'))}).catch(function(){})}catch(e){}
+  try{navigator.serviceWorker.getRegistration().then(function(r){if(r&&r.getNotifications)r.getNotifications().then(function(l){l.forEach(function(n){n.close()})})})}catch(e){}
+}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')badgeClear()});
+window.addEventListener('load',badgeClear);
+async function pushUI(){
+  var c=document.getElementById('pnc');if(!c)return;
+  var st=await pushState();
+  var M={install:'To get notifications on an iPhone, open this page in Safari, tap Share, then Add to Home Screen. Open Family Keeper from the new icon and come back here.',nosupport:'This browser cannot show notifications. On an iPhone, use Safari and add the app to your Home Screen first.',denied:'Notifications are blocked for this app. Open iPhone Settings, Notifications, Family Keeper and allow them.',off:'Get a notification on this phone when someone writes in your family Lounge. Speakers also get one when someone asks to join.',on:'On. This phone shows a notification for new Lounge messages and join requests.'};
+  c.innerHTML='<h3>Notifications</h3><div class="mut">'+M[st]+'</div>'
+    +(st==='off'?'<button id="pnb">Turn on notifications</button>':'')
+    +(st==='on'?'<button id="pnt">Send me a test</button><button class="sec" id="pnx">Turn off</button>':'')
+    +'<div class="mut" id="pnm"></div>';
+  var m=document.getElementById('pnm'),b=document.getElementById('pnb'),t=document.getElementById('pnt'),x=document.getElementById('pnx');
+  if(b)b.onclick=async function(){m.className='mut';m.textContent='Turning on…';try{await pushOn();await pushUI()}catch(e){m.className='err';m.textContent=e&&e.message?e.message:'Could not turn on. Try again.'}};
+  if(t)t.onclick=async function(){m.className='mut';m.textContent='Sending…';var r=await sb.rpc('push_test');if(r.error){m.className='err';m.textContent=/function|schema/i.test(r.error.message||'')?'Not ready yet. Run the new SQL file in Supabase first.':r.error.message;return}m.className='okm';m.textContent='Sent. It should arrive in a few seconds. If nothing comes, check iPhone Settings, Notifications, Family Keeper.'};
+  if(x)x.onclick=async function(){await pushOff();await pushUI()};
+}
 async function boot(){
   var r=await sb.auth.getSession();
   S.user=r.data.session?r.data.session.user:null;
@@ -217,7 +266,7 @@ async function boot(){
   if(RECOV&&S.user)return viewNewPw();
   if(!S.user){return viewAuth()}
   if(PENDING)return viewAccept();
-  await loadFams();viewHome();
+  await loadFams();pushSync();if(!deepGo())viewHome();
 }
 function wrapMsg(){return (S.msg?'<div class="okm">'+esc(S.msg)+'</div>':'')+(S.err?'<div class="err">'+esc(S.err)+'</div>':'')}
 
@@ -417,12 +466,14 @@ async function viewSettings(){
   h+='<h3 style="margin-top:18px">Your current password</h3><label>Needed to save any change</label><input id="cp" type="password" autocomplete="current-password">'
   +'<button id="sv">Save</button><div class="mut" id="m1"></div><button class="sec" id="fg">Forgot password? Send a link to my Gmail</button></div>'
   +'<div class="card" id="fmc"><h3>Your families</h3><div class="mut">Only you can set these. Your relationship label is shown to the family you are in.</div>'+S.fams.map(function(m,i){var f=m.families||{};return '<div style="margin-top:12px"><b>'+esc(f.surname)+'</b> <span class="mut">'+esc(f.code)+'</span><label>Branch</label><select data-fb="'+i+'">'+BRL.map(function(o){return '<option value="'+o[0]+'"'+((m.branch||'')===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select><label>My relationship (for example: Son, Wife, Nephew)</label><input data-fr="'+i+'" maxlength="40" value="'+esc(m.relation||'')+'"></div>'}).join('')+'<button id="fmsv">Save families</button><div class="mut" id="fmm"></div></div>'
+  +'<div class="card" id="pnc"><h3>Notifications</h3><div class="mut">Loading…</div></div>'
   +'<div class="card" id="rsc"><h3>Recent sign-ins</h3><div class="mut">Each time your account is used to sign in, an email goes to '+esc(S.user.email)+'. If you see a device here that is not yours, change your password.</div><div id="rs" style="margin-top:8px" class="mut">Loading…</div></div>'
   +'<div class="card"><button class="bad" id="so">Sign out</button></div>';
   app.innerHTML=h;bindBar();
   var $=function(i){return document.getElementById(i)};
   sb.from('sign_ins').select('device,created_at').eq('user_id',S.user.id).order('created_at',{ascending:false}).limit(8).then(function(r){var e=$('rs');if(e){e.className='';e.innerHTML=r.error?'<span class="mut">Not available yet.</span>':siList(r.data||[])}},function(){});
   $('bk').onclick=function(){S.inSettings=false;say();loadFams().then(viewHome)};
+  pushUI();
   Array.prototype.forEach.call(document.querySelectorAll('#emo button'),function(el){el.onclick=function(){$('ec').value=el.dataset.e;$('avp').innerHTML=avx(el.dataset.e);Array.prototype.forEach.call(document.querySelectorAll('#emo button'),function(x){x.classList.toggle('on',x===el)})}});
   $('ec').oninput=function(){$('avp').innerHTML=avx($('ec').value.trim())};
   var shb=$('shb');if(shb)shb.onclick=function(){$('ec').value='shield';$('avp').innerHTML=avx('shield');Array.prototype.forEach.call(document.querySelectorAll('#emo button'),function(x){x.classList.remove('on')})};
@@ -450,7 +501,7 @@ async function viewSettings(){
       $('cp').value='';$('sp2').value='';$('se').value='';m.className='okm';m.textContent=note;await loadFams();
     }catch(e){m.className='err';m.textContent=errText(e)}
   };
-  $('so').onclick=async function(){stopBeat();await sb.auth.signOut();S.user=null;S.fams=[];S.fam=null;S.inSettings=false;viewAuth()};
+  $('so').onclick=async function(){stopBeat();await pushDrop();await sb.auth.signOut();S.user=null;S.fams=[];S.fam=null;S.inSettings=false;viewAuth()};
 }
 function v2(sel){var e=document.querySelector(sel);return e?e.value.trim():''}
 
