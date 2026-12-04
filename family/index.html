@@ -603,7 +603,8 @@ function viewFam(){
   Array.prototype.forEach.call(document.querySelectorAll('.bnav button'),function(b){b.onclick=async function(){
     stopLounge();try{plStop();vrAbort()}catch(e){}var t=b.dataset.t;try{if(S.tab==='st'&&t!=='st')history.pushState({k:1},'');}catch(e){}
     S.tab=t;S.sel=null;S.prof=null;say();
-    if(t==='lg'){await loadPeople();await loadLounge();lrSet();setBadge(0)}else if(t==='pp')await loadPeople();else if(t==='ac')await loadActivity();else await loadClaims();viewFam()}});
+    var ld=(t==='lg')?async function(){await loadPeople();await loadLounge();lrSet();setBadge(0)}:t==='pp'?loadPeople:t==='ac'?loadActivity:loadClaims;
+    viewFam();var tk=t;try{await ld()}catch(e){}if(S.tab===tk&&!S.sel&&!S.prof&&S.fam)viewFam()}});
   if(S.prof)return bodyProfile();
   if(S.tab==='lg')return bodyLounge();
   if(S.tab==='pp')return bodyPeople();
@@ -1032,6 +1033,27 @@ async function loadDetail(){
   var same=S.claims.filter(function(c){return c.id!==S.sel.id&&(c.variant_of===(S.sel.variant_of||S.sel.id)||c.id===S.sel.variant_of||c.variant_of===S.sel.id)});
   S.others=same;
 }
+/* ---------- activity ---------- */
+async function loadActivity(){
+  await loadPeople();
+  var r=await sb.from('audit_log').select('id,user_id,action,table_name,at').eq('family_id',S.fam.family_id).order('at',{ascending:false}).limit(100);
+  S.audit=r.data||[];if(r.error)say('',errText(r.error));
+}
+var WHAT={claims:'a statement',sources:'a voice, document or confirmation',reviews:'a review',members:'a family member',families:'the family details',deletion_requests:'a deletion request'};
+var DID={insert:'added',update:'changed',delete:'removed'};
+function bodyActivity(){
+  var b=document.getElementById('body');
+  var names={};(S.members||[]).forEach(function(m){names[m.user_id]=m.display_name});
+  var h='<h3>Recent activity</h3><div class="mut">The last 100 actions. Only the Speaker and Elders can see this.</div>';
+  if(!(S.audit||[]).length)h+='<div class="card mut">Nothing yet.</div>';
+  (S.audit||[]).forEach(function(a){
+    var when=new Date(a.at);
+    h+='<div class="card"><b>'+esc(names[a.user_id]||'Someone')+'</b> '+esc(DID[a.action]||a.action)+' '+esc(WHAT[a.table_name]||a.table_name)
+      +'<div class="mut">'+esc(when.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+' at '+when.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}))+'</div></div>';
+  });
+  b.innerHTML=h+wrapMsg();
+}
+
 /* ---------- people ---------- */
 var RX=[['pray','\uD83D\uDE4F','Praying'],['love','\u2764\uFE0F','Love'],['remember','\uD83D\uDCAD','I remember this']];
 var LG={msgs:[],timer:null};
