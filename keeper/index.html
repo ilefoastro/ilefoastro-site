@@ -219,6 +219,10 @@ function vRecords(){
   if(!S.claims.length)h+='<div class="card"><h3>No records yet</h3><p class="meta">Start with one elder and one statement. Ask for their agreement first.</p></div>';
   h+=S.claims.slice().sort(function(a,b){return b.createdAt-a.createdAt}).map(claimCard).join('');
   h+='<a class="b go" href="#record">Record a new account</a>';
+  h+='<div class="card noprint" style="margin-top:18px"><h3>Also from Ilefoastro</h3>'
+   +'<p class="meta"><a href="../family/"><b>Keeper Online</b></a><br>Share records with your family. Sign in on any phone.</p>'
+   +'<p class="meta"><a href="about.html"><b>The Ilefoastro Method</b></a><br>Record, Check, Preserve.</p>'
+   +'<p class="meta"><a href="https://ilefoastro.github.io/ilefoastro-site/"><b>Ilefoastro website</b></a><br>Books, notes and the story behind this app.</p></div>';
   return h;
 }
 function srcLine(s){
