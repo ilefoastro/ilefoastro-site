@@ -390,7 +390,7 @@ function viewAuth(mode){
     try{
       if(mode==='up'){
         var nm=cap(v('nm')),nl=cap(v('nl'));if(!nm)throw new Error('Please write your first name');if(!nl)throw new Error('Please write your last name');nm=nm+' '+nl;
-        var r=await sb.auth.signUp({email:em,password:pw,options:{data:{display_name:nm}}});
+        var r=await sb.auth.signUp({email:em,password:pw,options:{data:{display_name:nm},emailRedirectTo:location.origin+location.pathname}});
         if(r.error)throw r.error;
         if(!r.data.session){say('Account created. Check your email to confirm it, then sign in.');return viewAuth('in')}
         S.user=r.data.session.user;
@@ -717,11 +717,11 @@ async function wrOpen(sid,kind){
     var fd=new FormData();fd.append('audio',new File([bl],'voice.'+ext,{type:bl.type||('audio/'+ext)}));
     var r=await sb.functions.invoke('transcribe',{body:fd});
     if(r.error){var d='';try{var j=await r.error.context.json();d=j&&j.error?j.error:''}catch(e){}throw new Error(d||'The writing service is not reachable. Try again.')}
-    var yo=(r.data&&r.data.yo)||'',en=(r.data&&r.data.en)||'';
+    var yo=(r.data&&r.data.yo)||'',en=(r.data&&r.data.en)||'';var enErr=(r.data&&r.data.en_error)||'';
     if(!yo){box.innerHTML='<h3>Write it out</h3><div class="mut">Nothing could be heard clearly. Try a closer, quieter recording.</div><button class="sec" id="wrx">Close</button>';box.querySelector('#wrx').onclick=close;return}
     box.innerHTML='<h3>Write it out</h3><div class="wrl">Machine draft, not yet checked. Listen again and correct every word before you save.</div>'
       +'<div class="lab">Yorùbá</div>'+toneBar()+'<textarea id="wry" lang="yo">'+esc(yo)+'</textarea>'
-      +'<div class="lab">English</div><textarea id="wre" lang="en">'+esc(en)+'</textarea>'
+      +'<div class="lab">English</div><textarea id="wre" lang="en" placeholder="'+(en?'':'No English draft this time. Type it if you know it.')+'">'+esc(en)+'</textarea>'+(enErr?'<div class="wrl">English draft unavailable ('+esc(enErr)+').</div>':'')
       +'<label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0"><input type="checkbox" id="wrc" style="width:auto;margin-top:3px"><span>I listened to the recording and checked this writing.</span></label>'
       +'<div class="wrl">'+(kind==='m'?'Lounge talk is not evidence.':'The grade of the statement does not change. A written version is a help to read, not proof.')+'</div>'
       +'<div class="row" style="margin-top:12px"><button id="wrsv">Save</button><button class="sec" id="wrx">Cancel</button></div><div id="wrm" class="mut"></div>';
