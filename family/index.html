@@ -44,6 +44,7 @@ button.bad{background:var(--bad);color:#2a0606}
 .tbar .ib{margin:0;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--tx)}
 .tbar .tt{flex:1;text-align:center;font-weight:700;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.drawer .dh{padding-right:48px}.dx{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:40px;height:40px;border-radius:50%;margin:0;padding:0;background:#ffffff14;border:1px solid var(--line);color:var(--tx);font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:2}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}.scrim.open{opacity:1;pointer-events:auto}
 .drawer{position:fixed;top:0;bottom:0;left:0;width:min(84vw,320px);background:var(--card);border-right:1px solid var(--line);z-index:21;transform:translateX(-104%);transition:transform .22s;padding:calc(env(safe-area-inset-top) + 18px) 12px 24px;overflow-y:auto}.drawer.open{transform:none}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(106%);transition:transform .22s;padding:10px 12px calc(16px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}.sheet.open{transform:none}
@@ -180,10 +181,14 @@ function ico(k){return '<svg viewBox="0 0 24 24">'+IC[k]+'</svg>'}
 function topbar(t){return '<div class="tbar"><button class="ib" id="tbm" aria-label="Menu">'+ico('menu')+'</button><div class="tt">'+esc(t||'')+'</div><button class="ib" id="tbo" aria-label="More options">'+ico('more')+'</button></div>'}
 function layers(){
   if(document.getElementById('scrim'))return;
-  var sc=document.createElement('div');sc.id='scrim';sc.className='scrim';sc.onclick=closeAll;
+  var sc=document.createElement('div');sc.id='scrim';sc.className='scrim';sc.onclick=closeAll;sc.style.cursor='pointer';sc.addEventListener('touchend',function(e){e.preventDefault();closeAll()});
   var dr=document.createElement('div');dr.id='drw';dr.className='drawer';
   var sh=document.createElement('div');sh.id='sht';sh.className='sheet';
   document.body.appendChild(sc);document.body.appendChild(dr);document.body.appendChild(sh);
+  var tx=null,ty=null;dr.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+  dr.addEventListener('touchend',function(e){if(tx==null)return;var t=e.changedTouches[0],dx=t.clientX-tx,dy=Math.abs(t.clientY-ty);tx=null;if(dx<-60&&dy<60)closeAll()},{passive:true});
+  sh.addEventListener('touchstart',function(e){ty=e.touches[0].clientY},{passive:true});
+  sh.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(ty!=null&&t.clientY-ty>70)closeAll();ty=null},{passive:true});
 }
 function closeAll(){['scrim','drw','sht'].forEach(function(i){var e=document.getElementById(i);if(e)e.classList.remove('open')})}
 function bindBar(){layers();var a=document.getElementById('tbm'),b=document.getElementById('tbo');if(a)a.onclick=openDrawer;if(b)b.onclick=openSheet}
@@ -197,12 +202,12 @@ function toSettings(){stopLounge();stopBeat();S.fam=null;S.sel=null;S.prof=null;
 function openDrawer(){
   layers();var me=(S.fams&&S.fams[0])||{};
   var nm=me.display_name||(S.user&&S.user.user_metadata&&S.user.user_metadata.display_name)||'You';
-  var head='<div class="dh"><div class="big2">'+avx(me.avatar)+'</div><div style="min-width:0"><b>'+esc(nm)+'</b><div class="mut" style="overflow:hidden;text-overflow:ellipsis">'+esc((S.user&&S.user.email)||'')+'</div>'+(S.fam?'<div class="mut">'+esc(ROLE[S.role]||'')+(isFounder()?' · Founder':'')+'</div>':'')+'</div></div>';
+  var head='<button class="dx" id="dx" aria-label="Close menu">✕</button><div class="dh"><div class="big2">'+avx(me.avatar)+'</div><div style="min-width:0"><b>'+esc(nm)+'</b><div class="mut" style="overflow:hidden;text-overflow:ellipsis">'+esc((S.user&&S.user.email)||'')+'</div>'+(S.fam?'<div class="mut">'+esc(ROLE[S.role]||'')+(isFounder()?' · Founder':'')+'</div>':'')+'</div></div>';
   var items=[mItem('home','My families',toHome),mItem('gear','Settings',toSettings),
     mItem('key','Recent sign-ins',function(){toSettings();setTimeout(function(){var e=document.getElementById('rsc');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},700)}),
     mItem('info','About Family Keeper',function(){location.href='../keeper/about.html'}),
     mItem('out','Sign out',async function(){stopBeat();stopLounge();await pushDrop();await sb.auth.signOut();S.user=null;S.fams=[];S.fam=null;S.inSettings=false;viewAuth()},'dg')];
-  fillMenu(document.getElementById('drw'),items,head);
+  fillMenu(document.getElementById('drw'),items,head);var dx=document.getElementById('dx');if(dx)dx.onclick=closeAll;
   document.getElementById('scrim').classList.add('open');document.getElementById('drw').classList.add('open');
 }
 function jump(id,open){var e=document.getElementById(id);if(!e)return;if(open&&e.tagName==='DETAILS')e.open=true;setTimeout(function(){e.scrollIntoView({behavior:'smooth',block:'center'});var f=open&&e.querySelector?e.querySelector('input,textarea'):null;if(!f&&open&&(e.tagName==='INPUT'||e.tagName==='TEXTAREA'))f=e;if(f)try{f.focus({preventScroll:true})}catch(x){}},60)}
