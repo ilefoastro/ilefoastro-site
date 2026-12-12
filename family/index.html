@@ -180,15 +180,17 @@ var IC={menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',more:'<circle cx="5" cy="12" 
 function ico(k){return '<svg viewBox="0 0 24 24">'+IC[k]+'</svg>'}
 function topbar(t){return '<div class="tbar"><button class="ib" id="tbm" aria-label="Menu">'+ico('menu')+'</button><div class="tt">'+esc(t||'')+'</div><button class="ib" id="tbo" aria-label="More options">'+ico('more')+'</button></div>'}
 function layers(){
-  if(document.getElementById('scrim'))return;
-  var sc=document.createElement('div');sc.id='scrim';sc.className='scrim';sc.onclick=closeAll;sc.style.cursor='pointer';sc.addEventListener('touchend',function(e){e.preventDefault();closeAll()});
-  var dr=document.createElement('div');dr.id='drw';dr.className='drawer';
-  var sh=document.createElement('div');sh.id='sht';sh.className='sheet';
-  document.body.appendChild(sc);document.body.appendChild(dr);document.body.appendChild(sh);
-  var tx=null,ty=null;dr.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+  if(window.__lay)return;window.__lay=1;
+  function mk(id,cls){var e=document.getElementById(id);if(!e){e=document.createElement('div');e.id=id;e.className=cls;document.body.appendChild(e)}return e}
+  var sc=mk('scrim','scrim'),dr=mk('drw','drawer'),sh=mk('sht','sheet');
+  sc.style.cursor='pointer';sc.addEventListener('click',closeAll);
+  sc.addEventListener('touchend',function(e){e.preventDefault();closeAll()});
+  var tx=null,ty=null;
+  dr.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
   dr.addEventListener('touchend',function(e){if(tx==null)return;var t=e.changedTouches[0],dx=t.clientX-tx,dy=Math.abs(t.clientY-ty);tx=null;if(dx<-60&&dy<60)closeAll()},{passive:true});
-  sh.addEventListener('touchstart',function(e){ty=e.touches[0].clientY},{passive:true});
-  sh.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(ty!=null&&t.clientY-ty>70)closeAll();ty=null},{passive:true});
+  var sy=null;
+  sh.addEventListener('touchstart',function(e){sy=e.touches[0].clientY},{passive:true});
+  sh.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(sy!=null&&t.clientY-sy>70)closeAll();sy=null},{passive:true});
 }
 function closeAll(){['scrim','drw','sht'].forEach(function(i){var e=document.getElementById(i);if(e)e.classList.remove('open')})}
 function bindBar(){layers();var a=document.getElementById('tbm'),b=document.getElementById('tbo');if(a)a.onclick=openDrawer;if(b)b.onclick=openSheet}
