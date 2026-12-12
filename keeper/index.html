@@ -1,6 +1,4 @@
-<!doctype html>
-<html lang="en">
-<head>
+<!DOCTYPE html><html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14213d">
@@ -86,9 +84,15 @@ nav a[aria-current=page]{color:var(--ink);background:var(--bg);box-shadow:inset 
 .page .yo{font-size:1.05rem}
 .page .g{font-size:.8rem;color:#444}
 pre.t{margin:0;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));
+  z-index:20;width:56px;height:56px;border-radius:50%;border:0;background:var(--amber);color:var(--amber-ink);
+  font:inherit;font-size:2rem;line-height:1;font-weight:500;display:flex;align-items:center;justify-content:center;
+  text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.fab:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.fab[hidden]{display:none}
 @media print{
   body{background:#fff;padding:0}
-  nav,.top,.noprint,.toast{display:none!important}
+  nav,.top,.noprint,.toast,.fab{display:none!important}
   .page{border:0;padding:0}
 }
 </style>
@@ -97,12 +101,13 @@ pre.t{margin:0;white-space:pre-wrap;word-break:break-word;font-family:ui-monospa
 <div class="wrap">
   <div class="top noprint">
     <h1>Yoruba Family Keeper</h1>
-    <p class="sub" id="lead"></p>
+    <p class="sub" id="lead">Every statement shows who said it and how well it is checked.</p>
   </div>
   <main id="view" class="sec"></main>
 </div>
-<nav class="noprint" aria-label="Main"><div class="in" id="nav"></div></nav>
-<div class="toast" id="toast" hidden></div>
+<nav class="noprint" aria-label="Main"><div class="in" id="nav"><a href="#records" aria-current="page">Home</a><a href="#record">Record</a><a href="#check">Check</a><a href="#book">Preserve</a></div></nav>
+<a class="fab noprint" id="fab" href="#record" aria-label="Record a new account" title="Record a new account">+</a>
+<div class="toast" id="toast" hidden=""></div>
 <script>
 "use strict";
 /* ---------- storage (IndexedDB, stays on this phone) ---------- */
@@ -126,7 +131,7 @@ function putMeta(k,v){return tx('meta','readwrite',function(s){return s.put(v,k)
 function clearAll(){return Promise.all(['claims','media','meta'].map(function(n){return tx(n,'readwrite',function(s){return s.clear()})}))}
 
 /* ---------- state ---------- */
-var TABS=[['records','Records'],['record','Record'],['check','Check'],['book','Book']];
+var TABS=[['records','Home'],['record','Record'],['check','Check'],['book','Preserve']];
 var S={claims:[],family:'',lastBackup:0,sel:null,
   draft:{elder:'',place:'',date:today(),consent:false,text:'',yo:'',en:'',restricted:false},
   wd:{name:'',consent:false,stance:'agrees',words:''},
@@ -490,5 +495,10 @@ openDB().then(load).then(render).catch(function(){
 });
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 </script>
-</body>
-</html>
+
+
+<script>
+(function(){var f=document.getElementById('fab');function sync(){f.hidden=(location.hash==='#record')}
+window.addEventListener('hashchange',sync);sync()})();
+</script>
+</body></html>
