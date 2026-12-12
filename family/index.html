@@ -1,5 +1,4 @@
-<!doctype html>
-<html lang="en"><head>
+<!DOCTYPE html><html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Yoruba Family Keeper</title>
@@ -131,7 +130,7 @@ code{background:#0e1424;padding:2px 6px;border-radius:6px;word-break:break-all}
 .lgh{font-size:13px;color:var(--mut);margin:2px 0 4px}
 
 </style></head>
-<body><div class="wrap" id="app">Loading…</div>
+<body><div class="wrap" id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 var URL_='https://wckzvdwyqpafwkpjhhmv.supabase.co';
@@ -365,8 +364,9 @@ function viewAuth(mode){
   +'<button id="go">'+(mode==='up'?'Create account':'Sign in')+'</button>'
   +'<button class="sec" id="sw">'+(mode==='up'?'I have an account':'Create a new account')+'</button>'
   +(mode==='in'?'<button class="sec" id="fp">Forgot password?</button>':'')
-  +wrapMsg()+'</div>';
-  document.getElementById('sw').onclick=function(){say();viewAuth(mode==='up'?'in':'up')};
+  +wrapMsg()+'</div>'
+  +(PENDING?'':'<div class="mut" style="margin-top:12px">Anyone can create an account. Each family record stays private: you see a family only after its Speaker accepts you, or you start your own.</div>');
+  var swb=document.getElementById('sw');if(swb)swb.onclick=function(){say();viewAuth(mode==='up'?'in':'up')};
   var fp=document.getElementById('fp');
   if(fp)fp.onclick=async function(){
     var em=v('em');if(!em){say('','Type your email in the Email box first, then tap Forgot password.');return viewAuth('in')}
@@ -1143,4 +1143,5 @@ function bodyPeople(){
   var sh=document.getElementById('sh');if(sh)sh.onclick=function(){if(navigator.share)navigator.share({title:'Family invitation',url:S.invite});else cp.click()};
 }
 boot().catch(function(e){app.innerHTML='<div class="err">Could not start: '+esc(errText(e))+'</div>'});
-</script></body></html>
+</script>
+<div id="scrim" class="scrim"></div><div id="drw" class="drawer"></div><div id="sht" class="sheet"></div></body></html>
