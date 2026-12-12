@@ -1232,5 +1232,8 @@ function bodyPeople(){
   var sh=document.getElementById('sh');if(sh)sh.onclick=function(){if(navigator.share)navigator.share({title:'Family invitation',url:S.invite});else cp.click()};
 }
 boot().catch(function(e){app.innerHTML='<div class="err">Could not start: '+esc(errText(e))+'</div>'});
+
+/* opened from the About page's Install button */
+setTimeout(function(){try{if(/[?&]install=1/.test(location.search)&&!standalone()&&!DIP)doInstall()}catch(e){}},900);
 </script>
 <div id="scrim" class="scrim"></div><div id="drw" class="drawer"></div><div id="sht" class="sheet"></div></body></html>
