@@ -64,6 +64,11 @@ code{background:#0e1424;padding:2px 6px;border-radius:6px;word-break:break-all}
 .av{display:inline-block;width:1.6em;text-align:center}.shi{width:1.3em;height:1.3em;border-radius:50%;background:#000;object-fit:cover;vertical-align:middle;border:1px solid #c9a14a88}.big2 .shi{width:56px;height:56px}.big .shi{width:84px;height:84px;display:block;margin:0 auto;border-width:2px}.pwb{position:relative}.pwb input{padding-right:52px}.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:38px;border:0;background:transparent;color:var(--mut);font-size:20px;margin:0;padding:0;cursor:pointer;border-radius:8px}.eye.on{color:var(--gold)}.grp{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:18px 2px 2px}.cnt{color:var(--mut);font-size:13px}.big{font-size:56px;text-align:center;margin:8px 0}
 .emo{display:flex;flex-wrap:wrap;gap:6px}.emo button{margin:0;padding:6px 10px;font-size:22px;background:transparent;border:1px solid var(--line)}.emo button.on{border-color:var(--gold);background:#2a2410}
 .pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}.pgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#0e1424}
+.wr{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.wr>div{background:var(--bg);border:1px solid var(--line);border-radius:16px 16px 0 0;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.wr h3{margin:0 0 4px}.wr textarea{min-height:120px;width:100%}.wr .lab{font-size:13px;font-weight:700;color:var(--gold);margin:10px 0 4px}
+.tone{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tone button{width:auto;min-width:38px;padding:8px 10px;margin:0;background:var(--card);color:var(--tx);border:1px solid var(--line);font-size:17px}
+.wrl{font-size:12px;color:var(--mut);margin-top:4px}.wrl.ok{color:#6fcf97}
 .lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}.lb img{max-width:100%;max-height:70vh;border-radius:8px}
 .bar{height:8px;border-radius:4px;background:var(--gold);min-width:2px}
 .chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px}.chk input{width:auto;margin-top:4px}
@@ -655,6 +660,49 @@ function updPl(){Array.prototype.forEach.call(document.querySelectorAll('.vb'),f
 function plSeek(k,ev){var el=ev.currentTarget,r=el.getBoundingClientRect(),p=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width));
   if(PL.k!==k)plToggle(k);var a=PL.a;if(!a)return;
   var go=function(){if(isFinite(a.duration))a.currentTime=p*a.duration};if(a.readyState>0)go();else a.addEventListener('loadedmetadata',go,{once:true})}
+
+/* ---------- write out a voice note (machine draft, never evidence by itself) ---------- */
+var TONES=['ẹ','ọ','ṣ','à','á','è','é','ì','í','ò','ó','ù','ú','ń','Ẹ','Ọ','Ṣ'];
+function toneBar(){return '<div class="tone">'+TONES.map(function(c){return '<button type="button" data-t="'+c+'">'+c+'</button>'}).join('')+'</div>'}
+function wireTone(root,getEl){Array.prototype.forEach.call(root.querySelectorAll('[data-t]'),function(b){
+  b.onpointerdown=function(e){e.preventDefault()};
+  b.onclick=function(){var el=getEl();if(!el)return;var a=el.selectionStart==null?el.value.length:el.selectionStart,z=el.selectionEnd==null?a:el.selectionEnd;
+    el.value=el.value.slice(0,a)+b.dataset.t+el.value.slice(z);el.focus();try{el.setSelectionRange(a+1,a+1)}catch(e){}}})}
+async function wrOpen(sid){
+  var src=(S.sources||[]).find(function(x){return String(x.id)===String(sid)});if(!src||!src.url){toast('The recording is not ready. Try again in a moment.',1);return}
+  var m=document.createElement('div');m.className='wr';
+  m.innerHTML='<div><h3>Write it out</h3><div class="mut" id="wrs">Listening to the recording. This can take up to a minute.</div></div>';
+  document.body.appendChild(m);var box=m.firstChild,close=function(){m.remove()};
+  try{
+    var bl=await (await fetch(src.url)).blob();
+    if(bl.size>24*1024*1024)throw new Error('This recording is too big. Keep each clip under about 15 minutes.');
+    var ext=((src.media_path||'').split('.').pop()||'m4a').toLowerCase();
+    var fd=new FormData();fd.append('audio',new File([bl],'voice.'+ext,{type:bl.type||('audio/'+ext)}));
+    var r=await sb.functions.invoke('transcribe',{body:fd});
+    if(r.error){var d='';try{var j=await r.error.context.json();d=j&&j.error?j.error:''}catch(e){}throw new Error(d||'The writing service is not reachable. Try again.')}
+    var yo=(r.data&&r.data.yo)||'',en=(r.data&&r.data.en)||'';
+    if(!yo){box.innerHTML='<h3>Write it out</h3><div class="mut">Nothing could be heard clearly. Try a closer, quieter recording.</div><button class="sec" id="wrx">Close</button>';box.querySelector('#wrx').onclick=close;return}
+    box.innerHTML='<h3>Write it out</h3><div class="wrl">Machine draft, not yet checked. Listen again and correct every word before you save.</div>'
+      +'<div class="lab">Yorùbá</div>'+toneBar()+'<textarea id="wry" lang="yo">'+esc(yo)+'</textarea>'
+      +'<div class="lab">English</div><textarea id="wre" lang="en">'+esc(en)+'</textarea>'
+      +'<label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0"><input type="checkbox" id="wrc" style="width:auto;margin-top:3px"><span>I listened to the recording and checked this writing.</span></label>'
+      +'<div class="wrl">The grade of the statement does not change. A written version is a help to read, not proof.</div>'
+      +'<div class="row" style="margin-top:12px"><button id="wrsv">Save</button><button class="sec" id="wrx">Cancel</button></div><div id="wrm" class="mut"></div>';
+    var cur=box.querySelector('#wry');box.querySelector('#wre').onfocus=function(){cur=this};box.querySelector('#wry').onfocus=function(){cur=this};
+    wireTone(box,function(){return cur});box.querySelector('#wrx').onclick=close;
+    box.querySelector('#wrsv').onclick=async function(){
+      var y=box.querySelector('#wry').value.trim(),e=box.querySelector('#wre').value.trim(),ok=box.querySelector('#wrc').checked;
+      if(!y){box.querySelector('#wrm').textContent='The Yorùbá box is empty.';return}
+      var words=y+(e?'\n\nEnglish: '+e:''),mach=yo+(en?'\n\nEnglish: '+en:'');
+      var up={words:words,machine_words:src.machine_words||mach};
+      try{
+        var q=await sb.from('sources').update(Object.assign({words_checked:ok},up)).eq('id',src.id);
+        if(q.error&&/words_checked/i.test(errText(q.error)))q=await sb.from('sources').update(up).eq('id',src.id);
+        if(q.error)throw q.error;
+        close();toast(ok?'Saved as checked.':'Saved as a machine draft.');await loadDetail();viewThread()
+      }catch(er){box.querySelector('#wrm').textContent='Could not save: '+errText(er)+'. Only the person who added this voice, or a Speaker, can write it out.'}}
+  }catch(er){box.innerHTML='<h3>Write it out</h3><div class="mut">'+esc(errText(er))+'</div><button class="sec" id="wrx" style="margin-top:12px">Close</button>';box.querySelector('#wrx').onclick=close}
+}
 function voiceHtml(k,url,dur){VK[k]=VK[k]||{};VK[k].url=url;if(dur&&!VK[k].dur)VK[k].dur=dur;
   return '<div class="vb" data-k="'+k+'"><button class="vp" data-vp="'+k+'">▶</button><div class="wf" data-wf="'+k+'">'+wave(k)+'</div><span class="vd"></span><button class="vs" data-vs="'+k+'">'+PL.sp+'×</button></div>'}
 function wireVoices(root){
@@ -842,7 +890,7 @@ function viewThread(){
     var s=it.s,mine=s.created_by===S.user.id,voice=!!s.media_path;
     h+='<div class="bb '+(mine?'out':'in')+'" id="b-'+s.id+'" data-bid="'+s.id+'">'+quoteHtml(s.reply_to,pool)
     +'<div class="bn">'+(voice?'🎤 ':(s.kind==='doc'?'📄 ':''))+esc(s.person_name)+'<span class="stc">'+(s.kind==='doc'?'document':(s.stance==='agrees'?'agrees':'told it'))+'</span></div>'
-    +(voice?voiceHtml('s'+s.id,s.url||''):'')+(s.words?'<div class="bt">'+esc(s.words)+'</div>':'')
+    +(voice?voiceHtml('s'+s.id,s.url||''):'')+(s.words?'<div class="bt">'+esc(s.words)+'</div>':'')+(voice&&s.machine_words?'<div class="wrl'+(s.words_checked?' ok':'')+'">'+(s.words_checked?'✓ Written version checked by a person':'Machine draft, not yet checked')+'</div>':'')+(voice&&canAdd&&s.url&&(s.created_by===S.user.id||S.role==='speaker')?'<div class="wrl"><span class="rpl" data-wr="'+s.id+'">'+(s.words?'Write it out again':'Write it out')+'</span></div>':'')
     +'<div class="bm">'+(canAdd?'<span class="rpl" data-rp="'+s.id+'">Reply</span>':'')+(s.created_by!==s.created_by?'':'')+(!mine&&s.created_by?'added by '+esc(who(s.created_by))+' · ':'')+esc(tclock(s.created_at))+'</div></div>'});
   (S.pend||[]).forEach(function(q){h+='<div class="bb out"><div class="bn">🎤 '+esc(q.person)+'<span class="stc">waiting to upload</span></div><div class="mut">Saved on this phone. Not in the family record yet.</div><div class="bm"><span class="rpl" data-q="'+q.id+'">Upload now</span> ⏳</div></div>'});
   h+='</div>';
@@ -851,7 +899,7 @@ function viewThread(){
   var $=function(id){return document.getElementById(id)};
   $('tb').onclick=function(){plStop();vrAbort();S.sel=null;RP=null;say();viewFam()};
   $('tmo').onclick=thMenu;
-  wireBubbles($('thr'),pool);wireVoices($('thr'));
+  wireBubbles($('thr'),pool);wireVoices($('thr'));Array.prototype.forEach.call(document.querySelectorAll('[data-wr]'),function(el){el.onclick=function(){wrOpen(el.dataset.wr)}});
   if(canAdd)wireComposer(THC);else cmpFit();
   Array.prototype.forEach.call(document.querySelectorAll('[data-rx]'),function(el){el.onclick=async function(){try{var k=el.dataset.rx,mine=S.rx.some(function(x){return x.kind===k&&x.user_id===S.user.id});
     var q=mine?await sb.from('claim_reactions').delete().eq('claim_id',c.id).eq('user_id',S.user.id).eq('kind',k):await sb.from('claim_reactions').insert({claim_id:c.id,user_id:S.user.id,kind:k});
