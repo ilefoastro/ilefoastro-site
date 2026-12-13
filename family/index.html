@@ -296,6 +296,7 @@ function menuItems(){
   }else if(S.tab==='pp'){
     m.push(mItem('srch','Search people',function(){jump('pq',true)}));
     if(S.role==='speaker'&&famReqs(S.fam.family_id).length)m.push(mItem('bell','Join requests ('+famReqs(S.fam.family_id).length+')',function(){jump('jrq')}));
+    if(S.role==='speaker')m.push(mItem('key','Request history',function(){jump('rqh',true)}));
     if(S.role==='speaker')m.push(mItem('plus','Invite someone',function(){jump('invd',true)}));
   }
   if(S.role==='speaker'&&S.fam&&S.fam.families)m.push(mItem('copy','Copy family code ('+S.fam.families.code+')',function(){try{navigator.clipboard.writeText(S.fam.families.code)}catch(e){}}));
@@ -305,6 +306,15 @@ function openSheet(){
   fillMenu(document.getElementById('sht'),items,'<div class="gh"></div>');
   document.getElementById('scrim').classList.add('open');document.getElementById('sht').classList.add('open');
 }
+async function loadReqHist(el){
+  if(!el)return;
+  try{var r=await sb.from('join_request_log').select('display_name,event,by_name,created_at').eq('family_id',S.fam.family_id).order('created_at',{ascending:false}).limit(60);
+    if(r.error)throw r.error;
+    var rows=r.data||[];
+    if(!rows.length){el.innerHTML='No requests yet.';return}
+    var L={asked:'asked to join',approved:'was approved',declined:'was declined',cancelled:'cancelled the request',closed:'request closed'},C={asked:'#f2efe6',approved:'#3ecf8e',declined:'#ff6b6b',cancelled:'#a9b0c4',closed:'#a9b0c4'};
+    el.innerHTML=rows.map(function(x){return '<div style="padding:8px 0;border-top:1px solid var(--line)"><b style="color:'+(C[x.event]||'#f2efe6')+'">'+esc(x.display_name||'Someone')+'</b> '+esc(L[x.event]||x.event)+(x.by_name&&x.event!=='asked'?' <span class="mut">by '+esc(x.by_name)+'</span>':'')+'<div class="mut" style="font-size:13px">'+esc(tstamp(x.created_at))+'</div></div>'}).join('')
+  }catch(e){el.innerHTML='Not ready yet. Run the newest SQL file (ilefoastro_history_8.sql) in Supabase.'}}
 function reqAgo(t){var a=ago(t);return a==='online now'?'just now':a}
 function lrGet(){try{return localStorage.getItem('lr_'+S.fam.family_id)}catch(e){return null}}
 function lrSet(){try{localStorage.setItem('lr_'+S.fam.family_id,new Date().toISOString())}catch(e){}}
@@ -820,12 +830,14 @@ async function wrOpen(sid,kind){
       var base={};base[TXT]=txt;
       var full=Object.assign({machine_words:src.machine_words||mach,words_checked:ok},base);
       try{
-        var q=await sb.from(TBL).update(full).eq('id',src.id);
-        if(q.error&&/machine_words|words_checked/i.test(errText(q.error)))q=await sb.from(TBL).update(base).eq('id',src.id);
+        var q=await sb.rpc('write_out',{p_kind:kind,p_id:String(src.id),p_text:txt,p_machine:src.machine_words||mach,p_checked:ok});
+        if(q.error&&/function|schema cache|does not exist/i.test(errText(q.error))){
+          q=await sb.from(TBL).update(full).eq('id',src.id);
+          if(q.error&&/machine_words|words_checked/i.test(errText(q.error)))q=await sb.from(TBL).update(base).eq('id',src.id)}
         if(q.error)throw q.error;
         close();toast(ok?'Saved as checked.':'Saved as a machine draft.');
         if(kind==='m'){await loadLounge();drawLounge(true)}else{await loadDetail();viewThread()}
-      }catch(er){box.querySelector('#wrm').textContent='Could not save: '+errText(er)+'. Only the person who added this voice, or a Speaker, can write it out.'}}
+      }catch(er){box.querySelector('#wrm').textContent='Could not save: '+errText(er)+'. If it keeps failing, ask the Speaker to run the newest SQL file.'}}
   }catch(er){box.innerHTML='<h3>Write it out</h3><div class="mut">'+esc(errText(er))+'</div><button class="sec" id="wrx" style="margin-top:12px">Close</button>';box.querySelector('#wrx').onclick=close}
 }
 
@@ -1023,7 +1035,7 @@ function viewThread(){
     var s=it.s,mine=s.created_by===S.user.id,voice=!!s.media_path;
     h+='<div class="bb '+(mine?'out':'in')+'" id="b-'+s.id+'" data-bid="'+s.id+'">'+quoteHtml(s.reply_to,pool)
     +'<div class="bn">'+(voice?'🎤 ':(s.kind==='doc'?'📄 ':''))+esc(s.person_name)+'<span class="stc">'+(s.kind==='doc'?'document':(s.stance==='agrees'?'agrees':'told it'))+'</span></div>'
-    +(voice?voiceHtml('s'+s.id,s.url||''):'')+(s.words?'<div class="bt">'+esc(s.words)+'</div>':'')+(voice&&s.machine_words?'<div class="wrl'+(s.words_checked?' ok':'')+'">'+(s.words_checked?'✓ Written version checked by a person':'Machine draft, not yet checked')+'</div>':'')+(voice&&canAdd&&s.url&&(s.created_by===S.user.id||S.role==='speaker')?'<div class="wrl"><span class="rpl" data-wr="'+s.id+'">'+(s.words?'Write it out again':'Write it out')+'</span></div>':'')
+    +(voice?voiceHtml('s'+s.id,s.url||''):'')+(s.words?'<div class="bt">'+esc(s.words)+'</div>':'')+(voice&&s.machine_words?'<div class="wrl'+(s.words_checked?' ok':'')+'">'+(s.words_checked?'✓ Written version checked by a person':'Machine draft, not yet checked')+'</div>':'')+(voice&&canAdd&&s.url?'<div class="wrl"><span class="rpl" data-wr="'+s.id+'">'+(s.words?'Write it out again':'Write it out')+'</span></div>':'')
     +'<div class="bm">'+(canAdd?'<span class="rpl" data-rp="'+s.id+'">Reply</span>':'')+(s.created_by!==s.created_by?'':'')+(!mine&&s.created_by?'added by '+esc(who(s.created_by))+' · ':'')+esc(tstamp(s.created_at))+'</div></div>'});
   (S.pend||[]).forEach(function(q){h+='<div class="bb out"><div class="bn">🎤 '+esc(q.person)+'<span class="stc">waiting to upload</span></div><div class="mut">Saved on this phone. Not in the family record yet.</div><div class="bm"><span class="rpl" data-q="'+q.id+'">Upload now</span> ⏳</div></div>'});
   h+='</div>';
@@ -1105,7 +1117,7 @@ function drawLounge(force,toBottom){
     var mine=m.sender_id===S.user.id;
     h+='<div class="bb '+(mine?'out':'in')+'" id="b-'+m.id+'" data-bid="'+m.id+'">'+quoteHtml(m.reply_to,pool)
     +(mine?'':'<div class="bn">'+avh(mavatar(m.sender_id))+esc(who(m.sender_id))+'</div>')
-    +(m.media_path?voiceHtml('m'+m.id,m.url||''):'')+(m.body?'<div class="bt">'+esc(m.body)+'</div>':'')+(m.media_path&&m.machine_words?'<div class="wrl'+(m.words_checked?' ok':'')+'">'+(m.words_checked?'✓ Written version checked by a person':'Machine draft, not yet checked')+'</div>':'')+(m.media_path&&m.url&&(mine||S.role==='speaker')?'<div class="wrl"><span class="rpl" data-wr="'+m.id+'">'+(m.body?'Write it out again':'Write it out')+'</span></div>':'')
+    +(m.media_path?voiceHtml('m'+m.id,m.url||''):'')+(m.body?'<div class="bt">'+esc(m.body)+'</div>':'')+(m.media_path&&m.machine_words?'<div class="wrl'+(m.words_checked?' ok':'')+'">'+(m.words_checked?'✓ Written version checked by a person':'Machine draft, not yet checked')+'</div>':'')+(m.media_path&&m.url?'<div class="wrl"><span class="rpl" data-wr="'+m.id+'">'+(m.body?'Write it out again':'Write it out')+'</span></div>':'')
     +'<div class="bm"><span class="rpl" data-rp="'+m.id+'">Reply</span>'+((mine||S.role==='speaker')?'<span class="rpl" data-dm="'+m.id+'">Delete</span>':'')+esc(tstamp(m.created_at))+'</div></div>'});
   el.innerHTML=h;wireBubbles(el,pool);wireVoices(el);Array.prototype.forEach.call(el.querySelectorAll('.cph'),function(im){im.onclick=function(){var d=document.createElement('div');d.className='mdl';d.style.alignItems='center';d.innerHTML='<img src="'+im.dataset.big+'" style="max-width:96vw;max-height:90vh;border-radius:10px">';d.onclick=function(){d.remove()};document.body.appendChild(d)}});Array.prototype.forEach.call(el.querySelectorAll('[data-wr]'),function(x){x.onclick=function(){wrOpen(x.dataset.wr,'m')}});
   Array.prototype.forEach.call(el.querySelectorAll('[data-dm]'),function(x){x.onclick=async function(){
@@ -1444,6 +1456,7 @@ function bodyPeople(){
   var fnd=S.members.filter(isFounderM)[0];
   h=h.replace('<h3>Family members</h3>','<div class="card" style="text-align:center;background:linear-gradient(160deg,#1c2238,#14192b);border-color:#c9a14a55"><div style="font-size:30px">\uD83D\uDC51</div><div style="font-weight:700;margin-top:2px">'+(fnd?esc(fnd.display_name):'The founder')+'</div><div class="mut">Founder of the '+esc(S.fam.families.surname)+' family</div><div style="margin-top:10px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap"><span class="badge gC">'+act.length+' members</span>'+['speaker','elder','witness','reader'].filter(function(r){return cnt[r]}).map(function(r){return '<span class="badge gN">'+cnt[r]+' '+ROLE[r]+(cnt[r]>1?'s':'')+'</span>'}).join('')+'</div></div><h3>Family members</h3>');
   var rqs=S.role==='speaker'?famReqs(S.fam.family_id):[];
+  if(S.role==='speaker')h='<details id="rqh" class="card"><summary><b>Request history</b> <span class="mut">who asked to join, and what you decided</span></summary><div id="rqhb" class="mut" style="margin-top:10px">Loading…</div></details>'+h;
   if(rqs.length){var rh='<h3 id="jrq">Asking to join ('+rqs.length+')</h3>';
     rqs.forEach(function(x){rh+='<div class="card"><b>'+esc(x.display_name)+'</b><div class="mut">asked '+esc(reqAgo(x.created_at))+'. Only approve someone you know.</div>'
       +'<label>Give them the role</label><select data-jr="'+x.id+'"><option value="witness">Witness</option><option value="reader">Reader</option><option value="elder">Elder</option>'+(isFounder()?'<option value="speaker">Speaker</option>':'')+'</select>'
@@ -1478,7 +1491,8 @@ function bodyPeople(){
   Array.prototype.forEach.call(b.querySelectorAll('[data-ja],[data-jd]'),function(el){el.onclick=async function(){
     var yes=!!el.dataset.ja,id=el.dataset.ja||el.dataset.jd;
     try{var sel=b.querySelector('[data-jr="'+id+'"]');var r=await sb.rpc('decide_join',{p_request:id,p_approve:yes,p_role:sel?sel.value:'reader'});if(r.error)throw r.error;
-      await loadPeople();say(yes?'Approved. They can now open the family.':'Request declined.');viewFam()}catch(e){say('',errText(e));viewFam()}}});
+      await loadPeople();await loadJr();say(yes?'Approved. They can now open the family.':'Request declined.');viewFam();window.scrollTo(0,0);toast(yes?'✓ Approved. They can now open the family.':'Request declined.')}catch(e){say('',errText(e));viewFam();window.scrollTo(0,0);toast(errText(e),1)}}});
+  var rqh=b.querySelector('#rqh');if(rqh)rqh.ontoggle=function(){if(rqh.open)loadReqHist(rqh.querySelector('#rqhb'))};
   var mi=document.getElementById('mi');
   if(mi)mi.onclick=async function(){
     try{var r=await sb.rpc('create_invite',{p_family:S.fam.family_id,p_role:v('ir'),p_days:7});if(r.error)throw r.error;
