@@ -218,7 +218,7 @@ function paintBadges(){
   var t=reqTotal().n+(S.owner?(S.newPpl||0):0);
   Array.prototype.forEach.call(document.querySelectorAll('#tbm'),function(b){var o=b.querySelector('.rb');if(o)o.remove();if(t){var i=document.createElement('i');i.className='rb';i.textContent=t>99?'99+':t;b.appendChild(i)}});
 }
-async function pollNotices(){
+async function pollNotices(){ensureUsername();
   if(!S.user||!sb)return;
   try{var before=reqTotal().n;await loadJr();
     if(S.owner){var seen='';try{seen=localStorage.getItem('fk_su_seen')||''}catch(e){}
@@ -421,7 +421,7 @@ function viewAuth(mode){
   app.innerHTML='<h1>Yoruba Family Keeper</h1><div class="mut">Whole-family version. Sign in to keep and read your family record.</div>'+installHtml()
   +(PENDING?'<div class="card">You were invited. Sign in or create an account, then the invitation will be accepted.</div>':'')
   +'<div class="card">'
-  +(mode==='up'?'<label>First name</label><input id="nm" autocomplete="given-name"><label>Other name (optional)</label><input id="nmo" autocomplete="additional-name"><label>Surname</label><input id="nl" autocomplete="family-name">':'')
+  +(mode==='up'?'<label>Username (shown in Community)</label><input id="unm" maxlength="24" autocomplete="username" placeholder="for example Ilefoastro"><label>First name</label><input id="nm" autocomplete="given-name"><label>Other name (optional)</label><input id="nmo" autocomplete="additional-name"><label>Surname</label><input id="nl" autocomplete="family-name">':'')
   +'<label>Email</label><input id="em" type="email" autocomplete="email">'
   +'<label>Password (at least 8 characters)</label><input id="pw" type="password" autocomplete="'+(mode==='up'?'new-password':'current-password')+'">'
   +'<button id="go">'+(mode==='up'?'Create account':'Sign in')+'</button>'
@@ -441,8 +441,8 @@ function viewAuth(mode){
     say();var em=v('em'),pw=document.getElementById('pw').value;
     try{
       if(mode==='up'){
-        var nm=cap(v('nm')),nl=cap(v('nl'));if(!nm)throw new Error('Please write your first name');if(!nl)throw new Error('Please write your last name');nm=nm+(v('nmo')?' '+cap(v('nmo')):'')+' '+nl;
-        var r=await sb.auth.signUp({email:em,password:pw,options:{data:{display_name:nm},emailRedirectTo:location.origin+location.pathname}});
+        var nm=cap(v('nm')),nl=cap(v('nl'));if(!nm)throw new Error('Please write your first name');if(!nl)throw new Error('Please write your last name');nm=nm+(v('nmo')?' '+cap(v('nmo')):'')+' '+nl;var un=v('unm').replace(/\s+/g,' ').trim();if(un.length<3)throw new Error('Please choose a username of at least 3 letters');window.__un=un;
+        var r=await sb.auth.signUp({email:em,password:pw,options:{data:{display_name:nm,brand:window.__un||null},emailRedirectTo:location.origin+location.pathname}});
         if(r.error)throw r.error;
         if(!r.data.session){say('Account created. Check your email to confirm it, then sign in.');return viewAuth('in')}
         S.user=r.data.session.user;
@@ -607,7 +607,7 @@ async function viewSettings(){
   +'<h3>Your picture</h3><div class="big" id="avp">'+avx(cur)+'</div><div class="emo" id="emo">'+EMO.map(function(e){return '<button data-e="'+e+'" class="'+(e===cur?'on':'')+'">'+e+'</button>'}).join('')+'</div>'
   +(S.owner?'<button class="sec" id="shb">\uD83D\uDEE1\uFE0F Use my shield</button>':'')
   +'<label>Or type your own emoji</label><input id="ec" maxlength="6" value="'+esc(cur)+'">'
-  +'<h3 style="margin-top:18px">Your name</h3><label>First name</label><input id="sn2" value="'+esc(nm.split(/\s+/)[0]||'')+'"><label>Other name (optional)</label><input id="sn4" value="'+esc(nm.split(/\s+/).slice(1,-1).join(' '))+'"><label>Surname</label><input id="sn3" value="'+esc(nm.split(/\s+/).length>1?nm.split(/\s+/).slice(-1)[0]:'')+'"><label>My brand name (optional)</label><input id="sbr" maxlength="40" value="'+esc((S.user&&S.user.user_metadata&&S.user.user_metadata.brand)||'')+'">'
+  +'<h3 style="margin-top:18px">Your name</h3><label>First name</label><input id="sn2" value="'+esc(nm.split(/\s+/)[0]||'')+'"><label>Other name (optional)</label><input id="sn4" value="'+esc(nm.split(/\s+/).slice(1,-1).join(' '))+'"><label>Surname</label><input id="sn3" value="'+esc(nm.split(/\s+/).length>1?nm.split(/\s+/).slice(-1)[0]:'')+'"><label>Username / brand name (shown in Community)</label><input id="sbr" maxlength="24" value="'+esc((S.user&&S.user.user_metadata&&S.user.user_metadata.brand)||'')+'">'
   +'<h3 style="margin-top:18px">Your email</h3><div class="mut">Now: '+esc(S.user.email)+'</div><label>New email (leave empty to keep it)</label><input id="se" type="email">'
   +'<h3 style="margin-top:18px">New password</h3><label>At least 8 characters (leave empty to keep it)</label><input id="sp2" type="password" autocomplete="new-password">';
   var sp=S.fams.filter(function(m){return m.role==='speaker'});
@@ -640,7 +640,7 @@ async function viewSettings(){
       var chk=await sb.auth.signInWithPassword({email:S.user.email,password:pw0});if(chk.error)throw new Error('The current password is not right. Use "Forgot password" below if needed.');
       var n=cap(v('sn2')+' '+(v('sn4')?v('sn4')+' ':'')+v('sn3'));if(!v('sn2')||!v('sn3'))throw new Error('Please write your first name and your surname');
       var r=await sb.from('profiles').update({display_name:n}).eq('id',S.user.id);if(r.error)throw r.error;
-      await sb.auth.updateUser({data:{display_name:n,brand:cap(v('sbr'))||null}});try{await sb.from('member_brands').upsert({user_id:S.user.id,brand:cap(v('sbr'))||null,updated_at:new Date().toISOString()})}catch(e){}
+      await sb.auth.updateUser({data:{display_name:n,brand:v('sbr').trim()||null}});var ub=await sb.from('member_brands').upsert({user_id:S.user.id,brand:v('sbr').trim()||null,updated_at:new Date().toISOString()});if(ub.error)throw new Error(/duplicate|unique/i.test(ub.error.message||'')?'That username is taken. Please choose another one.':friendly(ub.error));S.brands=S.brands||{};S.brands[S.user.id]=v('sbr').trim();
       var up={display_name:n};var av2=$('ec').value.trim();up.avatar=av2||null;
       r=await sb.from('members').update(up).eq('user_id',S.user.id);if(r.error)throw r.error;
       for(var i=0;i<sp.length;i++){var sn=cap(v2('[data-f="'+i+'s"]'));if(!sn)throw new Error('The family name cannot be empty');
@@ -1149,6 +1149,8 @@ async function cmLoad(){
   var r=await sb.from('community_messages').select('id,sender_id,sender_name,sender_avatar,body,media_path,reply_to,hidden,created_at').order('created_at',{ascending:false}).limit(100);
   if(r.error){CM.err=cmErr(r.error);return}
   CM.msgs=(r.data||[]).reverse();
+  try{await loadBrands()}catch(e){}
+  CM.msgs.forEach(function(m){var b=brandOf(m.sender_id);if(b)m.sender_name=b});
   var need=CM.msgs.filter(function(m){return m.media_path&&(!CM.urls[m.media_path]||CM.urls[m.media_path].exp<Date.now())}).map(function(m){return m.media_path});
   if(need.length){try{var su=await sb.storage.from('community').createSignedUrls(need,3600);((su&&su.data)||[]).forEach(function(x){CM.urls[x.path]={url:x.signedUrl,exp:Date.now()+50*60000}})}catch(e){}}
   CM.msgs.forEach(function(m){if(m.media_path&&CM.urls[m.media_path])m.url=CM.urls[m.media_path].url})}
@@ -1172,7 +1174,7 @@ function cmDraw(force,toBottom){
   var sig=CM.msgs.map(function(m){return m.id+(m.hidden?'h':'')}).join(',');
   if(!force&&CM.sig===sig)return;CM.sig=sig;
   var near=(window.innerHeight+window.scrollY)>=document.body.scrollHeight-160;
-  var pool={};CM.msgs.forEach(function(m){pool[m.id]={kind:'msg',name:m.sender_name,snip:m.media_path?'🎤 Voice note':m.body}});
+  var pool={};CM.msgs.forEach(function(m){pool[m.id]={kind:'msg',name:m.sender_name,snip:m.media_path?(/\.(jpe?g|png|webp)$/i.test(m.media_path)?'📷 Photo'+(m.body?': '+m.body:''):'🎤 Voice note'):m.body}});
   var h='',last='';
   if(!CM.msgs.length)h='<div class="card mut">No messages yet. Say hello to the Community.</div>';
   CM.msgs.forEach(function(m){
@@ -1358,6 +1360,24 @@ function bodyActivity(){
 /* ---------- people ---------- */
 var RX=[['pray','\uD83D\uDE4F','Praying'],['love','\u2764\uFE0F','Love'],['remember','\uD83D\uDCAD','I remember this']];
 var LG={msgs:[],timer:null};
+
+async function ensureUsername(){
+  if(!S.user||S.unAsked)return;
+  try{await loadBrands();var mine=brandOf(S.user.id);
+    var meta=(S.user.user_metadata&&S.user.user_metadata.brand)||'';
+    if(!mine&&meta){var u=await sb.from('member_brands').upsert({user_id:S.user.id,brand:meta});if(!u.error){S.brands[S.user.id]=meta;return}}
+    if(mine)return;
+    S.unAsked=1;
+    var d=document.createElement('div');d.className='mdl';
+    d.innerHTML='<div class="card"><h3>Choose your username</h3><div class="mut">This is the name people see in the Community instead of your full name. You can change it later in Settings.</div><label>Username</label><input id="unq" maxlength="24" placeholder="for example Ilefoastro"><div id="une" style="color:var(--bad);min-height:20px"></div><div class="row"><button id="uns">Save username</button><button class="sec" id="unl">Later</button></div></div>';
+    document.body.appendChild(d);
+    d.querySelector('#unl').onclick=function(){d.remove()};
+    d.querySelector('#uns').onclick=async function(){var v1=d.querySelector('#unq').value.replace(/\s+/g,' ').trim();if(v1.length<3){d.querySelector('#une').textContent='Please use at least 3 letters.';return}
+      var r=await sb.from('member_brands').upsert({user_id:S.user.id,brand:v1});
+      if(r.error){d.querySelector('#une').textContent=/duplicate|unique/i.test(r.error.message||'')?'That username is taken. Please choose another one.':friendly(r.error);return}
+      try{await sb.auth.updateUser({data:{brand:v1}})}catch(e){}
+      S.brands[S.user.id]=v1;d.remove();toast('Username saved')};
+  }catch(e){}}
 async function loadBrands(){try{var q=await sb.from('member_brands').select('user_id,brand');S.brands={};(q.data||[]).forEach(function(x){if(x.brand)S.brands[x.user_id]=x.brand})}catch(e){S.brands=S.brands||{}}}
 function brandOf(uid){return (S.brands&&S.brands[uid])||''}
 async function loadPeople(){loadBrands().then(function(){try{if(S.tab==='pp'&&S.fam&&!S.prof&&document.getElementById('body')&&!document.activeElement.matches('input,select,textarea'))viewFam()}catch(e){}});
