@@ -637,7 +637,7 @@ async function viewSettings(){
       var chk=await sb.auth.signInWithPassword({email:S.user.email,password:pw0});if(chk.error)throw new Error('The current password is not right. Use "Forgot password" below if needed.');
       var n=cap(v('sn2')+' '+(v('sn4')?v('sn4')+' ':'')+v('sn3'));if(!v('sn2')||!v('sn3'))throw new Error('Please write your first name and your surname');
       var r=await sb.from('profiles').update({display_name:n}).eq('id',S.user.id);if(r.error)throw r.error;
-      await sb.auth.updateUser({data:{display_name:n,brand:cap(v('sbr'))||null}});
+      await sb.auth.updateUser({data:{display_name:n,brand:cap(v('sbr'))||null}});try{await sb.from('member_brands').upsert({user_id:S.user.id,brand:cap(v('sbr'))||null,updated_at:new Date().toISOString()})}catch(e){}
       var up={display_name:n};var av2=$('ec').value.trim();up.avatar=av2||null;
       r=await sb.from('members').update(up).eq('user_id',S.user.id);if(r.error)throw r.error;
       for(var i=0;i<sp.length;i++){var sn=cap(v2('[data-f="'+i+'s"]'));if(!sn)throw new Error('The family name cannot be empty');
@@ -1350,7 +1350,9 @@ function bodyActivity(){
 /* ---------- people ---------- */
 var RX=[['pray','\uD83D\uDE4F','Praying'],['love','\u2764\uFE0F','Love'],['remember','\uD83D\uDCAD','I remember this']];
 var LG={msgs:[],timer:null};
-async function loadPeople(){
+async function loadBrands(){try{var q=await sb.from('member_brands').select('user_id,brand');S.brands={};(q.data||[]).forEach(function(x){if(x.brand)S.brands[x.user_id]=x.brand})}catch(e){S.brands=S.brands||{}}}
+function brandOf(uid){return (S.brands&&S.brands[uid])||''}
+async function loadPeople(){loadBrands().then(function(){try{if(S.tab==='pp'&&S.fam&&!S.prof&&document.getElementById('body')&&!document.activeElement.matches('input,select,textarea'))viewFam()}catch(e){}});
   var r=await sb.from('members').select('id,user_id,display_name,avatar,role,status,joined_at,approved_by,approved_via,relation').eq('family_id',S.fam.family_id).order('joined_at');
   if(r.error)r=await sb.from('members').select('id,user_id,display_name,avatar,role,status,joined_at,approved_by,approved_via').eq('family_id',S.fam.family_id).order('joined_at');
   if(r.error)r=await sb.from('members').select('id,user_id,display_name,avatar,role,status,joined_at').eq('family_id',S.fam.family_id).order('joined_at');
@@ -1376,7 +1378,7 @@ async function openProfile(m){
 }
 function bodyProfile(){
   var m=S.prof,b=document.getElementById('body');
-  b.innerHTML='<button class="sec" id="pb">← People</button><div class="card"><div class="big">'+avx(m.avatar)+'</div><h2 style="text-align:center;margin:4px 0">'+esc(m.display_name)+'</h2><div style="text-align:center"><span class="badge gC">'+esc(ROLE[m.role])+'</span>'+(m.relation?'<div class="mut" style="margin-top:6px">'+esc(m.relation)+'</div>':'')+'</div>'
+  b.innerHTML='<button class="sec" id="pb">← People</button><div class="card"><div class="big">'+avx(m.avatar)+'</div><h2 style="text-align:center;margin:4px 0">'+esc(m.display_name)+'</h2>'+(brandOf(m.user_id)?'<div style="text-align:center;color:var(--gold);font-weight:600">'+esc(brandOf(m.user_id))+'</div>':'')+'<div style="text-align:center"><span class="badge gC">'+esc(ROLE[m.role])+'</span>'+(m.relation?'<div class="mut" style="margin-top:6px">'+esc(m.relation)+'</div>':'')+'</div>'
   +'<div class="card"><b>Joined</b><div class="mut">'+esc(m.joined_at?new Date(m.joined_at).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}):'')+'</div>'+(letIn(m)?'<div class="mut" style="margin-top:4px">'+esc(letIn(m))+'</div>':'')+'</div>'
   +'<div class="card"><b>Last active</b><div class="mut">'+esc(ago(S.pres&&S.pres[m.user_id]))+'</div></div>'
   +(S.psi?'<div class="card"><b>Recent sign-ins</b>'+siList(S.psi)+'</div>':'')
@@ -1401,7 +1403,7 @@ function bodyPeople(){
   S.members.forEach(function(m,mi){
     if(S.pq&&(m.display_name||'').toLowerCase().indexOf(S.pq)<0)return;
     var fm=isFounderM(m),li=letIn(m),canM=S.role==='speaker'&&!fm&&(isFounder()||m.role!=='speaker');
-    h+='<div class="card"><div class="item" data-pf="'+mi+'">'+av(m)+'<b>'+esc(m.display_name)+'</b> '+(fm?'<span class="badge" style="background:linear-gradient(135deg,#f3d27a,#c9a14a);color:#2a1d03">\uD83D\uDC51 Founder</span>':'<span class="badge gC">'+esc(ROLE[m.role])+'</span>')+'<span class="mut"> · '+esc(ago(S.pres&&S.pres[m.user_id]))+'</span></div>'
+    h+='<div class="card"><div class="item" data-pf="'+mi+'">'+av(m)+'<b>'+esc(m.display_name)+'</b>'+(brandOf(m.user_id)?' <span style="color:var(--gold);font-size:13px">'+esc(brandOf(m.user_id))+'</span>':'')+' '+(fm?'<span class="badge" style="background:linear-gradient(135deg,#f3d27a,#c9a14a);color:#2a1d03">\uD83D\uDC51 Founder</span>':'<span class="badge gC">'+esc(ROLE[m.role])+'</span>')+'<span class="mut"> · '+esc(ago(S.pres&&S.pres[m.user_id]))+'</span></div>'
     +(m.relation?'<div class="mut" style="margin-top:4px">'+esc(m.relation)+'</div>':'')
     +(li?'<div class="mut" style="margin-top:4px">'+esc(li)+'</div>':'')
     +(m.status==='removed'?'<span class="badge gN">Removed</span>':'')
