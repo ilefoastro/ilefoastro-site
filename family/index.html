@@ -225,12 +225,12 @@ function paintReqBanner(){
   tb.insertAdjacentElement('afterend',d);
 }
 function paintBadges(){paintReqBanner();
-  var t=reqTotal().n+(S.owner?(S.newPpl||0):0);
+  var t=reqTotal().n+(S.owner?(S.newPpl||0):0)+(DM.unread||0);
   Array.prototype.forEach.call(document.querySelectorAll('#tbm'),function(b){var o=b.querySelector('.rb');if(o)o.remove();if(t){var i=document.createElement('i');i.className='rb';i.textContent=t>99?'99+':t;b.appendChild(i)}});
 }
 async function pollNotices(){ensureUsername();
   if(!S.user||!sb)return;
-  try{var before=reqTotal().n;await loadJr();
+  try{var before=reqTotal().n;await loadJr();if(!S.inDm){try{await dmLoadList()}catch(e){}}
     if(S.owner){var seen='';try{seen=localStorage.getItem('fk_su_seen')||''}catch(e){}
       if(!seen){try{localStorage.setItem('fk_su_seen',new Date().toISOString())}catch(e){}}
       else{var q=await sb.from('signup_log').select('created_at').gt('created_at',seen);S.newPpl=q.error?0:(q.data||[]).length}}
@@ -259,6 +259,7 @@ function openDrawer(){
     mItem('info','About Family Keeper',function(){location.href='../keeper/about.html'}),
     mItem('out','Sign out',async function(){stopBeat();stopLounge();await pushDrop();await sb.auth.signOut();S.user=null;S.fams=[];S.fam=null;S.inSettings=false;viewAuth()},'dg')];
   if(S.owner){var np=mItem('user','New people',cmSignups);np.n=S.newPpl||0;items.splice(2,0,np)}
+  var dmi=mItem('chat','Messages',viewMessages);dmi.n=DM.unread||0;items.splice(1,0,dmi);
   var rt=reqTotal();if(rt.n){var jr=mItem('bell','Join requests',function(){var m=S.fams[rt.first];push();openFam(m,'pp')});jr.n=rt.n;items.splice(1,0,jr)}
   fillMenu(document.getElementById('drw'),items,head);var dx=document.getElementById('dx');if(dx)dx.onclick=closeAll;
   document.getElementById('scrim').classList.add('open');document.getElementById('drw').classList.add('open');
@@ -266,6 +267,7 @@ function openDrawer(){
 function jump(id,open){var e=document.getElementById(id);if(!e)return;if(open&&e.tagName==='DETAILS')e.open=true;setTimeout(function(){e.scrollIntoView({behavior:'smooth',block:'center'});var f=open&&e.querySelector?e.querySelector('input,textarea'):null;if(!f&&open&&(e.tagName==='INPUT'||e.tagName==='TEXTAREA'))f=e;if(f)try{f.focus({preventScroll:true})}catch(x){}},60)}
 function menuItems(){
   var m=[];
+  if(S.inDm){m.push(mItem('home','Back to My families',toHome));if(S.dmThread)m.push(mItem('chat','All messages',function(){S.dmThread=null;viewMessages()}));return m}
   if(S.inComm){
     m.push(mItem('home','Back to My families',toHome));
     m.push(mItem('info','Community rules',function(){askForm('Community rules',cmRulesHtml(),'OK',async function(){})}));
@@ -337,6 +339,7 @@ function startBeat(){stopBeat();beat();S.hb=setInterval(beat,30000)}
 function push(){try{history.pushState({k:1},'')}catch(e){}}
 function goBack(){
   if(!S.user)return;stopLounge();try{plStop();vrAbort()}catch(e){}RP=null;try{closeAll()}catch(e){}
+  if(S.inDm){if(S.dmThread){S.dmThread=null;return viewMessages()}return toHome()}
   if(S.prof){S.prof=null;return viewFam()}
   if(S.sel){S.sel=null;return viewFam()}
   if(S.fam&&S.tab!=='st'){S.tab='st';say();return loadClaims().then(viewFam)}
@@ -938,7 +941,7 @@ function vrUI(){
   var lk=document.getElementById('vrlk');
   if(!VR||!VR.rec){if(lk)lk.remove();var c=VR&&VR.ctx;
     // restore the normal row
-    var ctx=S.inComm?CMC:((S.tab==='lg'&&!S.sel)?LGC:THC);var meta=document.getElementById('cmeta');
+    var ctx=(S.inDm&&S.dmThread)?DMC:S.inComm?CMC:((S.tab==='lg'&&!S.sel)?LGC:THC);var meta=document.getElementById('cmeta');
     var keep=document.getElementById('cmp');var txt=(S.cm&&S.cm.text)||'';
     cl.innerHTML=(ctx.photos?'<button class="cb" id="clip" aria-label="Add photo">'+ci('clip')+'</button>':'')+'<textarea id="cmt" rows="1" placeholder="'+esc(ctx.ph||'Message')+'">'+esc(txt)+'</textarea>';
     var t=document.getElementById('cmt');
@@ -1094,7 +1097,7 @@ var LGC={meta:false,photos:false,ph:'Message the family…',validate:function(){
       var r=await sb.from('family_messages').insert(row);if(r.error){try{await sb.storage.from('recordings').remove([path])}catch(x){}throw r.error}
       RP=null;rpRender();await loadLounge();drawLounge(true,true)}catch(e){toast('Voice note not sent: '+friendly(e),1)}},
   sendPhotos:function(){}};
-function stopLounge(){if(LG.timer){clearInterval(LG.timer);LG.timer=null}if(typeof CM!=='undefined'&&CM.timer){clearInterval(CM.timer);CM.timer=null}S.inComm=false}
+function stopLounge(){if(LG.timer){clearInterval(LG.timer);LG.timer=null}if(typeof CM!=='undefined'&&CM.timer){clearInterval(CM.timer);CM.timer=null}if(typeof DM!=='undefined'&&DM.timer){clearInterval(DM.timer);DM.timer=null}S.inComm=false;S.inDm=false}
 async function loadLounge(){
   var base='id,sender_id,body,created_at';
   var r=await sb.from('family_messages').select(base+',reply_to,media_path,machine_words,words_checked').eq('family_id',S.fam.family_id).order('created_at',{ascending:false}).limit(100);
@@ -1246,8 +1249,9 @@ function cmProfile(m,ms){
   d.innerHTML='<div class="card" style="text-align:center"><div class="big2" style="margin:0 auto 8px">'+avx(m.sender_avatar)+'</div><h3 style="margin:4px 0">'+esc(m.sender_name)+'</h3><div class="mut">Community member</div>'
   +'<div class="mut" style="margin-top:8px">'+ms.length+(ms.length===1?' message':' messages')+' here. First seen '+esc(tshort(ms[0].created_at))+'.</div>'
   +'<div class="mut" style="margin-top:8px">Family records are private and are never shown in the Community.</div>'
-  +'<div class="row" style="justify-content:center"><button class="bad" id="pbk">Block</button><button class="sec" id="mdx">Close</button></div></div>';
+  +'<div class="row" style="justify-content:center">'+(m.sender_id!==S.user.id?'<button id="pdm">Message</button>':'')+'<button class="bad" id="pbk">Block</button><button class="sec" id="mdx">Close</button></div></div>';
   document.body.appendChild(d);d.querySelector('#mdx').onclick=function(){d.remove()};d.onclick=function(e){if(e.target===d)d.remove()};
+  var pdm=d.querySelector('#pdm');if(pdm)pdm.onclick=function(){d.remove();dmStart(m.sender_id)};
   if(CM.owner)d.querySelector('#pbk').onclick=function(){d.remove();cmBlockUser(m.sender_id,m.sender_name)};else d.querySelector('#pbk').remove()}
 async function cmSignups(){
   var r=await sb.from('signup_log').select('display_name,email_hint,created_at').order('created_at',{ascending:false}).limit(50);
@@ -1273,6 +1277,136 @@ async function viewCommunity(){
   try{await cmLoad()}catch(e){CM.err=cmErr(e)}
   if(!S.inComm)return;
   cmBody()}
+
+/* ---------- Direct messages (one on one) ---------- */
+var DM={list:[],msgs:[],urls:{},timer:null,sig:'',unread:0,err:''};
+function dmErr(e){var m=errText(e);
+  if(/relation|does not exist|schema cache|function .* not found|bucket not found/i.test(m))return 'Messages are not switched on yet. Run ilefoastro_dm_10.sql in Supabase first.';
+  return m}
+async function dmLoadList(){
+  var r=await sb.rpc('dm_list');if(r.error){DM.err=dmErr(r.error);DM.unread=0;return}
+  DM.err='';DM.list=r.data||[];
+  DM.unread=DM.list.reduce(function(n,x){return n+((x.status==='accepted'||x.status==='pending')?(x.unread||0):0)},0)}
+function dmSnip(x){return x.last_media?(/\.(jpe?g|png|webp)$/i.test(x.last_media)?'📷 Photo'+(x.last_body?': '+x.last_body:''):'🎤 Voice note'):(x.last_body||'')}
+function dmCan(t){if(!t)return false;if(t.status==='accepted')return true;
+  if(t.status==='pending'&&t.initiator===S.user.id){return !DM.msgs.some(function(m){return m.sender_id===S.user.id})}return false}
+async function viewMessages(){
+  stopLounge();stopBeat();S.fam=null;S.sel=null;S.prof=null;S.inSettings=false;S.inDm=true;S.dmThread=null;say();RP=null;
+  app.innerHTML=topbar('Messages')+'<button class="sec" id="mbk" style="margin-top:0">← My families</button><div id="dml"><div class="mut" style="padding:14px">Loading…</div></div>';
+  bindBar();document.getElementById('mbk').onclick=toHome;
+  try{await dmLoadList();await loadBrands()}catch(e){}
+  if(!S.inDm||S.dmThread)return;
+  dmListDraw();paintBadges();
+  DM.timer=setInterval(async function(){
+    if(!S.inDm||S.dmThread||!document.getElementById('dml')){return}
+    try{await dmLoadList();dmListDraw();paintBadges()}catch(e){}},10000)}
+function dmListDraw(){
+  var el=document.getElementById('dml');if(!el)return;
+  if(DM.err){el.innerHTML='<div class="err">'+esc(DM.err)+'</div>';return}
+  var me=S.user.id,L=DM.list;
+  var reqs=L.filter(function(x){return x.status==='pending'&&x.initiator!==me});
+  var chats=L.filter(function(x){return x.status==='accepted'||(x.status==='pending'&&x.initiator===me)});
+  var blk=L.filter(function(x){return x.status==='blocked'&&x.blocked_by===me});
+  function row(x){var wait=x.status==='pending'&&x.initiator===me;
+    return '<div class="card item" data-t="'+x.thread_id+'" style="display:flex;gap:12px;align-items:center"><div class="big2" style="flex:none">'+avx(x.other_avatar)+'</div>'
+    +'<div style="flex:1;min-width:0"><div style="display:flex;gap:8px;align-items:baseline"><b style="color:var(--gold);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.other_name)+'</b><span class="mut" style="font-size:12px;flex:none">'+esc(tshort(x.last_at))+'</span></div>'
+    +'<div class="mut" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(wait?'Waiting for a reply. ':'')+esc(dmSnip(x))+'</div></div>'
+    +(x.unread?'<i class="rbn">'+x.unread+'</i>':'')+'</div>'}
+  var h='<div class="lgh">Private one-on-one chats. Only the two of you can read them, not even the app owner. You can message people who share a family with you, or people you meet in the Community.</div>';
+  if(reqs.length)h+='<h3 style="margin:14px 0 4px">Message requests</h3>'+reqs.map(row).join('');
+  h+='<h3 style="margin:14px 0 4px">Chats</h3>'+(chats.length?chats.map(row).join(''):'<div class="card mut">No chats yet. Open someone\'s profile in People or the Community and tap Message.</div>');
+  if(blk.length)h+='<h3 style="margin:14px 0 4px">Blocked by you</h3>'+blk.map(row).join('');
+  el.innerHTML=h;
+  Array.prototype.forEach.call(el.querySelectorAll('[data-t]'),function(c){c.onclick=function(){dmGo(c.dataset.t)}})}
+async function dmGo(tid){
+  stopLounge();stopBeat();S.fam=null;S.sel=null;S.prof=null;S.inSettings=false;S.inDm=true;say();RP=null;
+  try{await dmLoadList()}catch(e){}
+  var t=DM.list.filter(function(x){return x.thread_id===tid})[0];
+  if(!t){toast(DM.err||'Chat not found',1);return viewMessages()}
+  S.dmThread=t;DM.msgs=[];DM.sig='';push();viewDm()}
+async function dmStart(uid){
+  try{var r=await sb.rpc('dm_start',{p_other:uid});if(r.error)throw r.error;await dmGo(r.data)}catch(e){toast(dmErr(e),1)}}
+async function dmLoadMsgs(){
+  var t=S.dmThread;if(!t)return;
+  var r=await sb.from('dm_messages').select('id,sender_id,body,media_path,reply_to,created_at').eq('thread_id',t.thread_id).order('created_at',{ascending:false}).limit(150);
+  if(r.error){toast(dmErr(r.error),1);return}
+  DM.msgs=(r.data||[]).reverse();
+  var need=DM.msgs.filter(function(m){return m.media_path&&(!DM.urls[m.media_path]||DM.urls[m.media_path].exp<Date.now())}).map(function(m){return m.media_path});
+  if(need.length){try{var su=await sb.storage.from('dm').createSignedUrls(need,3600);((su&&su.data)||[]).forEach(function(x){DM.urls[x.path]={url:x.signedUrl,exp:Date.now()+50*60000}})}catch(e){}}
+  DM.msgs.forEach(function(m){if(m.media_path&&DM.urls[m.media_path])m.url=DM.urls[m.media_path].url});
+  try{await sb.from('dm_reads').upsert({thread_id:t.thread_id,user_id:S.user.id,last_read:new Date().toISOString()})}catch(e){}
+  t.unread=0}
+async function viewDm(){
+  var t=S.dmThread;if(!t)return viewMessages();
+  S.cm={name:'',consent:false,stance:'told',text:''};S.cmFor='dm:'+t.thread_id;
+  app.innerHTML=topbar(t.other_name)+'<button class="sec" id="mbk" style="margin-top:0">← Messages</button><div id="dmb"><div class="mut" style="padding:14px">Loading…</div></div>';
+  bindBar();document.getElementById('mbk').onclick=function(){stopLounge();S.dmThread=null;viewMessages()};
+  await dmLoadMsgs();if(!S.dmThread||S.dmThread!==t)return;
+  dmBody();paintBadges()}
+function dmBody(){
+  var b=document.getElementById('dmb'),t=S.dmThread;if(!b||!t)return;
+  var me=S.user.id,h='';
+  if(t.status==='pending'&&t.initiator!==me)h+='<div class="card"><b>'+esc(t.other_name)+' wants to message you.</b><div class="mut">Nothing is shared until you accept. You can decline or block.</div><div class="row"><button id="dma">Accept</button><button class="sec" id="dmd">Decline</button><button class="bad" id="dmk">Block</button></div></div>';
+  else if(t.status==='pending')h+='<div class="lgh">Your first message is sent. You can write more after '+esc(t.other_name)+' accepts.</div>';
+  else if(t.status==='declined')h+='<div class="err">This request was declined.</div>';
+  else if(t.status==='blocked')h+='<div class="err">'+(t.blocked_by===me?'You blocked this person.':'You cannot message this person.')+'</div>'+(t.blocked_by===me?'<div class="row"><button class="sec" id="dmu">Unblock</button></div>':'');
+  h+='<div class="thr" id="dml"></div>'+(dmCan(t)?cmpHtml(DMC):'');
+  b.innerHTML=h;DM.sig='';DM.drawn=0;DMC.ph='Write a message…';
+  dmDraw(true,true);if(dmCan(t))wireComposer(DMC);
+  function act(id,a,msg){var e=document.getElementById(id);if(e)e.onclick=async function(){
+    if(a==='block'&&!confirm('Block '+t.other_name+'? They will not be able to message you.'))return;
+    var r=await sb.rpc('dm_respond',{p_thread:t.thread_id,p_action:a});if(r.error){toast(dmErr(r.error),1);return}
+    await dmLoadList();S.dmThread=DM.list.filter(function(x){return x.thread_id===t.thread_id})[0]||t;toast(msg);viewDm()}}
+  act('dma','accept','Accepted');act('dmd','decline','Declined');act('dmk','block','Blocked');act('dmu','unblock','Unblocked');
+  if(DM.timer)clearInterval(DM.timer);
+  DM.timer=setInterval(async function(){
+    if(!S.inDm||!S.dmThread||!document.getElementById('dml')){clearInterval(DM.timer);return}
+    if(VR)return;
+    try{var before=S.dmThread.status;await dmLoadMsgs();await dmLoadList();
+      var nt=DM.list.filter(function(x){return x.thread_id===S.dmThread.thread_id})[0];
+      if(nt&&nt.status!==before){S.dmThread=nt;viewDm();return}
+      dmDraw()}catch(e){}},6000)}
+function dmDraw(force,toBottom){
+  var el=document.getElementById('dml'),t=S.dmThread;if(!el||!t)return;
+  var sig=DM.msgs.map(function(m){return m.id}).join(',');
+  if(!force&&DM.sig===sig)return;DM.sig=sig;
+  var near=(window.innerHeight+window.scrollY)>=document.body.scrollHeight-160,me=S.user.id;
+  var pool={};DM.msgs.forEach(function(m){pool[m.id]={kind:'msg',name:m.sender_id===me?'You':t.other_name,snip:m.media_path?(/\.(jpe?g|png|webp)$/i.test(m.media_path)?'📷 Photo'+(m.body?': '+m.body:''):'🎤 Voice note'):m.body}});
+  var h='',last='';
+  if(!DM.msgs.length)h='<div class="card mut">No messages yet.</div>';
+  DM.msgs.forEach(function(m){
+    var d=lagosDay(m.created_at);if(d!==last){last=d;h+='<div class="sys">'+esc(dayLabel(m.created_at))+'</div>'}
+    var mine=m.sender_id===me;
+    h+='<div class="bb '+(mine?'out':'in')+'" id="b-'+m.id+'" data-bid="'+m.id+'">'+quoteHtml(m.reply_to,pool)
+    +(m.media_path?(/\.(jpe?g|png|webp)$/i.test(m.media_path)?'<img class="cph" data-big="'+esc(m.url||'')+'" src="'+esc(m.url||'')+'" alt="Photo">':voiceHtml('d'+m.id,m.url||'')):'')+(m.body?'<div class="bt">'+esc(m.body)+'</div>':'')
+    +'<div class="bm">'+(dmCan(t)?'<span class="rpl" data-rp="'+m.id+'">Reply</span>':'')+(mine?'<span class="rpl" data-dd="'+m.id+'">Delete</span>':'<span class="rpl" data-dr="'+m.id+'">Report</span>')+esc(tstamp(m.created_at))+'</div></div>'});
+  el.innerHTML=h;wireBubbles(el,pool);wireVoices(el);
+  Array.prototype.forEach.call(el.querySelectorAll('[data-dd]'),function(x){x.onclick=async function(){
+    var m=DM.msgs.filter(function(y){return y.id===x.dataset.dd})[0];if(!m||!confirm('Delete this message?'))return;
+    var r=await sb.from('dm_messages').delete().eq('id',m.id);if(r.error){toast(dmErr(r.error),1);return}
+    if(m.media_path){try{await sb.storage.from('dm').remove([m.media_path])}catch(e){}}
+    await dmLoadMsgs();dmDraw(true)}});
+  Array.prototype.forEach.call(el.querySelectorAll('[data-dr]'),function(x){x.onclick=function(){
+    askForm('Report this message','<label>What is wrong?</label><select id="rr"><option>Insult or abuse</option><option>Scam or money request</option><option>Private information</option><option>Something else</option></select><div class="mut">The app owner will see only this message, not the rest of the chat.</div>','Send report',async function(dlg){
+      var r=await sb.rpc('dm_report',{p_msg:x.dataset.dr,p_reason:dlg.querySelector('#rr').value});if(r.error)throw r.error;toast('Reported. Thank you.')})}});
+  if(toBottom||near||!DM.drawn){thBottom()}DM.drawn=1}
+var DMC={meta:false,photos:true,ph:'Write a message…',validate:function(){return dmCan(S.dmThread)?'':'You cannot send here yet.'},
+  after:async function(){RP=null;S.cm.text='';var t=document.getElementById('cmt');if(t){t.value='';t.oninput&&t.oninput()}rpRender();
+    var th=S.dmThread;await dmLoadMsgs();if(th&&th.status==='pending'){viewDm();return}dmDraw(true,true)},
+  ins:async function(row){row.thread_id=S.dmThread.thread_id;row.sender_id=S.user.id;if(RP&&RP.kind==='msg'&&!row.reply_to)row.reply_to=RP.id;
+    var r=await sb.from('dm_messages').insert(row);if(r.error)throw r.error},
+  sendText:async function(text){try{var er=DMC.validate();if(er){toast(er,1);return}await DMC.ins({body:text});await DMC.after()}catch(e){toast(dmErr(e),1)}},
+  sendVoice:async function(blob,mime,dur){try{var er=DMC.validate();if(er){toast(er,1);return}var ext=mime.indexOf('webm')>-1?'webm':(mime.indexOf('mpeg')>-1?'mp3':'m4a'),path=S.dmThread.thread_id+'/'+newId()+'.'+ext;
+      var up=await sb.storage.from('dm').upload(path,blob,{contentType:mime,upsert:false});if(up.error)throw up.error;
+      try{await DMC.ins({body:'',media_path:path})}catch(e){try{await sb.storage.from('dm').remove([path])}catch(x){}throw e}
+      await DMC.after()}catch(e){toast('Voice note not sent: '+dmErr(e),1)}},
+  sendPhotos:async function(fl,cap){try{var er=DMC.validate();if(er){toast(er,1);return}toast('Sending photo…');
+      for(var i=0;i<fl.length;i++){var blob=await shrink(fl[i]),path=S.dmThread.thread_id+'/photo-'+newId()+'.jpg';
+        var up=await sb.storage.from('dm').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;
+        try{await DMC.ins({body:(i===0?cap:'')||'',media_path:path})}catch(e){try{await sb.storage.from('dm').remove([path])}catch(x){}throw e}
+        if(DMC.cantMore())break}
+      await DMC.after()}catch(e){toast('Photo not sent: '+dmErr(e),1)}},
+  cantMore:function(){return S.dmThread&&S.dmThread.status==='pending'}};
 
 /* ---------- home: family at a glance ---------- */
 async function openThread(m,id){
@@ -1448,6 +1582,7 @@ function bodyProfile(){
   +'<div class="card"><b>Statements added</b><div class="mut">'+S.pn.st+'</div></div>'
   +'<div class="card"><b>Lounge messages</b><div class="mut">'+S.pn.ms+'</div></div></div>';
   document.getElementById('pb').onclick=function(){S.prof=null;viewFam()};
+  if(m.user_id&&m.user_id!==S.user.id){var pdb=document.createElement('button');pdb.id='pdm';pdb.textContent='Message '+(brandOf(m.user_id)||m.display_name);pdb.onclick=function(){dmStart(m.user_id)};b.insertBefore(pdb,b.children[1])}
 }
 function bodyPeople(){
   var b=document.getElementById('body'),h='<h3>Family members</h3>';
