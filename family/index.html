@@ -349,6 +349,7 @@ async function boot(){
   S.user=r.data.session?r.data.session.user:null;
   sb.auth.onAuthStateChange(function(ev,s){S.user=s?s.user:null;if(ev==='PASSWORD_RECOVERY'){RECOV=true;setTimeout(viewNewPw,400)}});
   if(RECOV&&S.user)return viewNewPw();
+  if(!S.user&&/error_code=|error=access_denied/.test(location.hash)){history.replaceState({},'',location.pathname);S.err='That link was already used or has expired. Tap Forgot password to get a new email, then use the 6-digit code in it.'}
   if(!S.user){return viewAuth()}
   if(PENDING)return viewAccept();
   await loadFams();pushSync();if(!deepGo())viewHome();
@@ -396,8 +397,7 @@ function viewAuth(mode){
   if(fp)fp.onclick=async function(){
     var em=v('em');if(!em){say('','Type your email in the Email box first, then tap Forgot password.');return viewAuth('in')}
     var r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
-    if(r.error){say('',errText(r.error))}else{say('If that email has an account, a reset link is on its way. Open it on this phone.')}
-    viewAuth('in');
+    if(r.error){say('',errText(r.error));viewAuth('in')}else{S.codeEmail=em;say('');viewResetCode()}
   };
   document.getElementById('go').onclick=async function(){
     say();var em=v('em'),pw=document.getElementById('pw').value;
@@ -535,6 +535,22 @@ function viewHome(){
 }
 
 /* ---------- settings ---------- */
+function viewResetCode(){
+  app.innerHTML='<h1>Check your email</h1><div class="card"><div class="mut">If that email has an account, we sent a message with a 6-digit code and a link. Look in your Inbox and in Spam. You can tap the link, or type the code here.</div>'
+  +'<label>Email</label><input id="rce" type="email" value="'+esc(S.codeEmail||'')+'">'
+  +'<label>6-digit code</label><input id="rcc" inputmode="numeric" autocomplete="one-time-code" maxlength="8">'
+  +'<label>New password (at least 8 characters)</label><input id="rcp" type="password" autocomplete="new-password">'
+  +'<button id="rcg">Save new password</button><button class="sec" id="rcb">Back to sign in</button><div class="err" id="rcm"></div></div>';
+  document.getElementById('rcb').onclick=function(){viewAuth('in')};
+  document.getElementById('rcg').onclick=async function(){
+    var m=document.getElementById('rcm');m.textContent='';
+    try{var em=document.getElementById('rce').value.trim(),cd=document.getElementById('rcc').value.replace(/\s/g,''),pw=document.getElementById('rcp').value;
+      if(!em||!cd)throw new Error('Write your email and the code from the email');if(pw.length<8)throw new Error('Use at least 8 characters');
+      var r=await sb.auth.verifyOtp({email:em,token:cd,type:'recovery'});if(r.error)throw r.error;
+      var u=await sb.auth.updateUser({password:pw});if(u.error)throw u.error;
+      S.user=u.data.user;RECOV=false;await loadFams();say('Password changed.');viewHome();
+    }catch(e){m.textContent=/expired|invalid/i.test((e&&e.message)||'')?'That code is wrong or has expired. Go back and request a new one.':errText(e)}};
+}
 function viewNewPw(){
   app.innerHTML='<h1>Choose a new password</h1><div class="card"><label>New password (at least 8 characters)</label><input id="np" type="password" autocomplete="new-password"><button id="sp">Save password</button><div class="err" id="ne"></div></div>';
   document.getElementById('sp').onclick=async function(){
