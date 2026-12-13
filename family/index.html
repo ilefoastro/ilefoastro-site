@@ -314,7 +314,7 @@ async function loadReqHist(el){
     if(!rows.length){el.innerHTML='No requests yet.';return}
     var L={asked:'asked to join',approved:'was approved',declined:'was declined',cancelled:'cancelled the request',closed:'request closed'},C={asked:'#f2efe6',approved:'#3ecf8e',declined:'#ff6b6b',cancelled:'#a9b0c4',closed:'#a9b0c4'};
     el.innerHTML=rows.map(function(x){return '<div style="padding:8px 0;border-top:1px solid var(--line)"><b style="color:'+(C[x.event]||'#f2efe6')+'">'+esc(x.display_name||'Someone')+'</b> '+esc(L[x.event]||x.event)+(x.by_name&&x.event!=='asked'?' <span class="mut">by '+esc(x.by_name)+'</span>':'')+'<div class="mut" style="font-size:13px">'+esc(tstamp(x.created_at))+'</div></div>'}).join('')
-  }catch(e){el.innerHTML='Not ready yet. Run the newest SQL file (ilefoastro_history_8.sql) in Supabase.'}}
+  }catch(e){el.innerHTML='Could not load the history: '+esc(errText(e))+'. If it says the table is missing, run ilefoastro_history_8.sql, then run: notify pgrst, \'reload schema\';'}}
 function reqAgo(t){var a=ago(t);return a==='online now'?'just now':a}
 function lrGet(){try{return localStorage.getItem('lr_'+S.fam.family_id)}catch(e){return null}}
 function lrSet(){try{localStorage.setItem('lr_'+S.fam.family_id,new Date().toISOString())}catch(e){}}
