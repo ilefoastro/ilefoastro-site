@@ -1372,11 +1372,20 @@ async function ensureUsername(){
     d.innerHTML='<div class="card"><h3>Choose your username</h3><div class="mut">This is the name people see in the Community instead of your full name. You can change it later in Settings.</div><label>Username</label><input id="unq" maxlength="24" placeholder="for example Ilefoastro"><div id="une" style="color:var(--bad);min-height:20px"></div><div class="row"><button id="uns">Save username</button><button class="sec" id="unl">Later</button></div></div>';
     document.body.appendChild(d);
     d.querySelector('#unl').onclick=function(){d.remove()};
-    d.querySelector('#uns').onclick=async function(){var v1=d.querySelector('#unq').value.replace(/\s+/g,' ').trim();if(v1.length<3){d.querySelector('#une').textContent='Please use at least 3 letters.';return}
-      var r=await sb.from('member_brands').upsert({user_id:S.user.id,brand:v1});
-      if(r.error){d.querySelector('#une').textContent=/duplicate|unique/i.test(r.error.message||'')?'That username is taken. Please choose another one.':friendly(r.error);return}
-      try{await sb.auth.updateUser({data:{brand:v1}})}catch(e){}
-      S.brands[S.user.id]=v1;d.remove();toast('Username saved')};
+    var btn=d.querySelector('#uns'),er=d.querySelector('#une');
+    btn.onclick=async function(){
+      var v1=d.querySelector('#unq').value.replace(/\s+/g,' ').trim();
+      if(v1.length<3){er.textContent='Please use at least 3 letters.';return}
+      btn.disabled=true;btn.textContent='Saving…';er.textContent='';
+      try{
+        var tm=new Promise(function(_,rej){setTimeout(function(){rej(new Error('Taking too long. Check your internet and try again.'))},15000)});
+        var r=await Promise.race([sb.from('member_brands').upsert({user_id:S.user.id,brand:v1}),tm]);
+        if(r&&r.error){var m=(r.error.message||'')+' '+(r.error.code||'');
+          throw new Error(/duplicate|unique|23505/i.test(m)?'That username is taken. Please choose another one.':'Could not save: '+m.trim())}
+        try{await sb.auth.updateUser({data:{brand:v1}})}catch(e){}
+        S.brands=S.brands||{};S.brands[S.user.id]=v1;d.remove();toast('Username saved')
+      }catch(e){er.textContent=(e&&e.message)||'Could not save. Try again.';btn.disabled=false;btn.textContent='Save username'}
+    };
   }catch(e){}}
 async function loadBrands(){try{var q=await sb.from('member_brands').select('user_id,brand');S.brands={};(q.data||[]).forEach(function(x){if(x.brand)S.brands[x.user_id]=x.brand})}catch(e){S.brands=S.brands||{}}}
 function brandOf(uid){return (S.brands&&S.brands[uid])||''}
