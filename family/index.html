@@ -157,6 +157,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .att span{background:#3a1520;border:1px solid #e0314b;color:#ffd7de}
 .cph{display:block;max-width:100%;max-height:300px;border-radius:12px;margin:4px 0;cursor:zoom-in;object-fit:cover}
 .bn .shi{display:inline-block;width:1.4em;height:1.4em;max-width:none;max-height:none;margin:0 4px 0 0;vertical-align:-0.3em}
+.rqbn{display:flex;align-items:center;gap:10px;background:#3a1520;border:1px solid #e0314b;border-radius:14px;padding:10px 12px;margin:0 0 10px;cursor:pointer}.rqbn .rq{margin:0;font-size:16px;padding:4px 12px}
 </style></head>
 <body><div class="wrap" id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -214,7 +215,16 @@ function layers(){
 function closeAll(){['scrim','drw','sht'].forEach(function(i){var e=document.getElementById(i);if(e)e.classList.remove('open')})}
 
 function reqTotal(){var n=0,first=-1;(S.fams||[]).forEach(function(m,i){if(m.role==='speaker'){var q=famReqs(m.family_id).length;if(q){n+=q;if(first<0)first=i}}});return {n:n,first:first}}
-function paintBadges(){
+function paintReqBanner(){
+  var old=document.getElementById('rqb');if(old)old.remove();
+  var rt=reqTotal();var tb=document.querySelector('.tbar');if(!rt.n||!tb||S.sel)return;
+  var f=(S.fams[rt.first]||{}).families||{};
+  var d=document.createElement('div');d.id='rqb';d.className='rqbn';
+  d.innerHTML='<span class="rq">'+rt.n+'</span><div style="flex:1;min-width:0"><b>'+(rt.n===1?'Someone is asking':'People are asking')+' to join '+esc(f.surname||'your family')+'</b><div class="mut">Tap to accept or decline</div></div><span style="font-size:22px">›</span>';
+  d.onclick=function(){var m=S.fams[rt.first];push();openFam(m,'pp')};
+  tb.insertAdjacentElement('afterend',d);
+}
+function paintBadges(){paintReqBanner();
   var t=reqTotal().n+(S.owner?(S.newPpl||0):0);
   Array.prototype.forEach.call(document.querySelectorAll('#tbm'),function(b){var o=b.querySelector('.rb');if(o)o.remove();if(t){var i=document.createElement('i');i.className='rb';i.textContent=t>99?'99+':t;b.appendChild(i)}});
 }
@@ -421,7 +431,7 @@ function viewAuth(mode){
   app.innerHTML='<h1>Yoruba Family Keeper</h1><div class="mut">Whole-family version. Sign in to keep and read your family record.</div>'+installHtml()
   +(PENDING?'<div class="card">You were invited. Sign in or create an account, then the invitation will be accepted.</div>':'')
   +'<div class="card">'
-  +(mode==='up'?'<label>Username (shown in Community)</label><input id="unm" maxlength="24" autocomplete="username" placeholder="for example Ilefoastro"><label>First name</label><input id="nm" autocomplete="given-name"><label>Other name (optional)</label><input id="nmo" autocomplete="additional-name"><label>Surname</label><input id="nl" autocomplete="family-name">':'')
+  +(mode==='up'?'<label>Username (shown in Community)</label><input id="unm" name="ilefoastro-username" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="for example Ilefoastro"><label>First name</label><input id="nm" autocomplete="given-name"><label>Other name (optional)</label><input id="nmo" autocomplete="additional-name"><label>Surname</label><input id="nl" autocomplete="family-name">':'')
   +'<label>Email</label><input id="em" type="email" autocomplete="email">'
   +'<label>Password (at least 8 characters)</label><input id="pw" type="password" autocomplete="'+(mode==='up'?'new-password':'current-password')+'">'
   +'<button id="go">'+(mode==='up'?'Create account':'Sign in')+'</button>'
@@ -492,7 +502,9 @@ async function loadFams(){
   await loadJr();
 }
 async function loadJr(){
-  try{var q=await sb.from('join_requests').select('id,family_id,user_id,display_name,family_code,family_surname,status,created_at').eq('status','pending').order('created_at');S.jr=q.error?[]:(q.data||[])}catch(e){S.jr=[]}
+  try{var q=await sb.rpc('my_join_requests');
+    if(q.error)q=await sb.from('join_requests').select('id,family_id,user_id,display_name,family_code,family_surname,status,created_at').eq('status','pending').order('created_at');
+    S.jr=q.error?[]:(q.data||[]).slice().sort(function(a,b){return new Date(a.created_at)-new Date(b.created_at)})}catch(e){S.jr=[]}
 }
 function isFounderM2(m){return !!(m&&m.families&&m.families.created_by===S.user.id)}
 function myReqs(){return (S.jr||[]).filter(function(x){return x.user_id===S.user.id})}
@@ -607,8 +619,8 @@ async function viewSettings(){
   +'<h3>Your picture</h3><div class="big" id="avp">'+avx(cur)+'</div><div class="emo" id="emo">'+EMO.map(function(e){return '<button data-e="'+e+'" class="'+(e===cur?'on':'')+'">'+e+'</button>'}).join('')+'</div>'
   +(S.owner?'<button class="sec" id="shb">\uD83D\uDEE1\uFE0F Use my shield</button>':'')
   +'<label>Or type your own emoji</label><input id="ec" maxlength="6" value="'+esc(cur)+'">'
-  +'<h3 style="margin-top:18px">Your name</h3><label>First name</label><input id="sn2" value="'+esc(nm.split(/\s+/)[0]||'')+'"><label>Other name (optional)</label><input id="sn4" value="'+esc(nm.split(/\s+/).slice(1,-1).join(' '))+'"><label>Surname</label><input id="sn3" value="'+esc(nm.split(/\s+/).length>1?nm.split(/\s+/).slice(-1)[0]:'')+'"><label>Username / brand name (shown in Community)</label><input id="sbr" maxlength="24" value="'+esc((S.user&&S.user.user_metadata&&S.user.user_metadata.brand)||'')+'">'
-  +'<h3 style="margin-top:18px">Your email</h3><div class="mut">Now: '+esc(S.user.email)+'</div><label>New email (leave empty to keep it)</label><input id="se" type="email">'
+  +'<h3 style="margin-top:18px">Your name</h3><label>First name</label><input id="sn2" name="given" autocomplete="off" value="'+esc(nm.split(/\s+/)[0]||'')+'"><label>Other name (optional)</label><input id="sn4" name="other" autocomplete="off" value="'+esc(nm.split(/\s+/).slice(1,-1).join(' '))+'"><label>Surname</label><input id="sn3" name="surname" autocomplete="off" value="'+esc(nm.split(/\s+/).length>1?nm.split(/\s+/).slice(-1)[0]:'')+'"><label>Username / brand name (shown in Community)</label><input id="sbr" name="ilefoastro-username" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore value="'+esc((S.user&&S.user.user_metadata&&S.user.user_metadata.brand)||'')+'">'
+  +'<h3 style="margin-top:18px">Your email</h3><div class="mut">Now: '+esc(S.user.email)+'</div><label>New email (leave empty to keep it)</label><input id="se" type="email" autocomplete="off" name="new-email">'
   +'<h3 style="margin-top:18px">New password</h3><label>At least 8 characters (leave empty to keep it)</label><input id="sp2" type="password" autocomplete="new-password">';
   var sp=S.fams.filter(function(m){return m.role==='speaker'});
   sp.forEach(function(m,i){var f=m.families||{};
