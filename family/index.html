@@ -40,7 +40,7 @@ button.bad{background:var(--bad);color:#2a0606}
 .gA{background:var(--ok);color:#06241a}.gB{background:#6aa9ff;color:#07203f}.gC{background:#c9a14a;color:#2a1d03}.gN{background:#555;color:#fff}
 .var{background:#7a5cff;color:#fff}
 .item{cursor:pointer}
-.tbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;background:var(--bg);padding:6px 0 8px;margin:-6px 0 8px}
+.tbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;display:flex;align-items:center;gap:8px;background:var(--bg);padding:8px 0 8px;margin:0 0 8px}
 .tbar .ib{margin:0;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--tx)}
 .tbar .tt{flex:1;text-align:center;font-weight:700;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -82,14 +82,14 @@ code{background:#0e1424;padding:2px 6px;border-radius:6px;word-break:break-all}
 /* chat-style statements, voice notes, home dashboard */
 .cb svg,.mic svg,.hb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .gav{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#0b0f1a;font-weight:800;flex:none;font-size:18px}
-.srch{position:sticky;top:0;z-index:4;background:var(--bg);padding:4px 0 8px}.srch input{border-radius:99px;padding:11px 16px;background:var(--card)}
+.srch{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--bg);padding:4px 0 8px}.srch input{border-radius:99px;padding:11px 16px;background:var(--card)}
 .chl{margin:0 -4px}.cr{display:flex;gap:12px;align-items:center;padding:11px 4px;border-bottom:1px solid #1d2438;cursor:pointer}.cr:active{background:#ffffff0d}
 .cm{min-width:0;flex:1}.ct,.cs{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .ctt{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.ctm{font-size:12px;color:var(--mut);flex:none}
 .csp{color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .vtag{font-size:11px;font-weight:700;background:#7a5cff;color:#fff;border-radius:99px;padding:1px 7px;flex:none}
 .fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;padding:0;margin:0;font-size:32px;line-height:1;box-shadow:0 6px 18px #0009;z-index:7}
-.thd{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:10px;background:var(--card);border-bottom:1px solid var(--line);margin:-16px -16px 0;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+.thd{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;display:flex;align-items:center;gap:10px;background:var(--card);border-bottom:1px solid var(--line);margin:-16px -16px 0;padding:8px 12px}
 .thd .ib{margin:0;width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:var(--tx);flex:none}
 .thd .ib svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .thm{min-width:0;flex:1}.thm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -141,6 +141,7 @@ code{background:#0e1424;padding:2px 6px;border-radius:6px;word-break:break-all}
 .rpl{cursor:pointer;color:var(--mut);font-weight:700;margin-right:8px}
 .lgh{font-size:13px;color:var(--mut);margin:2px 0 4px}
 
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
 </style></head>
 <body><div class="wrap" id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -536,9 +537,9 @@ function viewHome(){
 
 /* ---------- settings ---------- */
 function viewResetCode(){
-  app.innerHTML='<h1>Check your email</h1><div class="card"><div class="mut">If that email has an account, we sent a message with a 6-digit code and a link. Look in your Inbox and in Spam. You can tap the link, or type the code here.</div>'
+  app.innerHTML='<h1>Check your email</h1><div class="card"><div class="mut">If that email has an account, we sent a message with a code and a link. Look in your Inbox and in Spam. You can tap the link, or type the code here.</div>'
   +'<label>Email</label><input id="rce" type="email" value="'+esc(S.codeEmail||'')+'">'
-  +'<label>6-digit code</label><input id="rcc" inputmode="numeric" autocomplete="one-time-code" maxlength="8">'
+  +'<label>Code from the email</label><input id="rcc" inputmode="numeric" autocomplete="one-time-code" maxlength="10">'
   +'<label>New password (at least 8 characters)</label><input id="rcp" type="password" autocomplete="new-password">'
   +'<button id="rcg">Save new password</button><button class="sec" id="rcb">Back to sign in</button><div class="err" id="rcm"></div></div>';
   document.getElementById('rcb').onclick=function(){viewAuth('in')};
