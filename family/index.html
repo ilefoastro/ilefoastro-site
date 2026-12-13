@@ -270,6 +270,7 @@ function menuItems(){
   if(S.inDm){m.push(mItem('home','Back to My families',toHome));if(S.dmThread)m.push(mItem('chat','All messages',function(){S.dmThread=null;viewMessages()}));return m}
   if(S.inComm){
     m.push(mItem('home','Back to My families',toHome));
+    m.push(mItem('user','See all people',cmPeople));
     m.push(mItem('info','Community rules',function(){askForm('Community rules',cmRulesHtml(),'OK',async function(){})}));
     if(CM.owner)m.push(mItem('user','People I blocked',cmBlocked));return m}
   if(S.inSettings&&!S.fam){
@@ -1188,8 +1189,8 @@ function cmBody(){
   if(CM.err){b.innerHTML='<div class="err">'+esc(CM.err)+'</div>';return}
   if(!CM.agreed){b.innerHTML='<div class="card"><h3>Welcome to the Community</h3><div class="mut">A shared room for everyone who uses Yoruba Family Keeper. Your family records stay private and are never shown here.</div>'+cmRulesHtml()+'<button id="cag">I agree. Enter the Community</button></div>';document.getElementById('cag').onclick=cmAgree;return}
   CM.sig='';CM.drawn=0;CMC.ph='Message the community…';
-  b.innerHTML='<div class="lgh">Community. Everyone with an account can post and reply. It is not a family record and never changes a grade.</div>'+(CM.muted?'<div class="err">You are muted until '+esc(tstamp(CM.muted))+'.</div>':'')+'<div class="thr" id="cml"></div>'+cmpHtml(CMC);
-  cmDraw(true,true);wireComposer(CMC);
+  b.innerHTML='<button class="sec" id="cpp" style="margin:0 0 8px">👥 See all people</button><div class="lgh">Community. Everyone with an account can post and reply. It is not a family record and never changes a grade.</div>'+(CM.muted?'<div class="err">You are muted until '+esc(tstamp(CM.muted))+'.</div>':'')+'<div class="thr" id="cml"></div>'+cmpHtml(CMC);
+  cmDraw(true,true);wireComposer(CMC);var cpp=document.getElementById('cpp');if(cpp)cpp.onclick=cmPeople;
   if(CM.timer)clearInterval(CM.timer);
   CM.timer=setInterval(async function(){
     if(!S.inComm||!document.getElementById('cml')){stopLounge();return}
@@ -1253,6 +1254,18 @@ function cmProfile(m,ms){
   document.body.appendChild(d);d.querySelector('#mdx').onclick=function(){d.remove()};d.onclick=function(e){if(e.target===d)d.remove()};
   var pdm=d.querySelector('#pdm');if(pdm)pdm.onclick=function(){d.remove();dmStart(m.sender_id)};
   if(CM.owner)d.querySelector('#pbk').onclick=function(){d.remove();cmBlockUser(m.sender_id,m.sender_name)};else d.querySelector('#pbk').remove()}
+
+async function cmPeople(){
+  var r=await sb.rpc('community_people');
+  if(r.error){toast(/function .* not found|schema cache/i.test(errText(r.error))?'Run ilefoastro_people_11.sql in Supabase first.':errText(r.error),1);return}
+  var rows=r.data||[],d=document.createElement('div');d.className='mdl';
+  function draw(q){q=(q||'').toLowerCase();var L=rows.filter(function(x){return !q||(x.name||'').toLowerCase().indexOf(q)>-1});
+    return L.length?L.map(function(x){return '<div class="row" style="margin-top:8px;flex-wrap:nowrap;align-items:center"><div class="big2" style="flex:none;width:40px;height:40px;font-size:20px">'+avx(x.avatar)+'</div><b style="flex:1;min-width:0;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.name)+'</b><button data-u="'+x.user_id+'" style="flex:none">Message</button></div>'}).join(''):'<div class="mut" style="margin-top:8px">Nobody found.</div>'}
+  d.innerHTML='<div class="card" style="max-height:80vh;overflow:auto"><h3>People in the Community ('+rows.length+')</h3><div class="mut">Everyone who has chosen a username. Tap Message to send a request; they must accept before you can chat.</div><input type="text" id="cpq" placeholder="Search people" autocomplete="off" style="margin-top:8px"><div id="cpl">'+draw('')+'</div><div class="row"><button class="sec" id="mdx">Close</button></div></div>';
+  document.body.appendChild(d);
+  function wire(){Array.prototype.forEach.call(d.querySelectorAll('[data-u]'),function(b){b.onclick=function(){d.remove();dmStart(b.dataset.u)}})}
+  wire();d.querySelector('#cpq').oninput=function(){d.querySelector('#cpl').innerHTML=draw(this.value);wire()};
+  d.querySelector('#mdx').onclick=function(){d.remove()};d.onclick=function(e){if(e.target===d)d.remove()}}
 async function cmSignups(){
   var r=await sb.from('signup_log').select('display_name,email_hint,created_at').order('created_at',{ascending:false}).limit(50);
   if(r.error){toast(cmErr(r.error),1);return}
