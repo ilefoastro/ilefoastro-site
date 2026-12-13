@@ -24,7 +24,7 @@
 <style>
 :root{--bg:#0b0f1a;--card:#151b2b;--line:#2a3350;--tx:#f2efe6;--mut:#a9b0c4;--gold:#d4a73a;--ok:#3ecf8e;--bad:#ff6b6b;}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;overflow-x:hidden}
-body{margin:0;overflow-x:hidden;max-width:100vw;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 40px}
+html{overflow-x:hidden}body{margin:0;overflow-x:clip;max-width:100vw;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 40px}
 .wrap{max-width:640px;margin:0 auto;padding:16px}
 h1{font-size:22px;margin:8px 0 2px;color:var(--gold)} h2{font-size:18px;margin:18px 0 8px} h3{font-size:16px;margin:12px 0 6px}
 .mut{color:var(--mut);font-size:14px}
@@ -142,6 +142,19 @@ code{background:#0e1424;padding:2px 6px;border-radius:6px;word-break:break-all}
 .lgh{font-size:13px;color:var(--mut);margin:2px 0 4px}
 
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+
+.tbar{background:linear-gradient(180deg,#16254a,#0f1830);border-bottom:2px solid var(--gold);padding:8px 10px;border-radius:0 0 14px 14px}
+.tbar .ib{position:relative;background:#22345f;border-color:#3d5694}
+.rb{position:absolute;top:-6px;right:-6px;background:#e0314b;color:#fff;border-radius:99px;font-size:12px;font-weight:700;min-width:20px;height:20px;line-height:20px;text-align:center;padding:0 5px;box-shadow:0 0 0 2px #0b0f1a}
+.mi{position:relative}.mi .rbn{margin-left:auto;background:#e0314b;color:#fff;border-radius:99px;font-size:12px;font-weight:700;min-width:22px;height:22px;line-height:22px;text-align:center;padding:0 6px}
+.rq{display:inline-block;background:#e0314b;color:#fff;border-radius:99px;font-size:13px;font-weight:700;padding:2px 10px;margin-right:6px}
+.bnav button[data-t=st].on{color:#6db3ff}.bnav button[data-t=lg].on{color:#3ecf8e}.bnav button[data-t=pp].on{color:#c39bff}.bnav button[data-t=ac].on{color:#ff9d5c}
+.bnav button[data-t=st]{color:#6db3ff99}.bnav button[data-t=lg]{color:#3ecf8e99}.bnav button[data-t=pp]{color:#c39bff99}.bnav button[data-t=ac]{color:#ff9d5c99}
+.bnav{border-top:2px solid #2f3d66}
+.dcl{border-color:#2f8f6a;background:linear-gradient(180deg,#12261f,#151b2b 60%)}.dcl h3{color:#5fe0aa}
+.dcs{border-color:#3a6fb0;background:linear-gradient(180deg,#12213a,#151b2b 60%)}.dcs h3{color:#7fbaff}
+.dcm{border-color:#7a58b8;background:linear-gradient(180deg,#221a38,#151b2b 60%)}.dcm h3{color:#c9a8ff}
+.att span{background:#3a1520;border:1px solid #e0314b;color:#ffd7de}
 </style></head>
 <body><div class="wrap" id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -196,10 +209,30 @@ function layers(){
   sh.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(sy!=null&&t.clientY-sy>70)closeAll();sy=null},{passive:true});
 }
 function closeAll(){['scrim','drw','sht'].forEach(function(i){var e=document.getElementById(i);if(e)e.classList.remove('open')})}
-function bindBar(){layers();var a=document.getElementById('tbm'),b=document.getElementById('tbo');if(a)a.onclick=openDrawer;if(b)b.onclick=openSheet}
+
+function reqTotal(){var n=0,first=-1;(S.fams||[]).forEach(function(m,i){if(m.role==='speaker'){var q=famReqs(m.family_id).length;if(q){n+=q;if(first<0)first=i}}});return {n:n,first:first}}
+function paintBadges(){
+  var t=reqTotal().n+(S.owner?(S.newPpl||0):0);
+  Array.prototype.forEach.call(document.querySelectorAll('#tbm'),function(b){var o=b.querySelector('.rb');if(o)o.remove();if(t){var i=document.createElement('i');i.className='rb';i.textContent=t>99?'99+':t;b.appendChild(i)}});
+}
+async function pollNotices(){
+  if(!S.user||!sb)return;
+  try{var before=reqTotal().n;await loadJr();
+    if(S.owner){var seen='';try{seen=localStorage.getItem('fk_su_seen')||''}catch(e){}
+      if(!seen){try{localStorage.setItem('fk_su_seen',new Date().toISOString())}catch(e){}}
+      else{var q=await sb.from('signup_log').select('created_at').gt('created_at',seen);S.newPpl=q.error?0:(q.data||[]).length}}
+    paintBadges();
+    var home=!S.fam&&!S.inSettings&&document.getElementById('dash');
+    if(reqTotal().n!==before&&home&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)))try{fillDash()}catch(e){}
+  }catch(e){}
+}
+setInterval(function(){if(!document.hidden)pollNotices()},30000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)pollNotices()});
+
+function bindBar(){paintBadges();setTimeout(pollNotices,300);layers();var a=document.getElementById('tbm'),b=document.getElementById('tbo');if(a)a.onclick=openDrawer;if(b)b.onclick=openSheet}
 function mItem(k,label,fn,cls){return {k:k,l:label,f:fn,c:cls||''}}
 function fillMenu(el,items,head){
-  el.innerHTML=head+items.map(function(x,i){return '<button class="mi '+x.c+'" data-i="'+i+'">'+ico(x.k)+'<span>'+esc(x.l)+'</span></button>'}).join('');
+  el.innerHTML=head+items.map(function(x,i){return '<button class="mi '+x.c+'" data-i="'+i+'">'+ico(x.k)+'<span>'+esc(x.l)+'</span>'+(x.n?'<i class="rbn">'+x.n+'</i>':'')+'</button>'}).join('');
   Array.prototype.forEach.call(el.querySelectorAll('.mi'),function(b){b.onclick=function(){closeAll();var f=items[+b.dataset.i].f;setTimeout(f,120)}});
 }
 function toHome(){S.act=null;stopLounge();stopBeat();S.fam=null;S.inSettings=false;S.sel=null;S.prof=null;say();loadFams().then(viewHome)}
@@ -207,12 +240,13 @@ function toSettings(){stopLounge();stopBeat();S.fam=null;S.sel=null;S.prof=null;
 function openDrawer(){
   layers();var me=(S.fams&&S.fams[0])||{};
   var nm=me.display_name||(S.user&&S.user.user_metadata&&S.user.user_metadata.display_name)||'You';
-  var head='<button class="dx" id="dx" aria-label="Close menu">✕</button><div class="dh"><div class="big2">'+avx(me.avatar)+'</div><div style="min-width:0"><b>'+esc(nm)+'</b><div class="mut" style="overflow:hidden;text-overflow:ellipsis">'+esc((S.user&&S.user.email)||'')+'</div>'+(S.fam?'<div class="mut">'+esc(ROLE[S.role]||'')+(isFounder()?' · Founder':'')+'</div>':'')+'</div></div>';
+  var head='<button class="dx" id="dx" aria-label="Close menu">✕</button><div class="dh"><div class="big2">'+avx(me.avatar)+'</div><div style="min-width:0"><b>'+esc(nm)+'</b>'+((S.user&&S.user.user_metadata&&S.user.user_metadata.brand)?'<div style="color:var(--gold);font-weight:600">'+esc(S.user.user_metadata.brand)+'</div>':'')+'<div class="mut" style="overflow:hidden;text-overflow:ellipsis">'+esc((S.user&&S.user.email)||'')+'</div>'+(S.fam?'<div class="mut">'+esc(ROLE[S.role]||'')+(isFounder()?' · Founder':'')+'</div>':'')+'</div></div>';
   var items=[mItem('home','My families',toHome),mItem('chat','Community',viewCommunity),mItem('gear','Settings',toSettings),
     mItem('key','Recent sign-ins',function(){toSettings();setTimeout(function(){var e=document.getElementById('rsc');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},700)}),
     mItem('info','About Family Keeper',function(){location.href='../keeper/about.html'}),
     mItem('out','Sign out',async function(){stopBeat();stopLounge();await pushDrop();await sb.auth.signOut();S.user=null;S.fams=[];S.fam=null;S.inSettings=false;viewAuth()},'dg')];
-  if(S.owner)items.splice(2,0,mItem('user','New people',cmSignups));
+  if(S.owner){var np=mItem('user','New people',cmSignups);np.n=S.newPpl||0;items.splice(2,0,np)}
+  var rt=reqTotal();if(rt.n){var jr=mItem('bell','Join requests',function(){var m=S.fams[rt.first];push();openFam(m,'pp')});jr.n=rt.n;items.splice(1,0,jr)}
   fillMenu(document.getElementById('drw'),items,head);var dx=document.getElementById('dx');if(dx)dx.onclick=closeAll;
   document.getElementById('scrim').classList.add('open');document.getElementById('drw').classList.add('open');
 }
@@ -481,7 +515,7 @@ function viewHome(){
       h+='<div class="card item" data-i="'+i+'"><b>'+esc(f.surname)+'</b> <span class="badge gC">'+esc(ROLE[m.role])+'</span>'+(isFounderM2(m)?' <span class="badge" style="background:linear-gradient(135deg,#f3d27a,#c9a14a);color:#2a1d03">\uD83D\uDC51 Founder</span>':'')
       +'<div class="mut">'+(m.relation?esc(m.relation)+' \u00b7 ':'')+esc(f.code)+(f.brand?' \u00b7 '+esc(f.brand):'')+'</div>'
       +(n?'<div class="cnt">'+n+(n===1?' member':' members')+'</div>':'')
-      +(m.role==='speaker'&&q?'<div style="color:var(--gold);font-weight:700;margin-top:4px">'+q+' waiting to join. Open People to answer.</div>':'')
+      +(m.role==='speaker'&&q?'<div style="margin-top:6px"><span class="rq">'+q+'</span><b style="color:#ffd7de">waiting to join. Open People to answer.</b></div>':'')
       +'<div class="fx row" style="margin-top:10px;flex-wrap:nowrap;gap:8px"><select data-hb="'+i+'" style="flex:1;margin:0">'+HBR.map(function(o){return '<option value="'+o[0]+'"'+((m.branch||'')===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select><input data-hr="'+i+'" maxlength="40" placeholder="My relationship (Son, Wife…)" value="'+esc(m.relation||'')+'" style="flex:1;margin:0"></div></div>'});
   });
   if(S.fams.length&&S.act)h+='<button class="sec" id="bkh">\u2190 My families</button>';
@@ -570,7 +604,7 @@ async function viewSettings(){
   +'<h3>Your picture</h3><div class="big" id="avp">'+avx(cur)+'</div><div class="emo" id="emo">'+EMO.map(function(e){return '<button data-e="'+e+'" class="'+(e===cur?'on':'')+'">'+e+'</button>'}).join('')+'</div>'
   +(S.owner?'<button class="sec" id="shb">\uD83D\uDEE1\uFE0F Use my shield</button>':'')
   +'<label>Or type your own emoji</label><input id="ec" maxlength="6" value="'+esc(cur)+'">'
-  +'<h3 style="margin-top:18px">Your name</h3><label>First name</label><input id="sn2" value="'+esc(nm.split(/\s+/)[0]||'')+'"><label>Other name (optional)</label><input id="sn4" value="'+esc(nm.split(/\s+/).slice(1,-1).join(' '))+'"><label>Surname</label><input id="sn3" value="'+esc(nm.split(/\s+/).length>1?nm.split(/\s+/).slice(-1)[0]:'')+'">'
+  +'<h3 style="margin-top:18px">Your name</h3><label>First name</label><input id="sn2" value="'+esc(nm.split(/\s+/)[0]||'')+'"><label>Other name (optional)</label><input id="sn4" value="'+esc(nm.split(/\s+/).slice(1,-1).join(' '))+'"><label>Surname</label><input id="sn3" value="'+esc(nm.split(/\s+/).length>1?nm.split(/\s+/).slice(-1)[0]:'')+'"><label>My brand name (optional)</label><input id="sbr" maxlength="40" value="'+esc((S.user&&S.user.user_metadata&&S.user.user_metadata.brand)||'')+'">'
   +'<h3 style="margin-top:18px">Your email</h3><div class="mut">Now: '+esc(S.user.email)+'</div><label>New email (leave empty to keep it)</label><input id="se" type="email">'
   +'<h3 style="margin-top:18px">New password</h3><label>At least 8 characters (leave empty to keep it)</label><input id="sp2" type="password" autocomplete="new-password">';
   var sp=S.fams.filter(function(m){return m.role==='speaker'});
@@ -603,7 +637,7 @@ async function viewSettings(){
       var chk=await sb.auth.signInWithPassword({email:S.user.email,password:pw0});if(chk.error)throw new Error('The current password is not right. Use "Forgot password" below if needed.');
       var n=cap(v('sn2')+' '+(v('sn4')?v('sn4')+' ':'')+v('sn3'));if(!v('sn2')||!v('sn3'))throw new Error('Please write your first name and your surname');
       var r=await sb.from('profiles').update({display_name:n}).eq('id',S.user.id);if(r.error)throw r.error;
-      await sb.auth.updateUser({data:{display_name:n}});
+      await sb.auth.updateUser({data:{display_name:n,brand:cap(v('sbr'))||null}});
       var up={display_name:n};var av2=$('ec').value.trim();up.avatar=av2||null;
       r=await sb.from('members').update(up).eq('user_id',S.user.id);if(r.error)throw r.error;
       for(var i=0;i<sp.length;i++){var sn=cap(v2('[data-f="'+i+'s"]'));if(!sn)throw new Error('The family name cannot be empty');
@@ -1185,6 +1219,7 @@ async function cmSignups(){
   var r=await sb.from('signup_log').select('display_name,email_hint,created_at').order('created_at',{ascending:false}).limit(50);
   if(r.error){toast(cmErr(r.error),1);return}
   var rows=r.data||[],d=document.createElement('div');d.className='mdl';
+  try{localStorage.setItem('fk_su_seen',new Date().toISOString())}catch(e){}S.newPpl=0;paintBadges();
   d.innerHTML='<div class="card"><h3>New people</h3><div class="mut">Everyone who created an account, newest first. Only you can see this.</div>'+(rows.length?rows.map(function(x){return '<div class="row" style="margin-top:8px;flex-wrap:nowrap"><div style="flex:1;min-width:0"><b>'+esc(x.display_name||'No name')+'</b><div class="mut">'+esc(x.email_hint||'')+'</div></div><span class="mut">'+esc(tstamp(x.created_at))+'</span></div>'}).join(''):'<div class="mut" style="margin-top:8px">Nobody yet.</div>')+'<div class="row"><button class="sec" id="mdx">Close</button></div></div>';
   document.body.appendChild(d);d.querySelector('#mdx').onclick=function(){d.remove()};d.onclick=function(e){if(e.target===d)d.remove()}}
 async function cmBlocked(){
@@ -1227,12 +1262,12 @@ async function fillDash(){
   var nm={},av={};mem.forEach(function(x){nm[x.user_id]=x.display_name;av[x.user_id]=x.avatar});
   var req=steward?famReqs(fid).length:0,h='<div class="dsh"><b>'+esc(f.surname)+' at a glance</b>'+picker+'</div>';
   if(req||noSrc){h+='<div class="att">'+(req?'<span data-go="pp">👤 '+req+' waiting to join</span>':'')+(noSrc?'<span data-go="st">📄 '+noSrc+(noSrc===1?' statement has':' statements have')+' no source</span>':'')+'</div>'}
-  h+='<div class="card dc"><h3>Lounge <a data-go="lg">Open</a></h3>'
+  h+='<div class="card dc dcl"><h3>Lounge <a data-go="lg">Open</a></h3>'
   +(msgs.length?msgs.map(function(x){return '<div class="dm"><b>'+esc(nm[x.sender_id]||'Family member')+'</b> <span class="mut">'+esc(tstamp(x.created_at))+'</span><div>'+esc(x.body||'🎤 Voice note')+'</div></div>'}).join(''):'<div class="mut">No messages yet.</div>')
   +'<div class="dq"><input id="dqi" placeholder="Say something to the family…" maxlength="2000"><button id="dqs">Send</button></div></div>';
-  h+='<div class="card dc"><h3>Latest statements <a data-go="st">See all</a></h3>'
+  h+='<div class="card dc dcs"><h3>Latest statements <a data-go="st">See all</a></h3>'
   +(cl.length?cl.map(function(c){return '<div class="dr" data-c="'+c.id+'">'+gav(c,38)+'<div style="min-width:0;flex:1"><div class="ctt">'+esc((c.statement||'').split('\n')[0])+'</div><div class="mut">'+esc(tstamp(c.created_at))+(c.claim_role==='variant'?' · other version':'')+'</div></div></div>'}).join(''):'<div class="mut">No statements yet.</div>')+'</div>';
-  h+='<div class="card dc"><h3>Family members <a data-go="pp">See all</a></h3><div class="mav">'+mem.map(function(x){var on=pres[x.user_id]&&(Date.now()-new Date(pres[x.user_id]).getTime())<300000;return '<div class="mv" data-go="pp" title="'+esc(x.display_name)+'">'+avx(x.avatar)+(on?'<span class="od"></span>':'')+'</div>'}).join('')+'</div></div>';
+  h+='<div class="card dc dcm"><h3>Family members <a data-go="pp">See all</a></h3><div class="mav">'+mem.map(function(x){var on=pres[x.user_id]&&(Date.now()-new Date(pres[x.user_id]).getTime())<300000;return '<div class="mv" data-go="pp" title="'+esc(x.display_name)+'">'+avx(x.avatar)+(on?'<span class="od"></span>':'')+'</div>'}).join('')+'</div></div>';
   h+='<button id="dinv">Invite someone to '+esc(f.surname)+'</button>';
   el.innerHTML=h;
   var ps=document.getElementById('dpick');if(ps)ps.onchange=function(){try{localStorage.setItem('fk_last',ps.value)}catch(e){}fillDash()};
