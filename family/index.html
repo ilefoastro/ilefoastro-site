@@ -1298,7 +1298,26 @@ async function famBook(backup,mm){
   d.innerHTML='<div class="fbtn"><button id="fbp">Print or save as PDF</button><button class="sec" id="fbx">Close</button></div>'+h;
   document.body.appendChild(d);
   d.querySelector('#fbx').onclick=function(){d.remove()};
-  d.querySelector('#fbp').onclick=function(){try{window.print()}catch(e){toast('Use the Share button in Safari, then Print',1)}}}
+  var fname='Family-Book-'+(f.surname||'family')+'-'+lagosDay(Date.now())+'.pdf',pdfFile=null,btn=d.querySelector('#fbp');
+  btn.textContent='Make PDF';
+  function loadLib(src,test){return new Promise(function(ok,no){if(test()){ok();return}var sc=document.createElement('script');sc.src=src;sc.onload=function(){test()?ok():no(new Error('lib'))};sc.onerror=function(){no(new Error('Could not load. Check your internet.'))};document.head.appendChild(sc)})}
+  async function shareIt(){
+    try{if(navigator.canShare&&navigator.canShare({files:[pdfFile]})){await navigator.share({files:[pdfFile],title:fname});return}}catch(e){if(e&&e.name==='AbortError')return}
+    var u=URL.createObjectURL(pdfFile);var a=document.createElement('a');a.href=u;a.target='_blank';a.download=fname;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},800)}
+  btn.onclick=async function(){
+    if(pdfFile){shareIt();return}
+    btn.disabled=true;btn.textContent='Making the PDF…';
+    try{
+      await loadLib('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',function(){return !!window.html2canvas});
+      await loadLib('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',function(){return !!(window.jspdf&&window.jspdf.jsPDF)});
+      var src=document.createElement('div');src.className='fbk';src.setAttribute('style','position:absolute;left:-9999px;top:0;right:auto;bottom:auto;inset:auto;width:620px;height:auto;overflow:visible;padding:0;z-index:-1');
+      src.innerHTML=h;document.body.appendChild(src);
+      var doc=new window.jspdf.jsPDF({unit:'pt',format:'a4',orientation:'portrait'});
+      await new Promise(function(res,rej){doc.html(src,{x:0,y:0,width:555,windowWidth:620,margin:[36,20,36,20],autoPaging:'text',html2canvas:{scale:1.5,backgroundColor:'#fbf8f1',useCORS:true},callback:function(){res()}})});
+      src.remove();
+      pdfFile=new File([doc.output('blob')],fname,{type:'application/pdf'});
+      btn.disabled=false;btn.textContent='Share or save the PDF';
+    }catch(e){btn.disabled=false;btn.textContent='Make PDF';toast('PDF failed: '+((e&&e.message)||'try again'),1)}}}
 
 async function orikiOpen(m){
   var steward=(m.role==='speaker'||m.role==='elder'),f=m.families||{};
