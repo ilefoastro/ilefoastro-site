@@ -157,6 +157,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .att span{background:#3a1520;border:1px solid #e0314b;color:#ffd7de}
 .cph{display:block;max-width:100%;max-height:300px;border-radius:12px;margin:4px 0;cursor:zoom-in;object-fit:cover}
 .pav{flex:none;width:44px;height:44px;border-radius:50%;background:#0e1424;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;border:1px solid var(--line);margin-right:10px}.pav .shi{width:100%;height:100%;margin:0;border:0}
+
+.fbk{position:fixed;inset:0;z-index:400;background:#fbf8f1;color:#1a1a1a;overflow:auto;font-family:Georgia,'Times New Roman',serif;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px 40px}
+.fbk .fbtn{position:sticky;top:0;display:flex;gap:8px;flex-wrap:wrap;padding:8px 0;background:#fbf8f1;z-index:2}.fbk .fbtn button{font-family:system-ui,sans-serif;width:auto;margin:0;padding:10px 14px}
+.fbk h1,.fbk h2{color:#1a1a1a}.fbk .fbtn .sec{color:#1a1a1a;border-color:#8a7a55;background:transparent}
+.fbk .pg{max-width:680px;margin:0 auto}.fbk h1{font-size:30px;margin:24px 0 4px;text-align:center}.fbk .sub{text-align:center;color:#6b5a3a;margin-bottom:6px}.fbk .note{border:1px solid #c9a14a;padding:10px 12px;font-size:14px;margin:16px 0;background:#fff7e0}
+.fbk h2{border-bottom:2px solid #c9a14a;padding-bottom:4px;margin-top:30px;font-size:20px}.fbk .st{margin:14px 0;page-break-inside:avoid}.fbk .st b{font-size:17px}.fbk .st .mt{font-size:12.5px;color:#6b5a3a;font-family:system-ui,sans-serif}.fbk .st p{margin:4px 0;white-space:pre-wrap;line-height:1.5}
+@media print{body>*:not(#fbook){display:none!important}.fbk{position:static;overflow:visible;padding:0}.fbk .fbtn{display:none}}
 .bn .shi{display:inline-block;width:1.4em;height:1.4em;max-width:none;max-height:none;margin:0 4px 0 0;vertical-align:-0.3em}
 .rqbn{display:flex;align-items:center;gap:10px;background:#3a1520;border:1px solid #e0314b;border-radius:14px;padding:10px 12px;margin:0 0 10px;cursor:pointer}.rqbn .rq{margin:0;font-size:16px;padding:4px 12px}
 </style></head>
@@ -299,6 +306,8 @@ function menuItems(){
     if(S.role==='speaker')m.push(mItem('trash','Delete this statement',function(){jump('dl')},'dg'));
   }else if(S.tab==='st'){
     m.push(mItem('srch','Search statements',function(){jump('q',true)}));
+    if(isSteward())m.push(mItem('copy','Family book (print or save PDF)',function(){famBook(false)}));
+    if(S.role==='speaker')m.push(mItem('out','Download backup of all statements',function(){famBook(true)}));
     if(isSteward())m.push(mItem('plus','Add a statement',function(){var b=document.getElementById('add');if(b)b.click()}));
   }else if(S.tab==='lg'){
     m.push(mItem('check','Mark all as read',function(){lrSet();setBadge(0)}));
@@ -1261,6 +1270,34 @@ function cmProfile(m,ms){
   var pdm=d.querySelector('#pdm');if(pdm)pdm.onclick=function(){d.remove();dmStart(m.sender_id)};
   if(CM.owner)d.querySelector('#pbk').onclick=function(){d.remove();cmBlockUser(m.sender_id,m.sender_name)};else d.querySelector('#pbk').remove()}
 
+
+async function famBook(backup){
+  var fam=S.fam;if(!fam)return;var f=fam.families||{};
+  toast('Preparing…');
+  var cl=await sb.from('claims_graded').select('*').eq('family_id',fam.family_id).order('created_at',{ascending:true});
+  var mb=await sb.from('members').select('user_id,display_name,role,relation,joined_at').eq('family_id',fam.family_id).eq('status','active').order('joined_at');
+  if(cl.error){toast(errText(cl.error),1);return}
+  var claims=cl.data||[],mem=mb.data||[],nm={};mem.forEach(function(x){nm[x.user_id]=x.display_name});
+  if(backup){
+    var blob=new Blob([JSON.stringify({app:'Yoruba Family Keeper',family:f.surname,exported:new Date().toISOString(),members:mem,statements:claims},null,2)],{type:'application/json'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='family-keeper-backup-'+(f.surname||'family')+'-'+lagosDay(Date.now())+'.json';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);toast('Backup downloaded');return}
+  var open=claims.filter(function(c){return !c.restricted}),hid=claims.length-open.length;
+  var order=['A','B','C','D','E','N'],groups={};open.forEach(function(c){(groups[c.grade]=groups[c.grade]||[]).push(c)});
+  var keys=Object.keys(groups).sort(function(x,y){var i=order.indexOf(x),j=order.indexOf(y);return (i<0?9:i)-(j<0?9:j)});
+  var h='<div class="pg"><h1>The '+esc(f.surname||'Family')+' Family Book</h1><div class="sub">Yoruba Family Keeper · '+esc(new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}))+'</div>'
+   +'<div class="note">This is a family record kept by the family. It is not legal proof of descent, rank or title. Each statement shows the grade the family gave it, from the sources it holds.</div>';
+  if(mem.length)h+='<h2>The family</h2>'+mem.map(function(x){return '<div class="st"><b>'+esc(x.display_name)+'</b> <span class="mt">'+esc(ROLE[x.role]||'')+(x.relation?' · '+esc(x.relation):'')+'</span></div>'}).join('');
+  keys.forEach(function(k){h+='<h2>'+(k==='N'?'Told, no source yet':'Grade '+esc(k))+' ('+groups[k].length+')</h2>'+groups[k].map(function(c){
+    var lines=(c.statement||'').split('\n'),head=lines.shift();
+    return '<div class="st"><b>'+esc(head)+'</b>'+(lines.join('\n').trim()?'<p>'+esc(lines.join('\n').trim())+'</p>':'')+'<div class="mt">'+esc(new Date(c.created_at).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}))+(nm[c.created_by]?' · recorded by '+esc(nm[c.created_by]):'')+(c.claim_role==='variant'?' · another version':'')+'</div></div>'}).join('')});
+  if(!open.length)h+='<p>No statements yet.</p>';
+  if(hid)h+='<div class="note">'+hid+(hid===1?' restricted statement is':' restricted statements are')+' not included in this book.</div>';
+  h+='</div>';
+  var d=document.createElement('div');d.id='fbook';d.className='fbk';
+  d.innerHTML='<div class="fbtn"><button id="fbp">Print or save as PDF</button><button class="sec" id="fbx">Close</button></div>'+h;
+  document.body.appendChild(d);
+  d.querySelector('#fbx').onclick=function(){d.remove()};
+  d.querySelector('#fbp').onclick=function(){try{window.print()}catch(e){toast('Use the Share button in Safari, then Print',1)}}}
 async function cmPeople(){
   var r=await sb.rpc('community_people');
   if(r.error){toast(/function .* not found|schema cache/i.test(errText(r.error))?'Run ilefoastro_people_11.sql in Supabase first.':errText(r.error),1);return}
