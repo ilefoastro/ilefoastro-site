@@ -163,7 +163,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .fbk h1,.fbk h2{color:#1a1a1a}.fbk .fbtn .sec{color:#1a1a1a;border-color:#8a7a55;background:transparent}
 .fbk .pg{max-width:680px;margin:0 auto}.fbk h1{font-size:30px;margin:24px 0 4px;text-align:center}.fbk .sub{text-align:center;color:#6b5a3a;margin-bottom:6px}.fbk .note{border:1px solid #c9a14a;padding:10px 12px;font-size:14px;margin:16px 0;background:#fff7e0}
 .fbk h2{border-bottom:2px solid #c9a14a;padding-bottom:4px;margin-top:30px;font-size:20px}.fbk .st{margin:14px 0;page-break-inside:avoid}.fbk .st b{font-size:17px}.fbk .st .mt{font-size:12.5px;color:#6b5a3a;font-family:system-ui,sans-serif}.fbk .st p{margin:4px 0;white-space:pre-wrap;line-height:1.5}
-@media print{body>*:not(#fbook){display:none!important}.fbk{position:static;overflow:visible;padding:0}.fbk .fbtn{display:none}}
+@media print{html,body{background:#fff!important;color:#000!important;height:auto!important;overflow:visible!important;display:block!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important}body::before,body::after{display:none!important}body>*:not(#fbook){display:none!important}.fbk{position:static!important;display:block!important;overflow:visible!important;padding:0!important;width:auto!important;max-width:none!important;height:auto!important;background:#fff!important}.fbk .pg{max-width:none!important}.fbk .fbtn{display:none!important}@page{margin:16mm}}
 .bn .shi{display:inline-block;width:1.4em;height:1.4em;max-width:none;max-height:none;margin:0 4px 0 0;vertical-align:-0.3em}
 .rqbn{display:flex;align-items:center;gap:10px;background:#3a1520;border:1px solid #e0314b;border-radius:14px;padding:10px 12px;margin:0 0 10px;cursor:pointer}.rqbn .rq{margin:0;font-size:16px;padding:4px 12px}
 </style></head>
@@ -1295,9 +1295,10 @@ async function famBook(backup,mm){
   if(hid)h+='<div class="note">'+hid+(hid===1?' restricted statement is':' restricted statements are')+' not included in this book.</div>';
   h+='</div>';
   var d=document.createElement('div');d.id='fbook';d.className='fbk';
-  d.innerHTML='<div class="fbtn"><button id="fbp">Print or save as PDF</button><button class="sec" id="fbx">Close</button></div>'+h;
+  d.innerHTML='<div class="fbtn"><button id="fbp">Print or save as PDF</button><button class="sec" id="fbpr">Print</button><button class="sec" id="fbx">Close</button></div>'+h;
   document.body.appendChild(d);
   d.querySelector('#fbx').onclick=function(){d.remove()};
+  d.querySelector('#fbpr').onclick=function(){try{window.print()}catch(e){toast('Printing is not available here. Use Make PDF.',1)}};
   var fname='Family-Book-'+(f.surname||'family')+'-'+lagosDay(Date.now())+'.pdf',pdfFile=null,btn=d.querySelector('#fbp');
   btn.textContent='Make PDF';
   function loadLib(src,test){return new Promise(function(ok,no){if(test()){ok();return}var sc=document.createElement('script');sc.src=src;sc.onload=function(){test()?ok():no(new Error('lib'))};sc.onerror=function(){no(new Error('Could not load. Check your internet.'))};document.head.appendChild(sc)})}
