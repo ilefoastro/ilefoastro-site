@@ -1272,8 +1272,8 @@ function cmProfile(m,ms){
   if(CM.owner)d.querySelector('#pbk').onclick=function(){d.remove();cmBlockUser(m.sender_id,m.sender_name)};else d.querySelector('#pbk').remove()}
 
 
-async function famBook(backup){
-  var fam=S.fam;if(!fam)return;var f=fam.families||{};
+async function famBook(backup,mm){
+  var fam=mm||S.fam;if(!fam)return;var f=fam.families||{};
   toast('Preparing…');
   var cl=await sb.from('claims_graded').select('*').eq('family_id',fam.family_id).order('created_at',{ascending:true});
   var mb=await sb.from('members').select('user_id,display_name,role,relation,joined_at').eq('family_id',fam.family_id).eq('status','active').order('joined_at');
@@ -1517,10 +1517,11 @@ async function fillDash(){
   +(cl.length?cl.map(function(c){return '<div class="dr" data-c="'+c.id+'">'+gav(c,38)+'<div style="min-width:0;flex:1"><div class="ctt">'+esc((c.statement||'').split('\n')[0])+'</div><div class="mut">'+esc(tstamp(c.created_at))+(c.claim_role==='variant'?' · other version':'')+'</div></div></div>'}).join(''):'<div class="mut">No statements yet.</div>')+'</div>';
   h+='<div class="card dc dcm"><h3>Family members <a data-go="pp">See all</a></h3><div class="mav">'+mem.map(function(x){var on=pres[x.user_id]&&(Date.now()-new Date(pres[x.user_id]).getTime())<300000;return '<div class="mv" data-go="pp" title="'+esc(x.display_name)+'">'+avx(x.avatar)+(on?'<span class="od"></span>':'')+'</div>'}).join('')+'</div></div>';
   h+='<div class="card dc"><h3>Oríkì <a id="dok">Open</a></h3><div class="mut">The praise names of the '+esc(f.surname)+' family</div></div>';
+  if(steward)h+='<div class="card dc"><h3>Family book <a id="dfb">Open</a></h3><div class="mut">Print or save every statement as a book'+(m.role==='speaker'?'. <a id="dbk">Download backup</a>':'')+'</div></div>';
   h+='<button id="dinv">Invite someone to '+esc(f.surname)+'</button>';
   el.innerHTML=h;
   var ps=document.getElementById('dpick');if(ps)ps.onchange=function(){try{localStorage.setItem('fk_last',ps.value)}catch(e){}fillDash()};
-  var dok=document.getElementById('dok');if(dok)dok.onclick=function(){orikiOpen(m)};
+  var dok=document.getElementById('dok');if(dok)dok.onclick=function(){orikiOpen(m)};var dfb=document.getElementById('dfb');if(dfb)dfb.onclick=function(){famBook(false,m)};var dbk=document.getElementById('dbk');if(dbk)dbk.onclick=function(){famBook(true,m)};
   Array.prototype.forEach.call(el.querySelectorAll('[data-go]'),function(x){x.onclick=function(){push();openFam(m,x.dataset.go)}});
   Array.prototype.forEach.call(el.querySelectorAll('[data-c]'),function(x){x.onclick=function(){openThread(m,x.dataset.c)}});
   var send=async function(){var i=document.getElementById('dqi'),t=i.value.trim();if(!t)return;
