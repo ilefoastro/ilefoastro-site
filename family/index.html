@@ -156,6 +156,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .dcm{border-color:#7a58b8;background:linear-gradient(180deg,#221a38,#151b2b 60%)}.dcm h3{color:#c9a8ff}
 .att span{background:#3a1520;border:1px solid #e0314b;color:#ffd7de}
 .cph{display:block;max-width:100%;max-height:300px;border-radius:12px;margin:4px 0;cursor:zoom-in;object-fit:cover}
+.pav{flex:none;width:44px;height:44px;border-radius:50%;background:#0e1424;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;border:1px solid var(--line);margin-right:10px}.pav .shi{width:100%;height:100%;margin:0;border:0}
 .bn .shi{display:inline-block;width:1.4em;height:1.4em;max-width:none;max-height:none;margin:0 4px 0 0;vertical-align:-0.3em}
 .rqbn{display:flex;align-items:center;gap:10px;background:#3a1520;border:1px solid #e0314b;border-radius:14px;padding:10px 12px;margin:0 0 10px;cursor:pointer}.rqbn .rq{margin:0;font-size:16px;padding:4px 12px}
 </style></head>
@@ -465,7 +466,7 @@ function viewAuth(mode){
     say();var em=v('em'),pw=document.getElementById('pw').value;
     try{
       if(mode==='up'){
-        var nm=cap(v('nm')),nl=cap(v('nl'));if(!nm)throw new Error('Please write your first name');if(!nl)throw new Error('Please write your last name');nm=nm+(v('nmo')?' '+cap(v('nmo')):'')+' '+nl;var un=v('unm').replace(/\s+/g,' ').trim();if(un.length<3)throw new Error('Please choose a username of at least 3 letters');window.__un=un;
+        var nm=cap(v('nm')),nl=cap(v('nl'));if(!nm)throw new Error('Please write your first name');if(!nl)throw new Error('Please write your last name');nm=nm+(v('nmo')?' '+cap(v('nmo')):'')+' '+nl;var un=v('unm').replace(/\s+/g,' ').trim();if(un.length<3)throw new Error('Please choose a username of at least 3 letters');if(un.indexOf('@')>-1)throw new Error('A username cannot be an email address');window.__un=un;
         var r=await sb.auth.signUp({email:em,password:pw,options:{data:{display_name:nm,brand:window.__un||null},emailRedirectTo:location.origin+location.pathname}});
         if(r.error)throw r.error;
         if(!r.data.session){say('Account created. Check your email to confirm it, then sign in.');return viewAuth('in')}
@@ -666,7 +667,7 @@ async function viewSettings(){
       var chk=await sb.auth.signInWithPassword({email:S.user.email,password:pw0});if(chk.error)throw new Error('The current password is not right. Use "Forgot password" below if needed.');
       var n=cap(v('sn2')+' '+(v('sn4')?v('sn4')+' ':'')+v('sn3'));if(!v('sn2')||!v('sn3'))throw new Error('Please write your first name and your surname');
       var r=await sb.from('profiles').update({display_name:n}).eq('id',S.user.id);if(r.error)throw r.error;
-      await sb.auth.updateUser({data:{display_name:n,brand:v('sbr').trim()||null}});var ub=await sb.from('member_brands').upsert({user_id:S.user.id,brand:v('sbr').trim()||null,updated_at:new Date().toISOString()});if(ub.error)throw new Error(/duplicate|unique/i.test(ub.error.message||'')?'That username is taken. Please choose another one.':friendly(ub.error));S.brands=S.brands||{};S.brands[S.user.id]=v('sbr').trim();
+      if(v('sbr').indexOf('@')>-1)throw new Error('A username cannot be an email address');await sb.auth.updateUser({data:{display_name:n,brand:v('sbr').trim()||null}});var ub=await sb.from('member_brands').upsert({user_id:S.user.id,brand:v('sbr').trim()||null,updated_at:new Date().toISOString()});if(ub.error)throw new Error(/duplicate|unique/i.test(ub.error.message||'')?'That username is taken. Please choose another one.':friendly(ub.error));S.brands=S.brands||{};S.brands[S.user.id]=v('sbr').trim();
       var up={display_name:n};var av2=$('ec').value.trim();up.avatar=av2||null;
       r=await sb.from('members').update(up).eq('user_id',S.user.id);if(r.error)throw r.error;
       for(var i=0;i<sp.length;i++){var sn=cap(v2('[data-f="'+i+'s"]'));if(!sn)throw new Error('The family name cannot be empty');
@@ -1189,8 +1190,8 @@ function cmBody(){
   if(CM.err){b.innerHTML='<div class="err">'+esc(CM.err)+'</div>';return}
   if(!CM.agreed){b.innerHTML='<div class="card"><h3>Welcome to the Community</h3><div class="mut">A shared room for everyone who uses Yoruba Family Keeper. Your family records stay private and are never shown here.</div>'+cmRulesHtml()+'<button id="cag">I agree. Enter the Community</button></div>';document.getElementById('cag').onclick=cmAgree;return}
   CM.sig='';CM.drawn=0;CMC.ph='Message the community…';
-  b.innerHTML='<button class="sec" id="cpp" style="margin:0 0 8px">👥 See all people</button><div class="lgh">Community. Everyone with an account can post and reply. It is not a family record and never changes a grade.</div>'+(CM.muted?'<div class="err">You are muted until '+esc(tstamp(CM.muted))+'.</div>':'')+'<div class="thr" id="cml"></div>'+cmpHtml(CMC);
-  cmDraw(true,true);wireComposer(CMC);var cpp=document.getElementById('cpp');if(cpp)cpp.onclick=cmPeople;
+  b.innerHTML='<div class="row" style="margin:0 0 8px"><button class="sec" id="cpp">👥 See all people</button><button class="sec" id="cdm">💬 My messages'+(DM.unread?' ('+DM.unread+')':'')+'</button></div><div class="lgh">Community. Everyone with an account can post and reply. It is not a family record and never changes a grade.</div>'+(CM.muted?'<div class="err">You are muted until '+esc(tstamp(CM.muted))+'.</div>':'')+'<div class="thr" id="cml"></div>'+cmpHtml(CMC);
+  cmDraw(true,true);wireComposer(CMC);var cpp=document.getElementById('cpp');if(cpp)cpp.onclick=cmPeople;var cdm=document.getElementById('cdm');if(cdm)cdm.onclick=viewMessages;
   if(CM.timer)clearInterval(CM.timer);
   CM.timer=setInterval(async function(){
     if(!S.inComm||!document.getElementById('cml')){stopLounge();return}
@@ -1260,7 +1261,7 @@ async function cmPeople(){
   if(r.error){toast(/function .* not found|schema cache/i.test(errText(r.error))?'Run ilefoastro_people_11.sql in Supabase first.':errText(r.error),1);return}
   var rows=r.data||[],d=document.createElement('div');d.className='mdl';
   function draw(q){q=(q||'').toLowerCase();var L=rows.filter(function(x){return !q||(x.name||'').toLowerCase().indexOf(q)>-1});
-    return L.length?L.map(function(x){return '<div class="row" style="margin-top:8px;flex-wrap:nowrap;align-items:center"><div class="big2" style="flex:none;width:40px;height:40px;font-size:20px">'+avx(x.avatar)+'</div><b style="flex:1;min-width:0;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.name)+'</b><button data-u="'+x.user_id+'" style="flex:none">Message</button></div>'}).join(''):'<div class="mut" style="margin-top:8px">Nobody found.</div>'}
+    return L.length?L.map(function(x){return '<div class="row" style="margin-top:8px;flex-wrap:nowrap;align-items:center"><div class="pav">'+avx(x.avatar)+'</div><b style="flex:1;min-width:0;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.name)+'</b><button data-u="'+x.user_id+'" style="flex:none">Message</button></div>'}).join(''):'<div class="mut" style="margin-top:8px">Nobody found.</div>'}
   d.innerHTML='<div class="card" style="max-height:80vh;overflow:auto"><h3>People in the Community ('+rows.length+')</h3><div class="mut">Everyone who has chosen a username. Tap Message to send a request; they must accept before you can chat.</div><input type="text" id="cpq" placeholder="Search people" autocomplete="off" style="margin-top:8px"><div id="cpl">'+draw('')+'</div><div class="row"><button class="sec" id="mdx">Close</button></div></div>';
   document.body.appendChild(d);
   function wire(){Array.prototype.forEach.call(d.querySelectorAll('[data-u]'),function(b){b.onclick=function(){d.remove();dmStart(b.dataset.u)}})}
@@ -1321,7 +1322,7 @@ function dmListDraw(){
   var chats=L.filter(function(x){return x.status==='accepted'||(x.status==='pending'&&x.initiator===me)});
   var blk=L.filter(function(x){return x.status==='blocked'&&x.blocked_by===me});
   function row(x){var wait=x.status==='pending'&&x.initiator===me;
-    return '<div class="card item" data-t="'+x.thread_id+'" style="display:flex;gap:12px;align-items:center"><div class="big2" style="flex:none">'+avx(x.other_avatar)+'</div>'
+    return '<div class="card item" data-t="'+x.thread_id+'" style="display:flex;gap:12px;align-items:center"><div class="pav">'+avx(x.other_avatar)+'</div>'
     +'<div style="flex:1;min-width:0"><div style="display:flex;gap:8px;align-items:baseline"><b style="color:var(--gold);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.other_name)+'</b><span class="mut" style="font-size:12px;flex:none">'+esc(tshort(x.last_at))+'</span></div>'
     +'<div class="mut" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(wait?'Waiting for a reply. ':'')+esc(dmSnip(x))+'</div></div>'
     +(x.unread?'<i class="rbn">'+x.unread+'</i>':'')+'</div>'}
@@ -1536,7 +1537,7 @@ async function ensureUsername(){
   if(!S.user||S.unAsked)return;
   try{await loadBrands();var mine=brandOf(S.user.id);
     var meta=(S.user.user_metadata&&S.user.user_metadata.brand)||'';
-    if(!mine&&meta){var u=await sb.from('member_brands').upsert({user_id:S.user.id,brand:meta});if(!u.error){S.brands[S.user.id]=meta;return}}
+    if(!mine&&meta&&meta.indexOf('@')<0){var u=await sb.from('member_brands').upsert({user_id:S.user.id,brand:meta});if(!u.error){S.brands[S.user.id]=meta;return}}
     if(mine)return;
     S.unAsked=1;
     var d=document.createElement('div');d.className='mdl';
@@ -1546,7 +1547,7 @@ async function ensureUsername(){
     var btn=d.querySelector('#uns'),er=d.querySelector('#une');
     btn.onclick=async function(){
       var v1=d.querySelector('#unq').value.replace(/\s+/g,' ').trim();
-      if(v1.length<3){er.textContent='Please use at least 3 letters.';return}
+      if(v1.length<3){er.textContent='Please use at least 3 letters.';return}if(v1.indexOf('@')>-1){er.textContent='A username cannot be an email address. Pick a name like Ilefoastro.';return}
       btn.disabled=true;btn.textContent='Saving…';er.textContent='';
       try{
         var tm=new Promise(function(_,rej){setTimeout(function(){rej(new Error('Taking too long. Check your internet and try again.'))},15000)});
@@ -1558,7 +1559,7 @@ async function ensureUsername(){
       }catch(e){er.textContent=(e&&e.message)||'Could not save. Try again.';btn.disabled=false;btn.textContent='Save username'}
     };
   }catch(e){}}
-async function loadBrands(){try{var q=await sb.from('member_brands').select('user_id,brand');S.brands={};(q.data||[]).forEach(function(x){if(x.brand)S.brands[x.user_id]=x.brand})}catch(e){S.brands=S.brands||{}}}
+async function loadBrands(){try{var q=await sb.from('member_brands').select('user_id,brand');S.brands={};(q.data||[]).forEach(function(x){if(x.brand&&x.brand.indexOf('@')<0)S.brands[x.user_id]=x.brand})}catch(e){S.brands=S.brands||{}}}
 function brandOf(uid){return (S.brands&&S.brands[uid])||''}
 async function loadPeople(){loadBrands().then(function(){try{if(S.tab==='pp'&&S.fam&&!S.prof&&document.getElementById('body')&&!document.activeElement.matches('input,select,textarea'))viewFam()}catch(e){}});
   var r=await sb.from('members').select('id,user_id,display_name,avatar,role,status,joined_at,approved_by,approved_via,relation').eq('family_id',S.fam.family_id).order('joined_at');
