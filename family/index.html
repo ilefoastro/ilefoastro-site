@@ -120,6 +120,9 @@ body.hastab{padding-bottom:calc(var(--gth,90px) + 16px)}
 body.hastab .cmp{bottom:var(--gth,90px);padding-bottom:8px}
 body.hastab.kb .gtab{display:none}body.hastab.kb .cmp{bottom:0}
 .gtab svg .mf,.bnav svg .mf{fill:var(--card)}.gtab button.on svg .mb,.bnav button.on svg .mb{fill:currentColor}.gtab button.on svg .mf,.bnav button.on svg .mf{fill:currentColor;stroke:var(--card);stroke-width:2.2}
+body.hastab:has(.cmp){padding-bottom:var(--gth,90px)}
+.mdl,.wr{overscroll-behavior:contain;touch-action:none}.mdl .card,.wr .card{overscroll-behavior:contain;touch-action:pan-y}
+html.mo,body.mo{overflow:hidden}
 @media print{.gtab{display:none!important}}
 
 .cmeta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:6px;transition:background .2s}.cmeta.flash{background:#4a1d24;border-radius:10px}
@@ -288,6 +291,14 @@ document.addEventListener('focusout',function(){setTimeout(function(){var a=docu
 (function(){var sx=null,sy=null;
   document.addEventListener('touchstart',function(e){var t=e.touches[0];sx=(S.inComm&&t.clientX<40)?t.clientX:null;sy=t.clientY},{passive:true});
   document.addEventListener('touchend',function(e){if(sx==null)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);sx=null;if(dx>70&&dy<60&&S.inComm&&!document.querySelector('.mdl')){try{closeAll()}catch(x){}toHome()}},{passive:true});
+})();
+(function(){
+  function mo(){var on=!!document.querySelector('.mdl,.wr');document.documentElement.classList.toggle('mo',on);document.body.classList.toggle('mo',on)}
+  try{new MutationObserver(mo).observe(document.body,{childList:true})}catch(e){}
+  document.addEventListener('touchmove',function(e){
+    if(!document.querySelector('.mdl,.wr'))return;
+    var c=e.target.closest&&e.target.closest('.mdl .card,.wr .card');
+    if(!c||c.scrollHeight<=c.clientHeight+1)e.preventDefault()},{passive:false});
 })();
 function bindBar(){paintTabs();paintBadges();setTimeout(pollNotices,300);layers();var a=document.getElementById('tbm'),b=document.getElementById('tbo');if(a)a.onclick=openDrawer;if(b)b.onclick=openSheet}
 function mItem(k,label,fn,cls){return {k:k,l:label,f:fn,c:cls||''}}
