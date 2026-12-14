@@ -229,7 +229,12 @@ function paintBadges(){paintReqBanner();
   var t=reqTotal().n+(S.owner?(S.newPpl||0):0)+(DM.unread||0);
   Array.prototype.forEach.call(document.querySelectorAll('#tbm'),function(b){var o=b.querySelector('.rb');if(o)o.remove();if(t){var i=document.createElement('i');i.className='rb';i.textContent=t>99?'99+':t;b.appendChild(i)}});
 }
-async function pollNotices(){ensureUsername();
+async function seenAll(){
+  if(!S.user||!sb||document.visibilityState!=='visible'||!S.fams||!S.fams.length)return;
+  var now=new Date().toISOString(),rows=S.fams.filter(function(m){return m.family_id}).map(function(m){return {family_id:m.family_id,user_id:S.user.id,last_seen:now}});
+  if(!rows.length)return;
+  try{await sb.from('member_presence').upsert(rows,{onConflict:'family_id,user_id'})}catch(e){}}
+async function pollNotices(){ensureUsername();seenAll();
   if(!S.user||!sb)return;
   try{var before=reqTotal().n;await loadJr();if(!S.inDm){try{await dmLoadList()}catch(e){}}
     if(S.owner){var seen='';try{seen=localStorage.getItem('fk_su_seen')||''}catch(e){}
