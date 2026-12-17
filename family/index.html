@@ -122,7 +122,6 @@ body.hastab.kb .gtab{display:none}body.hastab.kb .cmp{bottom:0}
 .gtab svg .mf,.bnav svg .mf{fill:var(--card)}.gtab button.on svg .mb,.bnav button.on svg .mb{fill:currentColor}.gtab button.on svg .mf,.bnav button.on svg .mf{fill:currentColor;stroke:var(--card);stroke-width:2.2}
 body.hastab:has(.cmp){padding-bottom:var(--gth,90px)}
 .mdl,.wr{overscroll-behavior:contain;touch-action:none}.mdl .card,.wr .card{overscroll-behavior:contain;touch-action:pan-y}
-html.mo,body.mo{overflow:hidden}
 @media print{.gtab{display:none!important}}
 
 .cmeta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:6px;transition:background .2s}.cmeta.flash{background:#4a1d24;border-radius:10px}
@@ -283,9 +282,11 @@ function paintTabs(){
     try{closeAll()}catch(e){}
     if(k==='home')toHome();else if(k==='msg')viewMessages();else if(k==='com')viewCommunity();else if(k==='ppl')cmPeople()}});
   if(!old)document.body.appendChild(g);document.body.classList.add('hastab');
-  function meas(){var h=g.offsetHeight;if(h)document.body.style.setProperty('--gth',h+'px')}meas();setTimeout(meas,150);setTimeout(meas,700);
+  function meas(){var r=g.getBoundingClientRect(),h=Math.max(g.offsetHeight,Math.round(window.innerHeight-r.top));if(h>0&&h<400)document.body.style.setProperty('--gth',h+'px')}
+  meas();setTimeout(meas,150);setTimeout(meas,700);setTimeout(meas,1500);
+  try{if(window.ResizeObserver&&!g.__ro){g.__ro=new ResizeObserver(meas);g.__ro.observe(g)}}catch(e){}
 }
-window.addEventListener('resize',function(){var g=document.getElementById('gtab');if(g&&g.offsetHeight)document.body.style.setProperty('--gth',g.offsetHeight+'px')});
+window.addEventListener('resize',function(){var g=document.getElementById('gtab');if(g){var r=g.getBoundingClientRect(),h=Math.max(g.offsetHeight,Math.round(window.innerHeight-r.top));if(h>0&&h<400)document.body.style.setProperty('--gth',h+'px')}});
 document.addEventListener('focusin',function(e){if(/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||''))document.body.classList.add('kb')});
 document.addEventListener('focusout',function(){setTimeout(function(){var a=document.activeElement;if(!a||!/INPUT|TEXTAREA|SELECT/.test(a.tagName))document.body.classList.remove('kb')},120)});
 (function(){var sx=null,sy=null;
@@ -1398,7 +1399,7 @@ async function orikiOpen(m){
 async function cmPeople(){
   var r=await sb.rpc('community_people');
   if(r.error){toast(/function .* not found|schema cache/i.test(errText(r.error))?'Run ilefoastro_people_11.sql in Supabase first.':errText(r.error),1);return}
-  var rows=r.data||[],d=document.createElement('div');d.className='mdl';
+  var rows=(r.data||[]).filter(function(x){return !S.user||x.user_id!==S.user.id}),d=document.createElement('div');d.className='mdl';
   function draw(q){q=(q||'').toLowerCase();var L=rows.filter(function(x){return !q||(x.name||'').toLowerCase().indexOf(q)>-1});
     return L.length?L.map(function(x){return '<div class="row" style="margin-top:8px;flex-wrap:nowrap;align-items:center"><div class="pav">'+avx(x.avatar)+'</div><b style="flex:1;min-width:0;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.name)+'</b><button data-u="'+x.user_id+'" style="flex:none">Message</button></div>'}).join(''):'<div class="mut" style="margin-top:8px">Nobody found.</div>'}
   d.innerHTML='<div class="card" style="max-height:80vh;overflow:auto"><h3>People in the Community ('+rows.length+')</h3><div class="mut">Everyone who has chosen a username. Tap Message to send a request; they must accept before you can chat.</div><input type="text" id="cpq" placeholder="Search people" autocomplete="off" style="margin-top:8px"><div id="cpl">'+draw('')+'</div><div class="row"><button class="sec" id="mdx">Close</button></div></div>';
