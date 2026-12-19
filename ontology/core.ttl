@@ -1,0 +1,156 @@
+@prefix :     <https://ilefoastro.github.io/ilefoastro-site/ontology/core#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://ilefoastro.github.io/ilefoastro-site/ontology/core> a owl:Ontology ;
+    dct:title "Ilefoastro core ontology" ;
+    dct:creator "Temitope Israel Balogun (Ilefoastro)" ;
+    dct:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dct:issued "2026-12-19"^^xsd:date ;
+    owl:versionInfo "0.1" ;
+    rdfs:comment "Ilefoastro core ontology v0.1: families, people, and claims graded A/B/C. Merges the public sample_schema.md, the three-sheet lineage template and the lineage classes of YACO (Yoruba Ancestral & Cultural Ontology), an earlier draft by the same author." .
+
+#################################################################
+#  Classes
+#################################################################
+
+:Family a owl:Class ;
+    rdfs:comment "A family (trunk or branch) using the method. Has a brand, a fixed founding timestamp, a speaker and optional parent family (the tree)." .
+:Person a owl:Class ;
+    rdfs:comment "A member of a family. Living persons need consent before private details are recorded." .
+:Title a owl:Class ;
+    rdfs:comment "A title or role such as Mogaji, Balogun or Archivist. A title is not a surname." .
+:Landmark a owl:Class ;
+    rdfs:comment "A compound or place, with coordinates." .
+:SpeakerTerm a owl:Class ;
+    rdfs:comment "One period during which a person is the family's speaker. Succession is the chain of terms." .
+:Event a owl:Class ;
+    rdfs:comment "A lineage event (birth, migration, title, settlement). System events (ingestion, launch) are not lineage events and belong in an audit log, not here." .
+:HistoricalEvent a owl:Class ;
+    rdfs:comment "A wider historical event that an Oriki line refers to." .
+:Oriki a owl:Class ;
+    rdfs:comment "A piece of praise poetry belonging to a family." .
+:OrikiLine a owl:Class ;
+    rdfs:comment "One line of an Oriki with its translation." .
+:VisualMark a owl:Class ;
+    rdfs:comment "Step 3 heraldry: the visual identity of a family. Proposed rule: applied only after the family's founding claims are grade A or B." .
+
+:Source a owl:Class ;
+    rdfs:comment "Where a claim comes from." .
+:OralAccount a owl:Class ;
+    rdfs:subClassOf :Source ;
+    rdfs:comment "Step 1: a spoken account. Record who said it, who told them (toldBy), the date and place." .
+:ArchivalRecord a owl:Class ;
+    rdfs:subClassOf :Source ;
+    rdfs:comment "Step 2: a document, family notebook, archive entry or photograph of one." .
+
+:Claim a owl:Class ;
+    rdfs:comment "One statement about a family, with its source, grade, role and review. Claims are never deleted; they are re-graded when evidence changes." .
+:ClaimGrade a owl:Class ;
+    rdfs:comment "A = oral account confirmed by a document. B = two or more independent oral accounts. C = single source." .
+:ClaimRole a owl:Class ;
+    rdfs:comment "Primary = the highest-graded claim. Variant = a conflicting claim kept on record." .
+:Review a owl:Class ;
+    rdfs:comment "A review of a claim by the elder council or another named body, with a date." .
+:RollAcknowledgment a owl:Class ;
+    rdfs:comment "Members of the family acknowledging the family entry on the roll, with dates." .
+:ConsentRecord a owl:Class ;
+    rdfs:comment "The signed consent for a family's records (see the family records consent form)." .
+
+:GradeA a :ClaimGrade ; rdfs:label "A" ; rdfs:comment "Oral account confirmed by a document." .
+:GradeB a :ClaimGrade ; rdfs:label "B" ; rdfs:comment "Two or more independent oral accounts (told through different chains, not heard from each other)." .
+:GradeC a :ClaimGrade ; rdfs:label "C" ; rdfs:comment "Single source." .
+:Primary a :ClaimRole ; rdfs:label "primary" .
+:Variant a :ClaimRole ; rdfs:label "variant" .
+
+#################################################################
+#  Object properties
+#################################################################
+
+:memberOf a owl:ObjectProperty ; rdfs:domain :Person ; rdfs:range :Family .
+:father a owl:ObjectProperty ; rdfs:domain :Person ; rdfs:range :Person ;
+    rdfs:comment "Father link. Replaces Father_ID_Link in the spreadsheets." .
+:holdsTitle a owl:ObjectProperty ; rdfs:domain :Person ; rdfs:range :Title .
+:parentFamily a owl:ObjectProperty ; rdfs:domain :Family ; rdfs:range :Family ;
+    rdfs:comment "The tree. A trunk has no parentFamily. Branches use the same brand." .
+:basedAt a owl:ObjectProperty ; rdfs:domain :Family ; rdfs:range :Landmark .
+:hasSpeakerTerm a owl:ObjectProperty ; rdfs:domain :Family ; rdfs:range :SpeakerTerm .
+:speaker a owl:ObjectProperty ; rdfs:domain :SpeakerTerm ; rdfs:range :Person .
+:hasOriki a owl:ObjectProperty ; rdfs:domain :Family ; rdfs:range :Oriki .
+:containsLine a owl:ObjectProperty ; rdfs:domain :Oriki ; rdfs:range :OrikiLine .
+:referencesEvent a owl:ObjectProperty ; rdfs:domain :OrikiLine ; rdfs:range :HistoricalEvent .
+:carriesMark a owl:ObjectProperty ; rdfs:domain :Family ; rdfs:range :VisualMark .
+:hasConsent a owl:ObjectProperty ; rdfs:domain :Family ; rdfs:range :ConsentRecord .
+:involves a owl:ObjectProperty ; rdfs:domain :Event ; rdfs:range :Person .
+
+:about a owl:ObjectProperty ; rdfs:domain :Claim ;
+    rdfs:comment "What the claim is about: a Person, Family, Event, Landmark or Oriki." .
+:source a owl:ObjectProperty ; rdfs:domain :Claim ; rdfs:range :Source .
+:grade a owl:ObjectProperty ; rdfs:domain :Claim ; rdfs:range :ClaimGrade .
+:role a owl:ObjectProperty ; rdfs:domain :Claim ; rdfs:range :ClaimRole .
+:variantOf a owl:ObjectProperty ; rdfs:domain :Claim ; rdfs:range :Claim ;
+    rdfs:comment "A variant claim points to the primary claim it conflicts with." .
+:reviewedIn a owl:ObjectProperty ; rdfs:domain :Claim ; rdfs:range :Review .
+:saidBy a owl:ObjectProperty ; rdfs:domain :OralAccount ; rdfs:range :Person .
+:toldBy a owl:ObjectProperty ; rdfs:domain :OralAccount ; rdfs:range :Person ;
+    rdfs:comment "Who told the speaker. Two accounts are independent only if their toldBy chains differ (step 1: 'Who told you this?')." .
+
+:rollEntry a owl:ObjectProperty ; rdfs:domain :RollAcknowledgment ; rdfs:range :Family .
+:acknowledgedBy a owl:ObjectProperty ; rdfs:domain :RollAcknowledgment ; rdfs:range :Person .
+:consentRepresentative a owl:ObjectProperty ; rdfs:domain :ConsentRecord ; rdfs:range :Person .
+
+#################################################################
+#  Data properties
+#################################################################
+
+:id a owl:DatatypeProperty ; rdfs:range xsd:string ; rdfs:comment "Permanent ID, e.g. IA-PER-0001. Never reused, never a name." .
+:brand a owl:DatatypeProperty ; rdfs:domain :Family ; rdfs:range xsd:string .
+:foundingTimestamp a owl:DatatypeProperty ; rdfs:domain :Family ; rdfs:range xsd:dateTime ;
+    rdfs:comment "Fixed at founding, never edited." .
+:givenName a owl:DatatypeProperty ; rdfs:domain :Person ; rdfs:range xsd:string .
+:abisoName a owl:DatatypeProperty ; rdfs:domain :Person ; rdfs:range xsd:string .
+:surname a owl:DatatypeProperty ; rdfs:domain :Person ; rdfs:range xsd:string .
+:originTown a owl:DatatypeProperty ; rdfs:domain :Person ; rdfs:range xsd:string .
+:occupation a owl:DatatypeProperty ; rdfs:domain :Person ; rdfs:range xsd:string .
+:isLiving a owl:DatatypeProperty ; rdfs:domain :Person ; rdfs:range xsd:boolean .
+:consentOnFile a owl:DatatypeProperty ; rdfs:domain :Person ; rdfs:range xsd:boolean ;
+    rdfs:comment "True when a living person agreed to their details being recorded." .
+:titleName a owl:DatatypeProperty ; rdfs:domain :Title ; rdfs:range xsd:string .
+:titleMeaning a owl:DatatypeProperty ; rdfs:domain :Title ; rdfs:range xsd:string .
+:latitude a owl:DatatypeProperty ; rdfs:domain :Landmark ; rdfs:range xsd:decimal .
+:longitude a owl:DatatypeProperty ; rdfs:domain :Landmark ; rdfs:range xsd:decimal .
+:landmarkName a owl:DatatypeProperty ; rdfs:domain :Landmark ; rdfs:range xsd:string .
+:since a owl:DatatypeProperty ; rdfs:domain :SpeakerTerm ; rdfs:range xsd:dateTime .
+:until a owl:DatatypeProperty ; rdfs:domain :SpeakerTerm ; rdfs:range xsd:dateTime .
+:eventType a owl:DatatypeProperty ; rdfs:domain :Event ; rdfs:range xsd:string .
+:eventPlace a owl:DatatypeProperty ; rdfs:domain :Event ; rdfs:range xsd:string .
+:eventDate a owl:DatatypeProperty ; rdfs:domain :Event ; rdfs:range xsd:string ;
+    rdfs:comment "Free text because oral dates are often partial (a decade, a reign)." .
+:verseText a owl:DatatypeProperty ; rdfs:domain :OrikiLine ; rdfs:range xsd:string .
+:englishTranslation a owl:DatatypeProperty ; rdfs:domain :OrikiLine ; rdfs:range xsd:string .
+:audioFile a owl:DatatypeProperty ; rdfs:domain :Oriki ; rdfs:range xsd:string .
+:markDescription a owl:DatatypeProperty ; rdfs:domain :VisualMark ; rdfs:range xsd:string .
+
+:statement a owl:DatatypeProperty ; rdfs:domain :Claim ; rdfs:range xsd:string .
+:howKnown a owl:DatatypeProperty ; rdfs:domain :Claim ; rdfs:range xsd:string .
+:recordedOn a owl:DatatypeProperty ; rdfs:domain :Claim ; rdfs:range xsd:date .
+:recordedPlace a owl:DatatypeProperty ; rdfs:domain :OralAccount ; rdfs:range xsd:string .
+:recordedDate a owl:DatatypeProperty ; rdfs:domain :OralAccount ; rdfs:range xsd:date .
+:recordingFile a owl:DatatypeProperty ; rdfs:domain :OralAccount ; rdfs:range xsd:string ;
+    rdfs:comment "File name only, Family_Elder_Date. Never a public link." .
+:description a owl:DatatypeProperty ; rdfs:domain :ArchivalRecord ; rdfs:range xsd:string .
+:scanFile a owl:DatatypeProperty ; rdfs:domain :ArchivalRecord ; rdfs:range xsd:string .
+:reviewBody a owl:DatatypeProperty ; rdfs:domain :Review ; rdfs:range xsd:string .
+:reviewDate a owl:DatatypeProperty ; rdfs:domain :Review ; rdfs:range xsd:date .
+:acknowledgedOn a owl:DatatypeProperty ; rdfs:domain :RollAcknowledgment ; rdfs:range xsd:date .
+:signedOn a owl:DatatypeProperty ; rdfs:domain :ConsentRecord ; rdfs:range xsd:date .
+:visibility a owl:DatatypeProperty ; rdfs:domain :ConsentRecord ; rdfs:range xsd:string ;
+    rdfs:comment "One of: named-relatives, whole-family, partly-public (as ticked on the consent form)." .
+:longTermArchive a owl:DatatypeProperty ; rdfs:domain :ConsentRecord ; rdfs:range xsd:boolean ;
+    rdfs:comment "True only if the family agreed to a permanent archive. The current form does not ask this yet." .
+:paidAccessAllowed a owl:DatatypeProperty ; rdfs:domain :ConsentRecord ; rdfs:range xsd:boolean ;
+    rdfs:comment "True only if the family agreed that access to its record may ever be sold." .
+:withdrawnOn a owl:DatatypeProperty ; rdfs:domain :ConsentRecord ; rdfs:range xsd:date .
