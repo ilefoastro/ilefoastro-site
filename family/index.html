@@ -353,7 +353,7 @@ function menuItems(){
   if(!S.fam){
     m.push(mItem('home','Refresh my families',toHome));
     if(!standalone())m.push(mItem('plus','Install on this phone',doInstall));
-    if(S.owner)m.push(mItem('plus','Create a family',function(){S.act='d1';viewHome();jump('d1',true)}));
+    m.push(mItem('plus','Create a family',function(){S.act='d1';viewHome();jump('d1',true)}));
     m.push(mItem('mail','Join with an invitation',function(){S.act='d2';viewHome();jump('d2',true)}));
     m.push(mItem('user','Ask to join a family',function(){S.act='d3';viewHome();jump('d3',true)}));
     var spk=(S.fams||[]).filter(function(x){return x.role==='speaker'&&x.families});
@@ -626,7 +626,7 @@ function viewHome(){
   });
   if(S.fams.length&&S.act)h+='<button class="sec" id="bkh">\u2190 My families</button>';
   var nofam=!S.fams.length,showA=nofam||S.act||PENDING||myReqs().length;
-  if(S.owner&&showA)h+='<details class="fold" id="d1"'+(nofam||S.act==='d1'?' open':'')+'><summary>Create a family</summary><div class="card">'
+  if(showA)h+='<details class="fold" id="d1"'+(nofam||S.act==='d1'?' open':'')+'><summary>Create a family</summary><div class="card">'
   +'<label>Family name (surname)</label><input id="fs">'
   +'<label>Family brand (optional)</label><input id="fb">'
   +'<label>Landmark or compound (optional)</label><input id="fl">'
