@@ -178,6 +178,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 @media print{html,body{background:#fff!important;color:#000!important;height:auto!important;overflow:visible!important;display:block!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important}body::before,body::after{display:none!important}body>*:not(#fbook){display:none!important}.fbk{position:static!important;display:block!important;overflow:visible!important;padding:0!important;width:auto!important;max-width:none!important;height:auto!important;background:#fff!important}.fbk .pg{max-width:none!important}.fbk .fbtn{display:none!important}@page{margin:16mm}}
 .bn .shi{display:inline-block;width:1.4em;height:1.4em;max-width:none;max-height:none;margin:0 4px 0 0;vertical-align:-0.3em}
 .rqbn{display:flex;align-items:center;gap:10px;background:#3a1520;border:1px solid #e0314b;border-radius:14px;padding:10px 12px;margin:0 0 10px;cursor:pointer}.rqbn .rq{margin:0;font-size:16px;padding:4px 12px}
+
+.alo{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+.alo .alc{width:100%;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center}
+.alo .alc h3{margin:6px 0}.alo .alc button{width:100%;margin:10px 0 0}
+.alo input{text-align:center;letter-spacing:8px;font-size:20px;margin-top:14px}
+.alb{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#1e2638;color:var(--mut)}.alb.on{background:#d4a73a2e;color:var(--gold);border:1px solid #d4a73a66}
+.alo input,.alpin{-webkit-text-security:disc}.alpin{width:110px;text-align:center;letter-spacing:8px;font-size:18px}
 </style></head>
 <body><div class="wrap" id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -479,7 +486,7 @@ async function pushUI(){
 async function boot(){
   var r=await sb.auth.getSession();
   S.user=r.data.session?r.data.session.user:null;
-  sb.auth.onAuthStateChange(function(ev,s){S.user=s?s.user:null;if(ev==='PASSWORD_RECOVERY'){RECOV=true;setTimeout(viewNewPw,400)}});
+  sb.auth.onAuthStateChange(function(ev,s){S.user=s?s.user:null;if(ev==='SIGNED_OUT')alOff();if(ev==='PASSWORD_RECOVERY'){RECOV=true;setTimeout(viewNewPw,400)}});
   if(RECOV&&S.user)return viewNewPw();
   if(!S.user&&/error_code=|error=access_denied/.test(location.hash)){history.replaceState({},'',location.pathname);S.err='That link was already used or has expired. Tap Forgot password to get a new email, then use the 6-digit code in it.'}
   if(!S.user){return viewAuth()}
@@ -513,7 +520,7 @@ function recReset(){if(REC.timer)clearInterval(REC.timer);if(REC.stream)REC.stre
 function viewAuth(mode){
   mode=mode||'in';
   (function(){var g=document.getElementById('gtab');if(g)g.remove();document.body.classList.remove('hastab','kb')})();
-  app.innerHTML='<h1>Yoruba Family Keeper</h1><div class="mut">Whole-family version. Sign in to keep and read your family record.</div>'+installHtml()
+  app.innerHTML='<h1>Yoruba Family Keeper</h1><div class="mut">Whole-family version. Sign in to keep and read your family record.</div>'+installHtml()+'<div class="mut" style="margin:8px 0 0"><a href="sample.html" style="color:var(--gold)">See a sample family first</a></div>'
   +(PENDING?'<div class="card">You were invited. Sign in or create an account, then the invitation will be accepted.</div>':'')
   +'<div class="card">'
   +(mode==='up'?'<label>Username (shown in Community)</label><input id="unm" name="ilefoastro-username" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="for example Ilefoastro"><label>First name</label><input id="nm" autocomplete="given-name"><label>Other name (optional)</label><input id="nmo" autocomplete="additional-name"><label>Surname</label><input id="nl" autocomplete="family-name">':'')
@@ -713,13 +720,14 @@ async function viewSettings(){
   +'<button id="sv">Save</button><div class="mut" id="m1"></div><button class="sec" id="fg">Forgot password? Send a link to my Gmail</button></div>'
   +'<div class="card" id="fmc"><h3>Your families</h3><div class="mut">Only you can set these. Your relationship label is shown to the family you are in.</div>'+S.fams.map(function(m,i){var f=m.families||{};return '<div style="margin-top:12px"><b>'+esc(f.surname)+'</b> <span class="mut">'+esc(f.code)+'</span><label>Branch</label><select data-fb="'+i+'">'+BRL.map(function(o){return '<option value="'+o[0]+'"'+((m.branch||'')===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select><label>My relationship (for example: Son, Wife, Nephew)</label><input data-fr="'+i+'" maxlength="40" value="'+esc(m.relation||'')+'"></div>'}).join('')+'<button id="fmsv">Save families</button><div class="mut" id="fmm"></div></div>'
   +'<div class="card" id="pnc"><h3>Notifications</h3><div class="mut">Loading…</div></div>'
+  +alCardHtml()
   +'<div class="card" id="rsc"><h3>Recent sign-ins</h3><div class="mut">Each time your account is used to sign in, an email goes to '+esc(S.user.email)+'. If you see a device here that is not yours, change your password.</div><div id="rs" style="margin-top:8px" class="mut">Loading…</div></div>'
   +'<div class="card"><button class="bad" id="so">Sign out</button></div>';
   app.innerHTML=h;bindBar();
   var $=function(i){return document.getElementById(i)};
   sb.from('sign_ins').select('device,created_at').eq('user_id',S.user.id).order('created_at',{ascending:false}).limit(8).then(function(r){var e=$('rs');if(e){e.className='';e.innerHTML=r.error?'<span class="mut">Not available yet.</span>':siList(r.data||[])}},function(){});
   $('bk').onclick=function(){S.inSettings=false;say();loadFams().then(viewHome)};
-  pushUI();
+  pushUI();alBind();
   Array.prototype.forEach.call(document.querySelectorAll('#emo button'),function(el){el.onclick=function(){$('ec').value=el.dataset.e;$('avp').innerHTML=avx(el.dataset.e);Array.prototype.forEach.call(document.querySelectorAll('#emo button'),function(x){x.classList.toggle('on',x===el)})}});
   $('ec').oninput=function(){$('avp').innerHTML=avx($('ec').value.trim())};
   var shb=$('shb');if(shb)shb.onclick=function(){$('ec').value='shield';$('avp').innerHTML=avx('shield');Array.prototype.forEach.call(document.querySelectorAll('#emo button'),function(x){x.classList.remove('on')})};
@@ -1792,6 +1800,76 @@ function bodyPeople(){
   var cp=document.getElementById('cp');if(cp)cp.onclick=function(){navigator.clipboard.writeText(S.invite).then(function(){cp.textContent='Copied'})};
   var sh=document.getElementById('sh');if(sh)sh.onclick=function(){if(navigator.share)navigator.share({title:'Family invitation',url:S.invite});else cp.click()};
 }
+
+/* ---------- App Lock (Face ID / PIN) ----------
+   A convenience lock for this phone. It hides the screen when you come back after
+   5 minutes away. Your real protection is still your Keeper sign-in. */
+var AL={pin:'fk_lock_pin',salt:'fk_lock_salt',cred:'fk_lock_cred',bg:'fk_lock_bg',tries:'fk_lock_tries',ms:5*60*1000};
+function alGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function alSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function alDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function alOn(){return !!alGet(AL.pin)}
+function alOff(){[AL.pin,AL.salt,AL.cred,AL.bg,AL.tries].forEach(alDel);var o=document.getElementById('alo');if(o)o.remove()}
+function b64u(buf){var s='';new Uint8Array(buf).forEach(function(c){s+=String.fromCharCode(c)});return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unb64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+async function alHash(pin,salt){var k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);var bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:unb64u(salt),iterations:100000,hash:'SHA-256'},k,256);return b64u(bits)}
+async function alEnable(pin){
+  var salt=b64u(crypto.getRandomValues(new Uint8Array(16)));
+  alSet(AL.salt,salt);alSet(AL.pin,await alHash(pin,salt));alDel(AL.cred);alDel(AL.tries);alDel(AL.bg);
+  var bio=false;
+  try{if(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()){
+    var em=(S.user&&S.user.email)||'keeper';
+    var c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Yoruba Family Keeper',id:location.hostname},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:em,displayName:em},pubKeyCredParams:[{alg:-7,type:'public-key'},{alg:-257,type:'public-key'}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
+    if(c){alSet(AL.cred,b64u(c.rawId));bio=true}}}catch(e){}
+  return bio}
+async function alBio(){
+  var id=alGet(AL.cred);if(!id||!window.PublicKeyCredential)return false;
+  try{var a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{id:unb64u(id),type:'public-key',transports:['internal']}],userVerification:'required',timeout:60000}});return !!a}catch(e){return false}}
+function alShow(){
+  if(!alOn()||document.getElementById('alo'))return;
+  var hasBio=!!alGet(AL.cred);
+  var o=document.createElement('div');o.id='alo';o.className='alo';
+  o.innerHTML='<div class="alc"><div style="font-size:34px">\uD83D\uDD12</div><h3>Family Keeper is locked</h3><div class="mut">Unlock to see your family records.</div>'
+    +(hasBio?'<button id="alb1">Unlock with Face ID</button>':'')
+    +'<input id="alp" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="PIN" autocomplete="off"><button id="alb2"'+(hasBio?' class="sec"':'')+'>Unlock with PIN</button><div class="err" id="ale"></div><button id="alb3" class="sec" style="border:0;color:var(--mut)">Sign out</button></div>';
+  document.body.appendChild(o);
+  var done=function(){alDel(AL.bg);alDel(AL.tries);o.remove()};
+  var b1=document.getElementById('alb1');if(b1)b1.onclick=async function(){if(await alBio())done();else document.getElementById('ale').textContent='Face ID did not work. Enter your PIN.'};
+  document.getElementById('alb2').onclick=async function(){
+    var e=document.getElementById('ale'),pin=document.getElementById('alp').value.trim();
+    if(!/^\d{4}$/.test(pin)){e.textContent='Enter your 4-digit PIN.';return}
+    var ok=(await alHash(pin,alGet(AL.salt)||''))===alGet(AL.pin);
+    if(ok){done();return}
+    var n=(+alGet(AL.tries)||0)+1;alSet(AL.tries,String(n));
+    if(n>=5){e.textContent='Too many wrong tries. Signing you out.';try{await pushDrop()}catch(x){}await sb.auth.signOut();alOff();S.user=null;S.fams=[];S.fam=null;S.inSettings=false;viewAuth();return}
+    e.textContent='Wrong PIN. '+(5-n)+' tries left.';document.getElementById('alp').value=''};
+  document.getElementById('alb3').onclick=async function(){try{await pushDrop()}catch(x){}await sb.auth.signOut();alOff();S.user=null;S.fams=[];S.fam=null;S.inSettings=false;viewAuth()};
+}
+function alCheck(){if(!alOn())return;var last=+alGet(AL.bg)||0;if(!last||Date.now()-last>AL.ms)alShow()}
+document.addEventListener('visibilitychange',function(){if(!alOn())return;if(document.visibilityState==='hidden')alSet(AL.bg,String(Date.now()));else alCheck()});
+window.addEventListener('pagehide',function(){if(alOn())alSet(AL.bg,String(Date.now()))});
+function alCardHtml(){
+  var on=alOn(),bio=!!alGet(AL.cred);
+  return '<div class="card" id="alc"><div class="row" style="justify-content:space-between"><h3 style="margin:0">App Lock</h3><span class="alb'+(on?' on':'')+'" id="alg">'+(on?(bio?'Face ID + PIN on':'PIN on'):'Off')+'</span></div>'
+   +'<div class="mut" style="margin-top:6px">Locks Family Keeper on this phone when you come back after 5 minutes away. It does not replace your password.</div>'
+   +'<div id="alf" class="hidden-f" style="display:none"><label>Choose a 4-digit PIN</label><input class="alpin" id="alnp" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"><div class="row"><button id="alok">Turn on</button><button class="sec" id="alno">Cancel</button></div></div>'
+   +'<div class="row" id="alr"><button id="alst">'+(on?'Change PIN':'Turn on App Lock')+'</button>'+(on?'<button class="sec" id="aloff">Turn off</button>':'')+'</div><div class="mut" id="alm"></div></div>'}
+function alBind(){
+  var st=document.getElementById('alst');if(!st)return;
+  var f=document.getElementById('alf'),r=document.getElementById('alr'),m=document.getElementById('alm');
+  st.onclick=function(){f.style.display='block';r.style.display='none';document.getElementById('alnp').focus()};
+  document.getElementById('alno').onclick=function(){f.style.display='none';r.style.display='flex';document.getElementById('alnp').value='';m.textContent=''};
+  document.getElementById('alok').onclick=async function(){
+    var pin=document.getElementById('alnp').value.trim();
+    if(!/^\d{4}$/.test(pin)){m.className='err';m.textContent='Please enter exactly 4 digits.';return}
+    m.className='mut';m.textContent='Setting up\u2026';
+    var bio=await alEnable(pin);alDel(AL.bg);
+    toast(bio?'App Lock is on with Face ID and PIN.':'App Lock is on with your PIN.');viewSettings()};
+  var off=document.getElementById('aloff');if(off)off.onclick=function(){if(!confirm('Turn off App Lock on this phone?'))return;alOff();toast('App Lock is off.');viewSettings()};
+}
+/* lock again when the app is opened cold */
+setTimeout(alCheck,0);
+
 boot().catch(function(e){app.innerHTML='<div class="err">Could not start: '+esc(errText(e))+'</div>'});
 
 /* opened from the About page's Install button */

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Sample family — Yoruba Family Keeper</title>
+<style>
+:root{--bg:#0b0f1a;--card:#151b2b;--line:#2a3350;--tx:#f2efe6;--mut:#a9b0c4;--gold:#d4a73a;--ok:#3ecf8e}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 40px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.ban{position:sticky;top:0;z-index:5;background:var(--gold);color:#1a1405;padding:10px 16px;font-size:14px;display:flex;gap:10px;justify-content:space-between;align-items:center}
+.ban a{background:#1a1405;color:var(--gold);padding:8px 12px;border-radius:9px;text-decoration:none;font-weight:700;white-space:nowrap}
+h1{font-size:22px;margin:18px 0 2px;color:var(--gold)}h2{font-size:18px;margin:22px 0 8px}
+.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;margin-right:6px}
+.gA{background:var(--ok);color:#06241a}.gB{background:#6aa9ff;color:#07203f}.gC{background:#c9a14a;color:#2a1d03}
+.tabs{display:flex;gap:4px;margin:14px 0}.tabs button{flex:1;min-width:0;padding:10px 2px;font:inherit;font-size:14px;background:transparent;color:var(--tx);border:1px solid var(--line);border-radius:10px}.tabs button.on{background:var(--gold);color:#1a1405;font-weight:700}
+.p{display:none}.p.on{display:block}
+.src{font-size:14px;color:var(--mut);margin-top:6px}
+.yo{font-weight:700;margin:6px 0 2px}
+.line{border-left:3px solid var(--gold);padding-left:12px;margin:10px 0;white-space:pre-line}
+a.cta{display:block;text-align:center;background:var(--gold);color:#1a1405;font-weight:700;padding:14px;border-radius:12px;text-decoration:none;margin:22px 0 8px}
+</style></head><body>
+<div class="ban"><span><b>Sample family.</b> Made up, read-only.</span><a href="./">Sign in</a></div>
+<div class="wrap">
+<h1>The Adéwálé family</h1>
+<div class="mut">A made-up family, so you can see how the Keeper looks before you start your own. Nothing here is real, and nothing you tap changes anything.</div>
+
+<div class="tabs" id="tb"><button class="on" data-p="st">Statements</button><button data-p="pp">People</button><button data-p="ok">Oríkì</button><button data-p="gr">Grades</button></div>
+
+<div class="p on" id="st">
+ <div class="card"><span class="badge gA">Grade A</span><span class="mut">Paternal side</span>
+  <div class="yo">Ilé wa wà nítòsí ọjà àtijọ́.</div>
+  <div>Our family compound stands near the old market.</div>
+  <div class="src">Spoken by Pa Àlàbí (elder). Backed by a 1954 land paper kept by the family.</div></div>
+ <div class="card"><span class="badge gB">Grade B</span><span class="mut">Maternal side</span>
+  <div>Grandmother's family were weavers before she married into the compound.</div>
+  <div class="src">Told by Ìyá Mọ́rẹ́ and, separately, by her sister. Two independent accounts agree.</div></div>
+ <div class="card"><span class="badge gC">Grade C</span><span class="mut">Paternal side</span>
+  <div>Grandfather's younger brother built the first two-storey house in the compound in 1948.</div>
+  <div class="src">One account so far, from Túndé at the December family meeting. Waiting for a second witness or a document.</div></div>
+ <div class="card"><span class="badge" style="background:#7a5cff;color:#fff">Other version</span><span class="mut">Paternal side</span>
+  <div>The same house was built in 1950, not 1948.</div>
+  <div class="src">Told by Auntie Fúnmi. Both versions stay on the record until the family finds a document.</div></div>
+</div>
+
+<div class="p" id="pp">
+ <div class="card"><b>Pa Àlàbí Adéwálé</b> <span class="badge" style="background:#2a3350;color:var(--tx)">Elder</span><div class="mut">Grandfather · paternal</div></div>
+ <div class="card"><b>Ìyá Mọ́rẹ́ Adéwálé</b> <span class="badge" style="background:#2a3350;color:var(--tx)">Elder</span><div class="mut">Grandmother · maternal</div></div>
+ <div class="card"><b>Túndé Adéwálé</b> <span class="badge" style="background:var(--gold);color:#1a1405">Speaker</span><div class="mut">Son · paternal</div></div>
+ <div class="card"><b>Bísọ́lá Adéwálé</b> <span class="badge" style="background:#2a3350;color:var(--tx)">Member</span><div class="mut">Daughter · lives abroad</div></div>
+ <div class="mut">The Speaker keeps the family record and decides who joins. Elders and members add what they know.</div>
+</div>
+
+<div class="p" id="ok">
+ <div class="card"><b>Oríkì Ìdílé (sample)</b><div class="mut">Paternal</div>
+  <div class="line">Invented sample line, line one.
+Invented sample line, line two.</div>
+  <div class="mut">Your family's own oríkì goes here, in Yorùbá with an English note, written the way the elders say it.</div></div>
+</div>
+
+<div class="p" id="gr">
+ <div class="card"><span class="badge gA">Grade A</span> An oral statement backed by a written paper or photo.</div>
+ <div class="card"><span class="badge gB">Grade B</span> Two or more people, telling it separately, agree.</div>
+ <div class="card"><span class="badge gC">Grade C</span> One person's account. It stays Grade C until it is backed up.</div>
+ <div class="mut">A grade says how well a statement is backed up. It is not legal proof of descent, rank or title.</div>
+</div>
+
+<a class="cta" href="./">Start your own family</a>
+<div class="mut" style="text-align:center">Your family's records stay private to your family.</div>
+</div>
+<script>
+document.getElementById('tb').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+ Array.prototype.forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});
+ Array.prototype.forEach.call(document.querySelectorAll('.p'),function(x){x.classList.toggle('on',x.id===b.dataset.p)})});
+</script></body></html>
