@@ -430,6 +430,7 @@ function errText(e){return (e&&e.message)?e.message:String(e)}
 var ROLE={speaker:'Speaker',elder:'Elder',witness:'Witness',reader:'Reader'};
 function isFounder(){return !!(S.fam&&S.fam.families&&S.fam.families.created_by===S.user.id)}
 function isFounderM(m){return !!(S.fam&&S.fam.families&&S.fam.families.created_by===m.user_id)}
+function noAt(n){return (n&&String(n).indexOf('@')>-1)?'Member':n}
 function nameOf(uid){var x=(S.members||[]).filter(function(m){return m.user_id===uid})[0];return x?x.display_name:null}
 function letIn(m){if(isFounderM(m))return 'Founded this family';var by=m.approved_by===S.user.id?'you':nameOf(m.approved_by);if(!by)return '';return 'Let in by '+by+(m.approved_via==='request'?' after they asked to join':' with an invitation')}
 function isSteward(){return S.role==='speaker'||S.role==='elder'}
@@ -543,7 +544,7 @@ function viewAuth(mode){
     say();var em=v('em'),pw=document.getElementById('pw').value;
     try{
       if(mode==='up'){
-        var nm=cap(v('nm')),nl=cap(v('nl'));if(!nm)throw new Error('Please write your first name');if(!nl)throw new Error('Please write your last name');nm=nm+(v('nmo')?' '+cap(v('nmo')):'')+' '+nl;var un=v('unm').replace(/\s+/g,' ').trim();if(un.length<3)throw new Error('Please choose a username of at least 3 letters');if(un.indexOf('@')>-1)throw new Error('A username cannot be an email address');window.__un=un;
+        var nm=cap(v('nm')),nl=cap(v('nl'));if(!nm)throw new Error('Please write your first name');if(/@/.test(nm+(v('nmo')||'')+nl))throw new Error('Please write your name, not an email address');if(!nl)throw new Error('Please write your last name');nm=nm+(v('nmo')?' '+cap(v('nmo')):'')+' '+nl;var un=v('unm').replace(/\s+/g,' ').trim();if(un.length<3)throw new Error('Please choose a username of at least 3 letters');if(un.indexOf('@')>-1)throw new Error('A username cannot be an email address');window.__un=un;
         var r=await sb.auth.signUp({email:em,password:pw,options:{data:{display_name:nm,brand:window.__un||null},emailRedirectTo:location.origin+location.pathname}});
         if(r.error)throw r.error;
         if(!r.data.session){say('Account created. Check your email to confirm it, then sign in.');return viewAuth('in')}
@@ -1256,7 +1257,7 @@ async function cmLoad(){
   if(r.error){CM.err=cmErr(r.error);return}
   CM.msgs=(r.data||[]).reverse();
   try{await loadBrands()}catch(e){}
-  CM.msgs.forEach(function(m){var b=brandOf(m.sender_id);if(b)m.sender_name=b});
+  CM.msgs.forEach(function(m){var b=brandOf(m.sender_id);m.sender_name=noAt(m.sender_name);if(b)m.sender_name=b});
   var need=CM.msgs.filter(function(m){return m.media_path&&(!CM.urls[m.media_path]||CM.urls[m.media_path].exp<Date.now())}).map(function(m){return m.media_path});
   if(need.length){try{var su=await sb.storage.from('community').createSignedUrls(need,3600);((su&&su.data)||[]).forEach(function(x){CM.urls[x.path]={url:x.signedUrl,exp:Date.now()+50*60000}})}catch(e){}}
   CM.msgs.forEach(function(m){if(m.media_path&&CM.urls[m.media_path])m.url=CM.urls[m.media_path].url})}
@@ -1407,7 +1408,7 @@ async function orikiOpen(m){
 async function cmPeople(){
   var r=await sb.rpc('community_people');
   if(r.error){toast(/function .* not found|schema cache/i.test(errText(r.error))?'Run ilefoastro_people_11.sql in Supabase first.':errText(r.error),1);return}
-  var rows=(r.data||[]).filter(function(x){return !S.user||x.user_id!==S.user.id}),d=document.createElement('div');d.className='mdl';
+  var rows=(r.data||[]).map(function(x){x.name=noAt(x.name);return x}).filter(function(x){return !S.user||x.user_id!==S.user.id}),d=document.createElement('div');d.className='mdl';
   function draw(q){q=(q||'').toLowerCase();var L=rows.filter(function(x){return !q||(x.name||'').toLowerCase().indexOf(q)>-1});
     return L.length?L.map(function(x){return '<div class="row" style="margin-top:8px;flex-wrap:nowrap;align-items:center"><div class="pav">'+avx(x.avatar)+'</div><b style="flex:1;min-width:0;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.name)+'</b><button data-u="'+x.user_id+'" style="flex:none">Message</button></div>'}).join(''):'<div class="mut" style="margin-top:8px">Nobody found.</div>'}
   d.innerHTML='<div class="card" style="max-height:80vh;overflow:auto"><h3>People in the Community ('+rows.length+')</h3><div class="mut">Everyone who has chosen a username. Tap Message to send a request; they must accept before you can chat.</div><input type="text" id="cpq" placeholder="Search people" autocomplete="off" style="margin-top:8px"><div id="cpl">'+draw('')+'</div><div class="row"><button class="sec" id="mdx">Close</button></div></div>';
@@ -1447,7 +1448,7 @@ function dmErr(e){var m=errText(e);
   return m}
 async function dmLoadList(){
   var r=await sb.rpc('dm_list');if(r.error){DM.err=dmErr(r.error);DM.unread=0;return}
-  DM.err='';DM.list=r.data||[];
+  DM.err='';DM.list=(r.data||[]).map(function(x){x.other_name=noAt(x.other_name);return x});
   DM.unread=DM.list.reduce(function(n,x){return n+((x.status==='accepted'||x.status==='pending')?(x.unread||0):0)},0)}
 function dmSnip(x){return x.last_media?(/\.(jpe?g|png|webp)$/i.test(x.last_media)?'📷 Photo'+(x.last_body?': '+x.last_body:''):'🎤 Voice note'):(x.last_body||'')}
 function dmCan(t){if(!t)return false;if(t.status==='accepted')return true;
@@ -1611,8 +1612,19 @@ async function fillDash(){
   var dqs=document.getElementById('dqs');if(dqs)dqs.onclick=send;
   var dqi=document.getElementById('dqi');if(dqi)dqi.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();send()}};
   document.getElementById('dinv').onclick=async function(){
-    var txt='Join the '+f.surname+' family on Yoruba Family Keeper.\nOpen https://ilefoastro.github.io/ilefoastro-site/family/ , create an account, tap the ⋯ menu, choose "Ask to join a family" and enter this family code: '+f.code;
+    var L='https://ilefoastro.github.io/ilefoastro-site/family/';
+    var T={g:'Join the '+f.surname+' family on Yoruba Family Keeper.\n1. Open '+L+'\n2. Create your account\n3. Tap the \u22EF menu, then "Ask to join a family"\n4. Enter this family code: '+f.code+'\nI will approve you once you ask.',
+      e:'Good day. I am keeping our family history safely, with the stories told by our elders. Please open this link on your phone: '+L+' and make an account with your name. Then tap the three dots, choose "Ask to join a family" and type the code '+f.code+'. If it is hard, call me and I will help you.',
+      s:'Join the '+f.surname+' family: '+L+' Code: '+f.code};
+    var d=document.createElement('div');d.className='mdl';
+    d.innerHTML='<div class="card"><h3>Message to your family</h3><div class="mut">Choose a style, change the words if you like, then share it.</div><select id="mws"><option value="g">Group message (steps)</option><option value="e">For elders (simple)</option><option value="s">Very short</option></select><label>Message</label><textarea id="mwt" style="min-height:190px"></textarea><div class="row" style="margin-top:10px"><button id="mwg">Share</button><button class="sec" id="mwc">Copy</button><button class="sec" id="mwx">Close</button></div></div>';
+    document.body.appendChild(d);var ta=d.querySelector('#mwt');ta.value=T.g;
+    d.querySelector('#mws').onchange=function(){ta.value=T[this.value]};
+    d.querySelector('#mwx').onclick=function(){d.remove()};
+    d.querySelector('#mwc').onclick=async function(){try{await navigator.clipboard.writeText(ta.value);toast('Copied. Paste it into WhatsApp.')}catch(e){ta.select();toast('Select and copy the text.',1)}};
+    d.querySelector('#mwg').onclick=async function(){var txt=ta.value;
     try{if(navigator.share){await navigator.share({title:'Yoruba Family Keeper',text:txt})}else{await navigator.clipboard.writeText(txt);toast('Invitation copied. Paste it into WhatsApp.')}}catch(e){if(e&&e.name!=='AbortError'){try{await navigator.clipboard.writeText(txt);toast('Invitation copied. Paste it into WhatsApp.')}catch(x){toast('Could not share.',1)}}}};
+};
 }
 
 function formClaim(parent){
