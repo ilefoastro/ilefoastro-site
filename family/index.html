@@ -971,7 +971,7 @@ function chatResize(){var b=document.body;if(!b.classList.contains('chat'))retur
 new MutationObserver(function(){chatFit()}).observe(app,{childList:true,subtree:true});
 
 function cmpFit(){chatFit();var c=document.getElementById('cmp'),sp=document.getElementById('cmsp');if(!c)return;
-  var nav=document.querySelector('.bnav'),vv=window.visualViewport,ae=document.activeElement,typ=!!(ae&&/^(TEXTAREA|INPUT)$/.test(ae.tagName)),off=(vv&&typ)?Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop)):0;
+  var nav=document.querySelector('.bnav')||document.querySelector('.gtab'),vv=window.visualViewport,ae=document.activeElement,typ=!!(ae&&/^(TEXTAREA|INPUT)$/.test(ae.tagName)),off=(vv&&typ)?Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop)):0;
   if(document.body.classList.contains('chat')){if(kbOpen()){c.style.bottom='0';c.style.transform=off?'translateY(-'+off+'px)':''}else{c.style.bottom=nav?nav.offsetHeight+'px':'0';c.style.transform=''}}else{c.style.bottom=(nav&&!off)?nav.offsetHeight+'px':'0';c.style.transform=off?'translateY(-'+off+'px)':'';}
   if(sp)sp.style.height=(c.offsetHeight+(nav?nav.offsetHeight:0)+12)+'px'}
 if(window.visualViewport){visualViewport.addEventListener('resize',function(){chatResize();cmpFit()});visualViewport.addEventListener('scroll',function(){chatFit();cmpFit()})}
