@@ -24,7 +24,7 @@
 <style>
 :root{--bg:#0b0f1a;--card:#151b2b;--line:#2a3350;--tx:#f2efe6;--mut:#a9b0c4;--gold:#d4a73a;--ok:#3ecf8e;--bad:#ff6b6b;}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;overflow-x:hidden}
-html{overflow-x:hidden;overscroll-behavior-y:none}body{overscroll-behavior-y:none;margin:0;overflow-x:clip;max-width:100vw;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 40px}
+html{overflow-x:hidden;overscroll-behavior-y:none}body.chat{position:fixed;inset:0;overflow:hidden;padding:0}body.chat #app{position:absolute;top:0;left:0;right:0;height:var(--vvh,100%);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:calc(16px + env(safe-area-inset-top,0px));box-sizing:border-box}body{overscroll-behavior-y:none;margin:0;overflow-x:clip;max-width:100vw;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 40px}
 .wrap{max-width:640px;margin:0 auto;padding:16px}
 h1{font-size:22px;margin:8px 0 2px;color:var(--gold)} h2{font-size:18px;margin:18px 0 8px} h3{font-size:16px;margin:12px 0 6px}
 .mut{color:var(--mut);font-size:14px}
@@ -954,11 +954,21 @@ function wireBubbles(root,pool){
 
 /* ---------- composer + WhatsApp-style recorder ---------- */
 var VR=null;
-function cmpFit(){var c=document.getElementById('cmp'),sp=document.getElementById('cmsp');if(!c)return;
+function scrNear(){if(document.body.classList.contains('chat'))return app.scrollTop+app.clientHeight>=app.scrollHeight-160;return (window.innerHeight+window.scrollY)>=document.body.scrollHeight-160}
+function chatFit(){var on=!!document.getElementById('cmp'),b=document.body,was=b.classList.contains('chat'),vv=window.visualViewport;
+  if(on){var near=was?scrNear():true;b.classList.toggle('chat',true);
+    document.documentElement.style.setProperty('--vvh',(vv?vv.height:window.innerHeight)+'px');
+    app.style.transform=(vv&&vv.offsetTop>0)?'translateY('+vv.offsetTop+'px)':'';
+    if(window.scrollY)window.scrollTo(0,0);
+    if(near&&!was)app.scrollTop=app.scrollHeight}
+  else if(was){b.classList.remove('chat');app.style.transform='';document.documentElement.style.removeProperty('--vvh')}}
+function chatResize(){var b=document.body;if(!b.classList.contains('chat'))return;var near=scrNear();chatFit();if(near)app.scrollTop=app.scrollHeight}
+new MutationObserver(function(){chatFit()}).observe(app,{childList:true,subtree:true});
+function cmpFit(){chatFit();var c=document.getElementById('cmp'),sp=document.getElementById('cmsp');if(!c)return;
   var nav=document.querySelector('.bnav'),vv=window.visualViewport,ae=document.activeElement,typ=!!(ae&&/^(TEXTAREA|INPUT)$/.test(ae.tagName)),off=(vv&&typ)?Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop)):0;
   c.style.bottom=(nav&&!off)?nav.offsetHeight+'px':'0';c.style.transform=off?'translateY(-'+off+'px)':'';
   if(sp)sp.style.height=(c.offsetHeight+(nav?nav.offsetHeight:0)+12)+'px'}
-if(window.visualViewport){visualViewport.addEventListener('resize',cmpFit);visualViewport.addEventListener('scroll',cmpFit)}
+if(window.visualViewport){visualViewport.addEventListener('resize',function(){chatResize();cmpFit()});visualViewport.addEventListener('scroll',function(){chatFit();cmpFit()})}
 var cmpRaf=0;function cmpSoon(){if(cmpRaf)return;cmpRaf=requestAnimationFrame(function(){cmpRaf=0;cmpFit()})}
 window.addEventListener('scroll',cmpSoon,{passive:true});
 document.addEventListener('focusin',function(){setTimeout(cmpFit,60);setTimeout(cmpFit,350)});
@@ -1079,7 +1089,7 @@ var THC={meta:true,photos:true,ph:'Write what was said…',
   validate:function(){return metaCheck()},
   sendText:function(t){return thSendText(t)},sendVoice:function(b,m,d){return thSendVoice(b,m,d)},sendPhotos:function(f,c){return thSendPhotos(f,c)}};
 function thStance(){return isSteward()?(S.cm.stance||'told'):'agrees'}
-function thBottom(){setTimeout(function(){window.scrollTo(0,document.body.scrollHeight)},80)}
+function thBottom(){setTimeout(function(){if(document.body.classList.contains('chat')){app.scrollTop=app.scrollHeight}else window.scrollTo(0,document.body.scrollHeight)},80)}
 async function thRefresh(){await loadClaims();S.sel=S.claims.filter(function(x){return x.id===S.sel.id})[0]||S.sel;await loadDetail();viewThread();thBottom()}
 async function thSendText(text){var er=metaCheck();if(er)return flashMeta(er);
   try{var row={claim_id:S.sel.id,family_id:S.fam.family_id,kind:'oral',stance:thStance(),person_name:S.cm.name.trim(),words:text,consent_given:true,created_by:S.user.id};
@@ -1195,7 +1205,7 @@ function drawLounge(force,toBottom){
   var el=document.getElementById('lgl');if(!el)return;
   var sig=LG.msgs.map(function(m){return m.id}).join(',')+'|'+(LG.err||'')+'|'+(S.members||[]).length;
   if(!force&&LG.sig===sig)return;LG.sig=sig;
-  var nearBottom=(window.innerHeight+window.scrollY)>=document.body.scrollHeight-160;
+  var nearBottom=scrNear();
   var pool={};LG.msgs.forEach(function(m){pool[m.id]={kind:'msg',name:who(m.sender_id),snip:m.media_path?'🎤 Voice note':m.body}});
   var h='',lastDay='';
   if(LG.err)h='<div class="err">'+esc(LG.err)+'</div>';
@@ -1284,7 +1294,7 @@ function cmDraw(force,toBottom){
   var el=document.getElementById('cml');if(!el)return;
   var sig=CM.msgs.map(function(m){return m.id+(m.hidden?'h':'')}).join(',');
   if(!force&&CM.sig===sig)return;CM.sig=sig;
-  var near=(window.innerHeight+window.scrollY)>=document.body.scrollHeight-160;
+  var near=scrNear();
   var pool={};CM.msgs.forEach(function(m){pool[m.id]={kind:'msg',name:m.sender_name,snip:m.media_path?(/\.(jpe?g|png|webp)$/i.test(m.media_path)?'📷 Photo'+(m.body?': '+m.body:''):'🎤 Voice note'):m.body}});
   var h='',last='';
   if(!CM.msgs.length)h='<div class="card mut">No messages yet. Say hello to the Community.</div>';
@@ -1537,7 +1547,7 @@ function dmDraw(force,toBottom){
   var el=document.getElementById('dml'),t=S.dmThread;if(!el||!t)return;
   var sig=DM.msgs.map(function(m){return m.id}).join(',');
   if(!force&&DM.sig===sig)return;DM.sig=sig;
-  var near=(window.innerHeight+window.scrollY)>=document.body.scrollHeight-160,me=S.user.id;
+  var near=scrNear(),me=S.user.id;
   var pool={};DM.msgs.forEach(function(m){pool[m.id]={kind:'msg',name:m.sender_id===me?'You':t.other_name,snip:m.media_path?(/\.(jpe?g|png|webp)$/i.test(m.media_path)?'📷 Photo'+(m.body?': '+m.body:''):'🎤 Voice note'):m.body}});
   var h='',last='';
   if(!DM.msgs.length)h='<div class="card mut">No messages yet.</div>';
